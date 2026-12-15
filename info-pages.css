@@ -1,7 +1,157 @@
-/* SHARED INFORMATION PAGES */
-.info-hero{padding:clamp(70px,10vw,120px) 0 65px;color:#fff;background:radial-gradient(circle at 88% 12%,rgba(216,181,107,.2),transparent 28%),linear-gradient(135deg,#082d24,#12543f 68%,#176b4d)}
-.info-hero .container{max-width:1120px}.info-hero span{color:#d8b56b;font-size:.76rem;font-weight:800;letter-spacing:.16em}.info-hero h1{margin:10px 0;font-size:clamp(2rem,5vw,3.4rem)}.info-hero p{max-width:700px;margin:0;color:rgba(255,255,255,.78);font-size:1.05rem;line-height:1.8}
-.info-section{padding:clamp(45px,7vw,80px) 0;background:#f7faf7}.info-content{max-width:900px;margin:auto;padding:clamp(22px,4vw,42px);border:1px solid #e3ebe5;border-radius:22px;background:#fff;box-shadow:0 12px 36px rgba(8,45,36,.06)}.info-content h2{margin:0 0 14px;color:#0b3b2e;font-size:1.55rem}.info-content p{color:#596b62;line-height:1.9}.info-content p+p{margin-top:14px}
-.info-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px}.info-value{padding:20px;border:1px solid #e3ebe5;border-radius:16px;background:#fff}.info-value span{font-size:1.6rem}.info-value h3{margin:10px 0 5px;color:#0b3b2e;font-size:1.05rem}.info-value p{margin:0;font-size:.88rem}
-.contact-grid-page{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.contact-card-page{display:flex;align-items:flex-start;gap:14px;padding:20px;border:1px solid #e3ebe5;border-radius:16px;background:#fff}.contact-card-page .contact-symbol{display:grid;place-items:center;width:46px;height:46px;flex:0 0 46px;border-radius:14px;color:#12543f;background:#e8f3ed;font-size:1.25rem}.contact-card-page h2{margin:2px 0 4px;color:#0b3b2e;font-size:1.02rem}.contact-card-page p,.contact-card-page a{margin:0;color:#596b62;line-height:1.7;overflow-wrap:anywhere}.contact-card-page a{color:#12543f;font-weight:700}
-@media(max-width:650px){.info-values,.contact-grid-page{grid-template-columns:1fr}.info-content{padding:20px}.contact-card-page{padding:16px}}
+/* =========================================================
+   SHARED ABOUT AND CONTACT PAGE STYLES
+========================================================= */
+
+.info-hero {
+  padding: clamp(70px, 10vw, 120px) 0 65px;
+  color: #fff;
+  background:
+    radial-gradient(circle at 88% 12%, rgba(216, 181, 107, .2), transparent 28%),
+    linear-gradient(135deg, #082d24, #12543f 68%, #176b4d);
+}
+
+.info-hero .container {
+  max-width: 1120px;
+}
+
+.info-hero span,
+.gallery-page-heading span {
+  color: #d8b56b;
+  font-size: .76rem;
+  font-weight: 800;
+  letter-spacing: .16em;
+}
+
+.info-hero h1 {
+  margin: 10px 0;
+  font-size: clamp(2rem, 5vw, 3.4rem);
+}
+
+.info-hero p {
+  max-width: 700px;
+  margin: 0;
+  color: rgba(255, 255, 255, .78);
+  font-size: 1.05rem;
+  line-height: 1.8;
+}
+
+.info-section {
+  padding: clamp(45px, 7vw, 80px) 0;
+  background: #f7faf7;
+}
+
+.info-content {
+  max-width: 900px;
+  margin: auto;
+  padding: clamp(22px, 4vw, 42px);
+  border: 1px solid #e3ebe5;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 12px 36px rgba(8, 45, 36, .06);
+}
+
+.info-content h2 {
+  margin: 0 0 14px;
+  color: #0b3b2e;
+  font-size: 1.55rem;
+}
+
+.info-content p {
+  color: #596b62;
+  line-height: 1.9;
+}
+
+.info-content p + p {
+  margin-top: 14px;
+}
+
+.info-values {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 22px;
+}
+
+.info-value {
+  padding: 20px;
+  border: 1px solid #e3ebe5;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.info-value span {
+  font-size: 1.6rem;
+}
+
+.info-value h3 {
+  margin: 10px 0 5px;
+  color: #0b3b2e;
+  font-size: 1.05rem;
+}
+
+.info-value p {
+  margin: 0;
+  font-size: .88rem;
+}
+
+.contact-grid-page {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.contact-card-page {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 20px;
+  border: 1px solid #e3ebe5;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.contact-card-page .contact-symbol {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
+  border-radius: 14px;
+  color: #12543f;
+  background: #e8f3ed;
+  font-size: 1.25rem;
+}
+
+.contact-card-page h2 {
+  margin: 2px 0 4px;
+  color: #0b3b2e;
+  font-size: 1.02rem;
+}
+
+.contact-card-page p,
+.contact-card-page a {
+  margin: 0;
+  color: #596b62;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.contact-card-page a {
+  color: #12543f;
+  font-weight: 700;
+}
+
+@media (max-width: 650px) {
+  .info-values,
+  .contact-grid-page {
+    grid-template-columns: 1fr;
+  }
+
+  .info-content {
+    padding: 20px;
+  }
+
+  .contact-card-page {
+    padding: 16px;
+  }
+}
