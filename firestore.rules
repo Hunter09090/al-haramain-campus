@@ -34,7 +34,13 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
 
+    // Full teacher records can contain private contact information.
     match /teachers/{documentId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Only approved public profile fields are stored in this collection.
+    match /publicTeachers/{documentId} {
       allow read: if true;
       allow create, update, delete: if isAdmin();
     }
