@@ -63,6 +63,18 @@ for (const file of files.filter((name) => name.endsWith(".css"))) {
   }
 }
 
+// Shared firebase-config.js initializes Firebase Storage, so load its compat SDK first.
+for (const file of files.filter((name) => name.endsWith(".html"))) {
+  const html = fs.readFileSync(path.join(root, file), "utf8");
+  const configIndex = html.indexOf("firebase-config.js");
+  if (configIndex >= 0) {
+    const storageIndex = html.indexOf("firebase-storage.js");
+    if (storageIndex < 0 || storageIndex > configIndex) {
+      reportError(file + " must load firebase-storage.js before firebase-config.js");
+    }
+  }
+}
+
 // Parse repository configuration JSON files.
 for (const file of ["manifest.json", "appsscript.json", "firebase.json", ".firebaserc"]) {
   try {
