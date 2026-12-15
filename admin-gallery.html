@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b3b2e">
+  <title>ফটো গ্যালারি ব্যবস্থাপনা | Al-Haramain</title>
+  <link rel="stylesheet" href="variables.css">
+  <link rel="stylesheet" href="admin-gallery.css">
+  <link rel="stylesheet" href="responsive.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="back-btn" href="admin.html">← ড্যাশবোর্ড</a>
+    <div class="brand"><strong>ফটো গ্যালারি ব্যবস্থাপনা</strong><small>Al-Haramain Digital Campus</small></div>
+    <button class="logout-btn" id="logoutBtn" type="button">লগআউট</button>
+  </header>
+
+  <main class="container">
+    <section class="page-title">
+      <span class="eyebrow">MEDIA LIBRARY</span>
+      <h1>মাদ্রাসার ফটো গ্যালারি</h1>
+      <p>ছবির সরাসরি HTTPS লিংক, শিরোনাম ও বিবরণ যোগ করে প্রকাশ করুন।</p>
+    </section>
+
+    <section class="editor-grid">
+      <form id="galleryForm" class="form-card">
+        <h2 id="formTitle">নতুন ছবি যোগ করুন</h2>
+        <label for="imageTitle">ছবির শিরোনাম</label>
+        <input id="imageTitle" type="text" maxlength="100" placeholder="যেমন: বার্ষিক পুরস্কার বিতরণী" required>
+        <label for="imageUrl">ছবির URL</label>
+        <input id="imageUrl" type="url" placeholder="https://example.com/photo.jpg" required>
+        <label for="imageDescription">সংক্ষিপ্ত বিবরণ</label>
+        <textarea id="imageDescription" rows="4" maxlength="500" placeholder="ছবিটি সম্পর্কে সংক্ষিপ্ত তথ্য (ঐচ্ছিক)"></textarea>
+        <div class="preview-wrap">
+          <span>ছবির প্রিভিউ</span>
+          <img id="imagePreview" alt="নির্বাচিত ছবির প্রিভিউ" hidden>
+          <p id="previewPlaceholder">ছবির URL দিলে এখানে প্রিভিউ দেখা যাবে।</p>
+        </div>
+        <div class="form-actions">
+          <button class="primary-btn" id="saveBtn" type="submit">ছবি প্রকাশ করুন</button>
+          <button class="secondary-btn" id="cancelBtn" type="button" hidden>বাতিল</button>
+        </div>
+        <p id="formMessage" class="form-message" role="status"></p>
+      </form>
+
+      <aside class="guideline-card">
+        <h2>ছবি প্রকাশের নির্দেশনা</h2>
+        <ul>
+          <li>শুধু মাদ্রাসার অনুমোদিত ছবি ব্যবহার করুন।</li>
+          <li>ছবির লিংক অবশ্যই HTTPS হতে হবে।</li>
+          <li>শিক্ষার্থীদের ছবি প্রকাশের আগে অভিভাবকের অনুমতি নিশ্চিত করুন।</li>
+          <li>ব্যক্তিগত বা সংবেদনশীল তথ্য ছবির ক্যাপশনে দেবেন না।</li>
+        </ul>
+      </aside>
+    </section>
+
+    <section class="gallery-library">
+      <div class="section-heading">
+        <div><h2>প্রকাশিত ছবি</h2><p>মোট <strong id="galleryTotal">0</strong>টি ছবি</p></div>
+        <button id="refreshBtn" class="secondary-btn" type="button">↻ রিফ্রেশ</button>
+      </div>
+      <div id="galleryList" class="gallery-grid" aria-live="polite">
+        <div class="loading-state">গ্যালারি লোড হচ্ছে...</div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="admin-gallery.js"></script>
+</body>
+</html>
