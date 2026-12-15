@@ -8,7 +8,7 @@ document.addEventListener("DOMContentLoaded", () => {
   loadSharedComponent("header.html", "#header").then(bindMobileNavigation);
   loadSharedComponent("footer.html", "#footer").then(updateFooterYear);
   initBackToTop();
-  initPageLoader();
+  initPageLoader();\n  registerServiceWorker();
 });
 
 /* Load a shared HTML partial safely and report missing files. */
@@ -97,4 +97,12 @@ function initPageLoader() {
 
   // Fallback for slow third-party resources.
   window.setTimeout(hideLoader, 2500);
+}
+
+/* Register the site worker on secure origins only. */
+function registerServiceWorker() {
+  if (!("serviceWorker" in navigator) || location.protocol !== "https:") return;
+  navigator.serviceWorker.register("./sw.js").catch((error) => {
+    console.warn("Offline support unavailable:", error);
+  });
 }
