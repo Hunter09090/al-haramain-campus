@@ -33,7 +33,7 @@ Do not let the website create administrator documents itself. Provision administ
 
 ## Student privacy
 
-The public ID-card lookup now reads from `publicStudentCards`, not the private `students` collection. The result portal requires student login and reads only result documents whose `studentUid` matches the signed-in account. Store only a student's name, roll, class, academic year, optional student ID, and an approved photo there. Never put guardian phone numbers, home addresses, dates of birth, or private notes in that public collection. Public teacher details are copied to `publicTeachers`; phone and email fields remain in the admin-only `teachers` collection.
+The student lookup page (`student-profile.html`) now requires an authenticated administrator and reads from the private `students` collection. The complete roster page (`students.html`) is also admin-only. The separate `publicStudentCards` collection is still publicly readable only for records that the school has explicitly approved for publication; keep it limited to name, roll, class, academic year, optional student ID, and an approved photo. Never put guardian phone numbers, home addresses, dates of birth, or private notes in that public collection. The result portal requires student login and reads only result documents whose `studentUid` matches the signed-in account. Public teacher details are copied to `publicTeachers`; phone and email fields remain in the admin-only `teachers` collection.
 
 ## Important deployment note
 
