@@ -4,20 +4,22 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0b3b2e">
-  <title>শিক্ষার্থী পরিচয়পত্র | Al-Haramain</title>
+  <meta name="robots" content="noindex,nofollow">
+  <title>শিক্ষার্থী পরিচয়পত্র | Al-Haramain Admin</title>
   <link rel="stylesheet" href="student-profile.css">
 </head>
 <body>
   <header class="profile-header">
     <a href="index.html">🕌 Al-Haramain</a>
-    <a href="index.html">মূল ওয়েবসাইট</a>
+    <a href="admin.html">অ্যাডমিন ড্যাশবোর্ড</a>
   </header>
   <main class="profile-main">
     <section class="profile-search">
-      <p class="eyebrow">STUDENT ID LOOKUP</p>
+      <p class="eyebrow">ADMIN ONLY</p>
       <h1>শিক্ষার্থী পরিচয়পত্র</h1>
-      <p>শুধু প্রকাশের অনুমতি দেওয়া শিক্ষার্থীদের সীমিত তথ্য এখানে দেখা যাবে।</p>
-      <form id="lookupForm">
+      <p>শিক্ষার্থীর ব্যক্তিগত রেকর্ড দেখতে অ্যাডমিন হিসেবে লগইন করুন।</p>
+      <p id="lookupMessage" class="lookup-message" role="status" aria-live="polite">অ্যাডমিন অনুমতি যাচাই করা হচ্ছে...</p>
+      <form id="lookupForm" hidden>
         <label for="classSelect">শ্রেণি</label>
         <select id="classSelect" required>
           <option value="দ্বিতীয়">দ্বিতীয়</option>
@@ -30,7 +32,6 @@
         <input id="rollInput" type="text" inputmode="numeric" maxlength="12" placeholder="যেমন: 01" required>
         <button id="lookupButton" type="submit">পরিচয়পত্র দেখুন</button>
       </form>
-      <p id="lookupMessage" class="lookup-message" role="status"></p>
     </section>
     <section id="profileCard" class="profile-card" hidden aria-live="polite">
       <div id="photoWrap" class="profile-photo">🎓</div>
