@@ -10,6 +10,7 @@ Disallow: /teacher-management.html
 Disallow: /dashboard.html
 Disallow: /students.html
 Disallow: /result.html
+Disallow: /routine.html
 Disallow: /student-dashboard.html
 Disallow: /teacher-dashboard.html
 
