@@ -97,6 +97,10 @@ service cloud.firestore {
         && request.resource.data.academicYear.size() <= 12;
 
       allow update: if isAdmin()
+        && request.resource.data.keys().hasOnly([
+          'name', 'roll', 'className', 'academicYear',
+          'studentId', 'photoUrl', 'createdAt', 'updatedAt', 'source'
+        ])
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'name', 'roll', 'className', 'academicYear',
           'studentId', 'photoUrl', 'updatedAt', 'source'
