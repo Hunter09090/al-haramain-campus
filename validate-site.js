@@ -88,13 +88,21 @@ for (const file of files.filter((name) => /\.(?:js|gs)$/.test(name))) {
   }
 }
 
-// Prevent the former public HTML page from embedding a hardcoded student roster.
-const legacyRosterPage = path.join(root, "students.html");
-if (
-  fs.existsSync(legacyRosterPage) &&
-  /const\s+allStudents\s*=/.test(fs.readFileSync(legacyRosterPage, "utf8"))
-) {
-  reportError("students.html must not embed a hardcoded student roster");
+// Prevent hardcoded student rosters from being shipped in any public HTML page.
+for (const file of files.filter((name) => name.endsWith(".html"))) {
+  const html = fs.readFileSync(path.join(root, file), "utf8");
+  if (/const\s+allStudents\s*=/.test(html)) {
+    reportError(file + " must not embed a hardcoded student roster");
+  }
+}
+
+// The student lookup page must verify an administrator before querying private records.
+const studentLookupScript = path.join(root, "student-profile.js");
+if (fs.existsSync(studentLookupScript)) {
+  const source = fs.readFileSync(studentLookupScript, "utf8");
+  if (!/onAuthStateChanged/.test(source) || !/doc\(db,\s*"admins"/.test(source)) {
+    reportError("student-profile.js must verify an authenticated admin before lookup");
+  }
 }
 
 // Keep the security policy present and structurally balanced.
