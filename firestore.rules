@@ -139,6 +139,19 @@ service cloud.firestore {
       allow read, update, delete: if isAdmin();
     }
 
+    // Students may read only result documents linked to their own Auth UID.
+    match /results/{documentId} {
+      allow read: if isAdmin()
+        || (signedIn() && resource.data.studentUid == request.auth.uid);
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Emergency notices are public announcements managed by admins.
+    match /emergencyNotices/{documentId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
     // Full student records must never be publicly readable.
     match /students/{documentId} {
       allow read, write: if isAdmin();
