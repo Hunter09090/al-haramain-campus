@@ -23,6 +23,7 @@ import {
   collection,
   addDoc,
   getDocs,
+  writeBatch,
   updateDoc,
   deleteDoc,
   doc,
@@ -267,34 +268,28 @@ form.addEventListener(
 
       if (editingId) {
 
-        await updateDoc(
+        const batch = writeBatch(db);
+        const updateData = {
+          title,
+          date,
+          description,
+          important,
+          updatedAt: serverTimestamp()
+        };
 
-          doc(
-            db,
-            "notices",
-            editingId
-          ),
+        batch.update(doc(db, "notices", editingId), updateData);
 
-          {
+        if (important) {
+          batch.set(
+            doc(db, "emergencyNotices", editingId),
+            updateData,
+            { merge: true }
+          );
+        } else {
+          batch.delete(doc(db, "emergencyNotices", editingId));
+        }
 
-            title:
-              title,
-
-            date:
-              date,
-
-            description:
-              description,
-
-            important:
-              important,
-
-            updatedAt:
-              serverTimestamp()
-
-          }
-
-        );
+        await batch.commit();
 
 
         showMessage(
@@ -311,36 +306,27 @@ form.addEventListener(
 
       else {
 
-        await addDoc(
+        const noticeRef = doc(collection(db, "notices"));
+        const batch = writeBatch(db);
+        const newNotice = {
+          title,
+          date,
+          description,
+          important,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        };
 
-          collection(
-            db,
-            "notices"
-          ),
+        batch.set(noticeRef, newNotice);
 
-          {
+        if (important) {
+          batch.set(
+            doc(db, "emergencyNotices", noticeRef.id),
+            newNotice
+          );
+        }
 
-            title:
-              title,
-
-            date:
-              date,
-
-            description:
-              description,
-
-            important:
-              important,
-
-            createdAt:
-              serverTimestamp(),
-
-            updatedAt:
-              serverTimestamp()
-
-          }
-
-        );
+        await batch.commit();
 
 
         showMessage(
@@ -665,15 +651,10 @@ async function deleteNotice(
 
   try {
 
-    await deleteDoc(
-
-      doc(
-        db,
-        "notices",
-        id
-      )
-
-    );
+    const batch = writeBatch(db);
+    batch.delete(doc(db, "notices", id));
+    batch.delete(doc(db, "emergencyNotices", id));
+    await batch.commit();
 
 
     showMessage(
