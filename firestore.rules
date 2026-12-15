@@ -1,1 +1,121 @@
+rules_version = '2';
 
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // An administrator must be explicitly provisioned in the console.
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    match /admins/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow list, create, update, delete: if false;
+    }
+
+    // Public website content. Only verified admins may change it.
+    match /notices/{documentId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /achievements/{documentId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /departments/{documentId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /teachers/{documentId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /gallery/{documentId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Public ID cards contain only fields intended for public display.
+    match /publicStudentCards/{documentId} {
+      allow read: if true;
+
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly([
+          'name', 'roll', 'className', 'academicYear',
+          'studentId', 'photoUrl', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.keys().hasAll([
+          'name', 'roll', 'className', 'academicYear'
+        ])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 100
+        && request.resource.data.roll is string
+        && request.resource.data.roll.size() <= 30
+        && request.resource.data.className is string
+        && request.resource.data.className.size() <= 50
+        && request.resource.data.academicYear is string
+        && request.resource.data.academicYear.size() <= 12;
+
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'name', 'roll', 'className', 'academicYear',
+          'studentId', 'photoUrl', 'updatedAt'
+        ])
+        && request.resource.data.name is string
+        && request.resource.data.roll is string
+        && request.resource.data.className is string
+        && request.resource.data.academicYear is string;
+
+      allow delete: if isAdmin();
+    }
+
+    // Anyone may submit an application; only admins may view or manage it.
+    match /admissions/{documentId} {
+      allow create: if request.resource.data.keys().hasOnly([
+          'studentName', 'fatherName', 'motherName', 'birthDate',
+          'phone', 'department', 'address', 'message',
+          'status', 'createdAt'
+        ])
+        && request.resource.data.keys().hasAll([
+          'studentName', 'fatherName', 'phone',
+          'department', 'address', 'status', 'createdAt'
+        ])
+        && request.resource.data.studentName is string
+        && request.resource.data.studentName.size() <= 100
+        && request.resource.data.fatherName is string
+        && request.resource.data.fatherName.size() <= 100
+        && request.resource.data.phone is string
+        && request.resource.data.phone.size() <= 25
+        && request.resource.data.department is string
+        && request.resource.data.department.size() <= 80
+        && request.resource.data.address is string
+        && request.resource.data.address.size() <= 500
+        && request.resource.data.status == 'pending'
+        && (
+          request.resource.data.createdAt is timestamp
+          || request.resource.data.createdAt is string
+        );
+
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Full student records must never be publicly readable.
+    match /students/{documentId} {
+      allow read, write: if isAdmin();
+    }
+
+    // All collections not explicitly listed above are private by default.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
