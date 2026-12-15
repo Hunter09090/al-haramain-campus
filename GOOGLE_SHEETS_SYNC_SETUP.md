@@ -17,7 +17,7 @@ Optional columns:
 `Section | PhotoURL | FatherName | MotherName | GuardianPhone | DateOfBirth | Address | Gender | AdmissionDate | Status | PublishPublicCard`
 
 - Use unique IDs such as `S-2026-0001`.
-- Set `PublishPublicCard` to `TRUE` only when the school has permission to publish that student's limited ID-card information and photo. It defaults to private.
+- Set `PublishPublicCard` to `TRUE` only when the school has permission to publish that student's limited ID-card information and photo. It defaults to private. The private student roster and `student-profile.html` lookup remain admin-only.
 - Guardian contact details, date of birth and address are synced only to the admin-only `students` collection.
 
 ### Teachers tab
