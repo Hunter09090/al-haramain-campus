@@ -1339,7 +1339,7 @@ function initStudentSearch() {
           query(
             collection(
               db,
-              "students"
+              "publicStudentCards"
             ),
             where(
               "roll",
