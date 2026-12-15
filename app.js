@@ -8,7 +8,8 @@ document.addEventListener("DOMContentLoaded", () => {
   loadSharedComponent("header.html", "#header").then(bindMobileNavigation);
   loadSharedComponent("footer.html", "#footer").then(updateFooterYear);
   initBackToTop();
-  initPageLoader();\n  registerServiceWorker();
+  initPageLoader();
+  registerServiceWorker();
 });
 
 /* Load a shared HTML partial safely and report missing files. */
