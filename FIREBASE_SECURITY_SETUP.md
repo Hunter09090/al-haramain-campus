@@ -34,3 +34,13 @@ The public ID-card lookup now reads from `publicStudentCards`, not the private `
 ## Important deployment note
 
 GitHub Pages does not deploy Firestore rules. The rules must be published in Firebase Console (or deployed with the Firebase CLI) before the security protections take effect. Until then, Firebase's currently published rules remain in force.
+
+## Firebase CLI deployment option
+
+The repository includes `firebase.json` and `.firebaserc`. If Firebase CLI is installed and authenticated, run this from the repository root:
+
+```bash
+firebase deploy --only firestore:rules
+```
+
+Review the rules before deployment. Publishing restrictive rules can intentionally block older pages or data workflows that have not yet been migrated.
