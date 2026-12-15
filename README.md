@@ -72,3 +72,12 @@ GitHub Pages does **not** publish Firestore security rules. Publish `firestore.r
 - Test every form and Admin workflow with the real Firebase project.
 - Test mobile navigation, gallery image URLs, admission review and public student ID lookup.
 - Confirm that the live domain and Firebase authorized domains are configured correctly.
+
+
+## Google Sheets data synchronization
+
+- Keep the private master spreadsheet in Google Drive with `Students` and `Teachers` tabs.
+- Follow [GOOGLE_SHEETS_SYNC_SETUP.md](GOOGLE_SHEETS_SYNC_SETUP.md) to install the Apps Script sync and authorize its owner account.
+- Student records (including optional guardian information) sync to the admin-only `students` collection.
+- Public student cards are opt-in only (`PublishPublicCard=TRUE)); public teacher profiles require `Publish=TRUE` and an active status.
+- The spreadsheet is not published publicly. The Apps Script sync uses Firestore REST API and the trigger owner's Google Cloud IAM permission.
