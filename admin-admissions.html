@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b3b2e">
+  <title>ভর্তি আবেদন ব্যবস্থাপনা | Al-Haramain</title>
+  <link rel="stylesheet" href="variables.css">
+  <link rel="stylesheet" href="admin-admissions.css">
+  <link rel="stylesheet" href="responsive.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="back-btn" href="admin.html">← ড্যাশবোর্ড</a>
+    <div class="brand">
+      <strong>ভর্তি আবেদন ব্যবস্থাপনা</strong>
+      <small>Al-Haramain Digital Campus</small>
+    </div>
+    <button class="logout-btn" id="logoutBtn" type="button">লগআউট</button>
+  </header>
+
+  <main class="container">
+    <section class="page-title">
+      <span class="eyebrow">ADMISSION OFFICE</span>
+      <h1>অনলাইন ভর্তি আবেদন</h1>
+      <p>আবেদনগুলো পর্যালোচনা করুন এবং প্রতিটির বর্তমান অবস্থা হালনাগাদ করুন।</p>
+    </section>
+
+    <section class="summary-grid" aria-label="আবেদনের সারসংক্ষেপ">
+      <article class="summary-card"><span>মোট আবেদন</span><strong id="totalCount">—</strong></article>
+      <article class="summary-card"><span>অপেক্ষমাণ</span><strong id="pendingCount">—</strong></article>
+      <article class="summary-card"><span>পর্যালোচনাধীন</span><strong id="reviewCount">—</strong></article>
+      <article class="summary-card"><span>অনুমোদিত</span><strong id="approvedCount">—</strong></article>
+    </section>
+
+    <section class="toolbar" aria-label="আবেদন অনুসন্ধান">
+      <label class="search-box">
+        <span aria-hidden="true">⌕</span>
+        <input id="applicationSearch" type="search" placeholder="নাম, ফোন বা বিভাগ দিয়ে খুঁজুন..." autocomplete="off">
+      </label>
+      <select id="statusFilter" aria-label="আবেদনের অবস্থা">
+        <option value="all">সকল আবেদন</option>
+        <option value="pending">অপেক্ষমাণ</option>
+        <option value="reviewing">পর্যালোচনাধীন</option>
+        <option value="approved">অনুমোদিত</option>
+        <option value="rejected">অননুমোদিত</option>
+      </select>
+    </section>
+
+    <section class="application-section">
+      <div class="section-heading">
+        <div><h2>আবেদনের তালিকা</h2><p id="resultSummary">তথ্য লোড হচ্ছে...</p></div>
+        <button id="refreshBtn" class="refresh-btn" type="button">↻ রিফ্রেশ</button>
+      </div>
+      <div id="applicationList" class="application-list" aria-live="polite">
+        <div class="loading-state">আবেদন লোড হচ্ছে...</div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="admin-admissions.js"></script>
+</body>
+</html>
