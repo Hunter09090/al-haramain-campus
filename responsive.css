@@ -1,1 +1,76 @@
-
+/* =========================================================
+   AL-HARAMAIN RESPONSIVE & SHARED COMPONENT LAYER
+   Loaded after page-specific stylesheets.
+========================================================= */
+input:not([type="checkbox"]):not([type="radio"]), select, textarea { max-width: 100%; }
+button:disabled { cursor: not-allowed; opacity: .65; }
+.hidden { display: none !important; }
+.login-page, .dashboard, .dashboard-main, .container { min-width: 0; }
+.login-box, .form-card, .stat-card, .manage-card, .achievement-card, .department-card, .notice-card {
+  box-shadow: var(--alh-shadow-sm);
+  border-color: var(--alh-border);
+  border-radius: var(--alh-radius-md);
+}
+.topbar, .admin-header {
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  background: rgba(255, 255, 255, .94);
+  border-bottom-color: var(--alh-border);
+}
+.save-btn, .login-btn, .website-btn {
+  background: var(--alh-green-800);
+  transition: background .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+.save-btn:hover, .login-btn:hover, .website-btn:hover {
+  background: var(--alh-green-950);
+  transform: translateY(-1px);
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--alh-green-700) !important;
+  box-shadow: var(--alh-focus);
+  outline: none;
+}
+.edit-btn, .delete-btn, .back-btn, .cancel-btn, .logout-btn {
+  min-height: 40px;
+  transition: transform .18s ease, filter .18s ease;
+}
+.edit-btn:hover, .delete-btn:hover, .back-btn:hover, .cancel-btn:hover, .logout-btn:hover {
+  filter: brightness(.97);
+  transform: translateY(-1px);
+}
+.page-title, .form-card, .list-section, .management, .management-grid,
+.achievement-card, .department-card, .notice-card { overflow-wrap: anywhere; }
+@media (max-width: 800px) {
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .management-grid { grid-template-columns: 1fr !important; }
+  .dashboard-main { width: min(100% - 28px, 720px); }
+}
+@media (max-width: 600px) {
+  .topbar, .admin-header { position: sticky; top: 0; padding: 10px 12px; gap: 8px; }
+  .topbar .brand, .admin-header .brand { min-width: 0; }
+  .topbar .brand strong, .admin-header .brand strong { font-size: .9rem; line-height: 1.35; }
+  .topbar .back-btn, .topbar .logout-btn, .admin-header .logout-btn { padding: 8px 10px; white-space: nowrap; }
+  .container { width: calc(100% - 24px); padding-top: 24px; padding-bottom: 42px; }
+  .form-card { padding: 18px !important; }
+  .form-buttons { flex-wrap: wrap; }
+  .form-buttons button { flex: 1 1 150px; }
+  .achievement-top, .notice-top { flex-direction: column; gap: 6px; }
+  .achievement-date, .notice-date { white-space: normal; }
+  .achievement-actions, .notice-actions, .department-actions { flex-wrap: wrap; }
+  .login-box { padding: 26px 20px; }
+}
+@media (max-width: 380px) {
+  .stats { gap: 8px !important; }
+  .stat-card { padding: 13px !important; }
+  .stat-card strong { font-size: 1.35rem !important; }
+  .manage-card { gap: 10px; padding: 14px !important; }
+  .manage-icon { width: 44px; height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
