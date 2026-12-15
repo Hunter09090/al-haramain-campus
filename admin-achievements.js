@@ -26,6 +26,7 @@ import {
   updateDoc,
   deleteDoc,
   doc,
+  getDoc,
   serverTimestamp,
   query,
   orderBy
@@ -173,24 +174,24 @@ let editingId = null;
    AUTH CHECK
 ========================================== */
 
-onAuthStateChanged(
-  auth,
-  user => {
-
-    if (!user) {
-
-      window.location.href =
-        "admin.html";
-
-      return;
-
-    }
-
-
-    loadAchievements();
-
+onAuthStateChanged(auth, async (user) => {
+  if (!user) {
+    window.location.replace("admin.html");
+    return;
   }
-);
+
+  try {
+    const adminAccess = await getDoc(doc(db, "admins", user.uid));
+    if (!adminAccess.exists()) {
+      window.location.replace("admin.html?unauthorized=1");
+      return;
+    }
+    loadAchievements();
+  } catch (error) {
+    console.error("Admin permission check failed:", error);
+    window.location.replace("admin.html?access=check-failed");
+  }
+});
 
 
 
