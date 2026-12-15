@@ -18,7 +18,7 @@
         content="#0d5c46"
     >
 
-    <title>
+    <link rel="manifest" href="manifest.json">\n    <link rel="canonical" href="https://hunter09090.github.io/al-haramain-campus/">\n    <meta property="og:type" content="website">\n    <meta property="og:title" content="আল-হারামাইন মডেল মাদ্রাসা">\n    <meta property="og:description" content="জ্ঞান, নৈতিকতা ও আদর্শের সমন্বিত শিক্ষা।">\n    <meta property="og:url" content="https://hunter09090.github.io/al-haramain-campus/">\n\n    <title>
         আল-হারামাইন মডেল মাদ্রাসা | Al Haramain Model Madrasa
     </title>
 
@@ -2448,5 +2448,5 @@
 
 <script src="script.js"></script>
 
-</body>
+<script>\nif ("serviceWorker" in navigator && location.protocol === "https:") {\n  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(error => console.warn("Offline support unavailable:", error)));\n}\n</script>\n\n</body>
 </html>
