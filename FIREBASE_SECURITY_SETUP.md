@@ -21,7 +21,7 @@ Do not let the website create administrator documents itself. Provision administ
 
 | Collection | Public access | Admin access |
 |---|---|---|
-| `notices`, `achievements`, `departments`, `publicTeachers`, `gallery` | Read | Create / update / delete |
+| `notices`, `achievements`, `departments`, `publicTeachers`, `gallery`, `emergencyNotices`, `academicEvents` | Read | Create / update / delete |
 | `teachers` | None | Read / write |
 | `publicStudentCards` | Read limited ID-card fields | Create / update / delete |
 | `admissions` | Submit only | Read / update / delete |
@@ -33,7 +33,7 @@ Do not let the website create administrator documents itself. Provision administ
 
 ## Student privacy
 
-The public ID-card lookup now reads from `publicStudentCards`, not the private `students` collection. The result portal requires student login and reads only result documents whose `studentUid` matches the signed-in account. Store only a student's name, roll, class, academic year, optional student ID, and an approved photo there. Never put guardian phone numbers, home addresses, dates of birth, or private notes in that public collection.
+The public ID-card lookup now reads from `publicStudentCards`, not the private `students` collection. The result portal requires student login and reads only result documents whose `studentUid` matches the signed-in account. Store only a student's name, roll, class, academic year, optional student ID, and an approved photo there. Never put guardian phone numbers, home addresses, dates of birth, or private notes in that public collection. Public teacher details are copied to `publicTeachers`; phone and email fields remain in the admin-only `teachers` collection.
 
 ## Important deployment note
 
