@@ -5,7 +5,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/fireba
 import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 import {
   getFirestore, collection, getDocs, query, orderBy,
-  doc, updateDoc, serverTimestamp
+  doc, getDoc, updateDoc, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -193,10 +193,20 @@ document.getElementById("logoutBtn").addEventListener("click", async () => {
   window.location.replace("admin.html");
 });
 
-onAuthStateChanged(auth, (user) => {
+onAuthStateChanged(auth, async (user) => {
   if (!user) {
     window.location.replace("admin.html");
     return;
   }
-  loadApplications();
+  try {
+    const adminAccess = await getDoc(doc(db, "admins", user.uid));
+    if (!adminAccess.exists()) {
+      window.location.replace("admin.html?unauthorized=1");
+      return;
+    }
+    loadApplications();
+  } catch (error) {
+    console.error("Admin permission check failed:", error);
+    window.location.replace("admin.html?access=check-failed");
+  }
 });
