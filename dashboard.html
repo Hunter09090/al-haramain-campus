@@ -1,1 +1,36 @@
-
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b3b2e">
+  <title>Campus Portal | Al-Haramain Model Madrasa</title>
+  <link rel="stylesheet" href="variables.css">
+  <link rel="stylesheet" href="dashboard.css">
+  <link rel="stylesheet" href="responsive.css">
+</head>
+<body>
+  <header class="portal-header">
+    <a href="index.html" class="portal-brand"><span class="brand-mark">🕌</span><span><strong>Al-Haramain</strong><small>Campus Portal</small></span></a>
+    <div class="portal-user"><span id="userEmail">লোড হচ্ছে...</span><button id="logoutBtn" type="button">লগআউট</button></div>
+  </header>
+  <main class="portal-main">
+    <section class="portal-welcome">
+      <span class="eyebrow">WELCOME TO YOUR CAMPUS</span>
+      <h1>আসসালামু আলাইকুম</h1>
+      <p id="welcomeName">আপনার ডিজিটাল ক্যাম্পাসে স্বাগতম।</p>
+    </section>
+    <section class="portal-grid">
+      <a class="portal-card" href="routine.html"><span>📅</span><h2>ক্লাস রুটিন</h2><p>ক্লাসের সময়সূচি ও একাডেমিক আপডেট দেখুন।</p><b>দেখুন →</b></a>
+      <a class="portal-card" href="result.html"><span>📊</span><h2>পরীক্ষার ফলাফল</h2><p>প্রকাশিত ফলাফল ও একাডেমিক তথ্য দেখুন।</p><b>দেখুন →</b></a>
+      <a class="portal-card" href="notice.html"><span>📢</span><h2>সকল নোটিশ</h2><p>মাদ্রাসার গুরুত্বপূর্ণ ঘোষণা ও নোটিশ পড়ুন।</p><b>দেখুন →</b></a>
+      <a class="portal-card" href="teachers.html"><span>👩‍🏫</span><h2>শিক্ষকমণ্ডলী</h2><p>শিক্ষকবৃন্দের পরিচিতি ও বিভাগ দেখুন।</p><b>দেখুন →</b></a>
+      <a class="portal-card" href="gallery.html"><span>🖼️</span><h2>ফটো গ্যালারি</h2><p>মাদ্রাসার বিভিন্ন কার্যক্রমের ছবি দেখুন।</p><b>দেখুন →</b></a>
+      <a class="portal-card" href="index.html"><span>🏠</span><h2>মূল ওয়েবসাইট</h2><p>মাদ্রাসার অফিসিয়াল ওয়েবসাইটে ফিরে যান।</p><b>দেখুন →</b></a>
+    </section>
+    <a id="adminShortcut" class="admin-shortcut" href="admin.html" hidden>Admin Dashboard খুলুন →</a>
+  </main>
+  <footer class="portal-footer">© <span id="portalYear"></span> Al-Haramain Model Madrasa</footer>
+  <script type="module" src="dashboard.js"></script>
+</body>
+</html>
