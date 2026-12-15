@@ -20,6 +20,9 @@ async function loadSharedComponent(file, selector) {
     const response = await fetch(file);
     if (!response.ok) throw new Error(`${file}: HTTP ${response.status}`);
     target.innerHTML = await response.text();
+    target.querySelectorAll("img").forEach((image) => {
+      image.addEventListener("error", () => { image.src = ""; }, { once: true });
+    });
   } catch (error) {
     console.error("Shared component could not be loaded:", error);
   }
@@ -35,7 +38,8 @@ function bindMobileNavigation() {
   menuButton.addEventListener("click", () => {
     const isOpen = navigation.classList.toggle("open");
     menuButton.setAttribute("aria-expanded", String(isOpen));
-    menuButton.textContent = isOpen ? "✕" : "☰";
+    menuButton.classList.toggle("active", isOpen);
+    menuButton.setAttribute("aria-label", isOpen ? "মেনু বন্ধ করুন" : "মেনু খুলুন");
     document.body.classList.toggle("menu-open", isOpen);
   });
 
@@ -43,7 +47,8 @@ function bindMobileNavigation() {
     link.addEventListener("click", () => {
       navigation.classList.remove("open");
       menuButton.setAttribute("aria-expanded", "false");
-      menuButton.textContent = "☰";
+      menuButton.classList.remove("active");
+      menuButton.setAttribute("aria-label", "মেনু খুলুন");
       document.body.classList.remove("menu-open");
     });
   });
