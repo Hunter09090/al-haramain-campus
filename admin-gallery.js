@@ -39,7 +39,7 @@ let editingId = null;
 function validImageUrl(value) {
   try {
     const url = new URL(value);
-    return ["https:", "http:"].includes(url.protocol) ? url.href : "";
+    return url.protocol === "https:" ? url.href : "";
   } catch {
     return "";
   }
@@ -129,7 +129,9 @@ function createGalleryCard(item) {
   card.className = "gallery-card";
 
   const image = document.createElement("img");
-  image.src = item.imageUrl || item.image || item.photo || item.url || "";
+  const imageUrl = validImageUrl(item.imageUrl || item.image || item.photo || item.url || "");
+  if (imageUrl) image.src = imageUrl;
+  else image.hidden = true;
   image.alt = item.title || "মাদ্রাসার ছবি";
   image.loading = "lazy";
   image.addEventListener("error", () => {
@@ -156,9 +158,10 @@ function createGalleryCard(item) {
     titleInput.value = item.title || "";
     urlInput.value = item.imageUrl || item.image || item.photo || item.url || "";
     descriptionInput.value = item.description || "";
-    preview.src = validImageUrl(urlInput.value);
-    preview.hidden = !preview.src;
-    previewPlaceholder.hidden = Boolean(preview.src);
+    const safePreviewUrl = validImageUrl(urlInput.value);
+    if (safePreviewUrl) preview.src = safePreviewUrl;
+    preview.hidden = !safePreviewUrl;
+    previewPlaceholder.hidden = Boolean(safePreviewUrl);
     formTitle.textContent = "ছবির তথ্য সম্পাদনা";
     saveButton.textContent = "পরিবর্তন সংরক্ষণ";
     cancelButton.hidden = false;
