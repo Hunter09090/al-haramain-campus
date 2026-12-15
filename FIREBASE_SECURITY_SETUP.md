@@ -48,3 +48,10 @@ firebase deploy --only firestore:rules
 ```
 
 Review the rules before deployment. Publishing restrictive rules can intentionally block older pages or data workflows that have not yet been migrated.
+
+
+## Google Sheets sync permissions
+
+The optional Google Apps Script integration is documented in [GOOGLE_SHEETS_SYNC_SETUP.md](GOOGLE_SHEETS_SYNC_SETUP.md). Keep the spreadsheet private. The Google account that owns the Apps Script triggers must have the Google Cloud **Cloud Datastore User** role (`roles/datastore.user`) on the Firebase project and the Cloud Firestore API must be enabled. The sync writes private student/teacher records to admin-only collections; it writes public student cards only when the sheet explicitly opts a record in, and public teacher profiles only when `Publish=TRUE` and `Status=Active`.
+
+The Apps Script uses Google OAuth and Firestore REST; do not add service-account private keys or Admin SDK credentials to this public GitHub repository.
