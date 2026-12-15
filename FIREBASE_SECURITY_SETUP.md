@@ -27,6 +27,7 @@ Do not let the website create administrator documents itself. Provision administ
 | `admissions` | Submit only | Read / update / delete |
 | `results` | Signed-in student reads only records matching their UID | Create / update / delete |
 | `routines` | Signed-in students and teachers | Create / update / delete |
+| `academicEvents` | Read | Create / update / delete |
 | `students` | None | Read / write |
 | `admins` | No listing; each user may read their own document | Provisioned outside the website |
 
