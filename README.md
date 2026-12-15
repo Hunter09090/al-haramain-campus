@@ -9,7 +9,7 @@ Official website and campus portal for Al-Haramain Model Madrasa.
 
 - Public homepage with institutional information, departments, achievements, notices, admission and contact links.
 - Shared public header and footer.
-- Teacher directory backed by Firestore.
+- Teacher directory backed by a separate public profile collection; private teacher contact data remains admin-only.
 - Public photo gallery backed by Firestore, with an accessible image lightbox.
 - Online admission form and an authenticated application-review panel.
 - Admin tools for notices, achievements, departments, teachers, gallery and limited public student ID cards.
