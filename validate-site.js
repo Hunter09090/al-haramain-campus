@@ -73,7 +73,7 @@ for (const file of ["manifest.json", "appsscript.json", "firebase.json", ".fireb
 }
 
 // Ask Node to parse each JavaScript file as an ES module without executing it.
-for (const file of files.filter((name) => /\\.(?:js|gs)$/.test(name))) {
+for (const file of files.filter((name) => /\.(?:js|gs)$/.test(name))) {
   const source = fs.readFileSync(path.join(root, file), "utf8");
   checkedJs += 1;
 
@@ -88,7 +88,16 @@ for (const file of files.filter((name) => /\\.(?:js|gs)$/.test(name))) {
   }
 }
 
-// Prevent the former public HTML page from embedding a hardcoded student roster.\nconst legacyRosterPage = path.join(root, "students.html");\nif (fs.existsSync(legacyRosterPage) && /const\\s+allStudents\\s*=/.test(fs.readFileSync(legacyRosterPage, "utf8"))) {\n  reportError("students.html must not embed a hardcoded student roster");\n}\n\n// Keep the security policy present and structurally balanced.
+// Prevent the former public HTML page from embedding a hardcoded student roster.
+const legacyRosterPage = path.join(root, "students.html");
+if (
+  fs.existsSync(legacyRosterPage) &&
+  /const\s+allStudents\s*=/.test(fs.readFileSync(legacyRosterPage, "utf8"))
+) {
+  reportError("students.html must not embed a hardcoded student roster");
+}
+
+// Keep the security policy present and structurally balanced.
 const rulesPath = path.join(root, "firestore.rules");
 if (!fs.existsSync(rulesPath)) {
   reportError("firestore.rules is missing");
