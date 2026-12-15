@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#0b3b2e">
+<title>একাডেমিক ক্যালেন্ডার ব্যবস্থাপনা | Al-Haramain</title>
+<link rel="stylesheet" href="variables.css"><link rel="stylesheet" href="admin-calendar.css"><link rel="stylesheet" href="responsive.css">
+</head>
+<body>
+<header class="topbar"><a class="back-btn" href="admin.html">← ড্যাশবোর্ড</a><div class="brand"><strong>একাডেমিক ক্যালেন্ডার</strong><small>Al-Haramain Digital Campus</small></div><button class="logout-btn" id="logoutBtn" type="button">লগআউট</button></header>
+<main class="container">
+<section class="page-title"><span class="eyebrow">ACADEMIC CALENDAR</span><h1>ক্যালেন্ডার ও কার্যক্রম পরিচালনা</h1><p>পরীক্ষা, ছুটি, একাডেমিক ইভেন্ট ও সহ-শিক্ষা কার্যক্রম প্রকাশ করুন।</p></section>
+<section class="calendar-layout">
+<form id="eventForm" class="form-card">
+<h2 id="formTitle">নতুন ইভেন্ট যোগ করুন</h2>
+<label for="eventTitle">শিরোনাম *</label><input id="eventTitle" type="text" maxlength="120" required>
+<div class="field-row"><div><label for="eventDate">তারিখ *</label><input id="eventDate" type="date" required></div><div><label for="eventCategory">ধরন *</label><select id="eventCategory" required><option value="academic">একাডেমিক</option><option value="exam">পরীক্ষা</option><option value="holiday">ছুটি</option><option value="co-curricular">সহ-শিক্ষা কার্যক্রম</option></select></div></div>
+<label for="eventDescription">বিস্তারিত</label><textarea id="eventDescription" rows="4" maxlength="600"></textarea>
+<div class="form-actions"><button id="saveEvent" class="primary-btn" type="submit">ইভেন্ট সংরক্ষণ</button><button id="cancelEdit" class="secondary-btn" type="button" hidden>বাতিল</button></div>
+<p id="formMessage" class="form-message" role="status"></p>
+</form>
+<section class="list-card"><div class="list-heading"><div><h2>প্রকাশিত ইভেন্ট</h2><p id="eventCount">তথ্য লোড হচ্ছে...</p></div><input id="eventSearch" type="search" placeholder="শিরোনাম বা ধরন খুঁজুন..."></div><div id="eventList" class="event-list"><div class="loading-state">ইভেন্ট লোড হচ্ছে...</div></div></section>
+</section>
+</main>
+<script type="module" src="admin-calendar.js"></script>
+</body>
+</html>
