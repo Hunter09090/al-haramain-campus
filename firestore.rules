@@ -139,6 +139,12 @@ service cloud.firestore {
       allow read, update, delete: if isAdmin();
     }
 
+    // Authenticated students and teachers may view the class timetable.
+    match /routines/{documentId} {
+      allow read: if signedIn();
+      allow create, update, delete: if isAdmin();
+    }
+
     // Students may read only result documents linked to their own Auth UID.
     match /results/{documentId} {
       allow read: if isAdmin()
