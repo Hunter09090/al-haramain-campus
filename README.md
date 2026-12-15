@@ -13,6 +13,7 @@ Official website and campus portal for Al-Haramain Model Madrasa.
 - Public photo gallery backed by Firestore, with an accessible image lightbox.
 - Online admission form and an authenticated application-review panel.
 - Student-owned result portal and Admin result management linked by Firebase Auth UID.
+- Authenticated class routine viewer and Admin timetable manager.
 - Admin tools for notices, achievements, departments, teachers, gallery and limited public student ID cards.
 - Authenticated Campus Portal for students and teachers.
 - Responsive design foundation, custom 404 page, SEO sitemap, manifest and service worker.
