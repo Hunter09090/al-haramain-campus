@@ -1337,49 +1337,30 @@ function initStudentSearch() {
 
       try {
 
-        const q =
-          query(
+        const snapshot =
+          await getDocs(
             collection(
               db,
               "publicStudentCards"
-            ),
-            where(
-              "roll",
-              "==",
-              roll
-            ),
-            where(
-              "className",
-              "==",
-              className
-            ),
-            where(
-              "academicYear",
-              "==",
-              academicYear
-            ),
-            limit(1)
+            )
           );
 
+        const matchedDocument = snapshot.docs.find((document) => {
+          const record = document.data();
+          return (
+            String(record.roll || "") === roll &&
+            String(record.className || "") === className &&
+            String(record.academicYear || "") === academicYear
+          );
+        });
 
-        const snapshot =
-          await getDocs(q);
-
-
-        if (snapshot.empty) {
-
+        if (!matchedDocument) {
           box.innerHTML =
-            `<p class="error">
-               এই তথ্য অনুযায়ী কোনো শিক্ষার্থীর তথ্য পাওয়া যায়নি।
-             </p>`;
-
+            '<p class="error">এই তথ্য অনুযায়ী কোনো শিক্ষার্থীর তথ্য পাওয়া যায়নি।</p>';
           return;
-
         }
 
-
-        const data =
-          snapshot.docs[0].data();
+        const data = matchedDocument.data();
 
 
         const photo =
