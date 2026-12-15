@@ -21,7 +21,8 @@ Do not let the website create administrator documents itself. Provision administ
 
 | Collection | Public access | Admin access |
 |---|---|---|
-| `notices`, `achievements`, `departments`, `teachers`, `gallery` | Read | Create / update / delete |
+| `notices`, `achievements`, `departments`, `publicTeachers`, `gallery` | Read | Create / update / delete |
+| `teachers` | None | Read / write |
 | `publicStudentCards` | Read limited ID-card fields | Create / update / delete |
 | `admissions` | Submit only | Read / update / delete |
 | `students` | None | Read / write |
