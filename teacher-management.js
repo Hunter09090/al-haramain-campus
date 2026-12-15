@@ -3,6 +3,17 @@
 const teacherAuth = firebase.auth();
 const teacherDb = firebase.firestore();
 const teacherCollection = teacherDb.collection("teachers");
+const publicTeacherCollection = teacherDb.collection("publicTeachers");
+
+function publicTeacherData(teacher) {
+  return {
+    name: teacher.name || "",
+    designation: teacher.designation || "",
+    department: teacher.department || "",
+    image: safeTeacherImage(teacher.image),
+    status: teacher.status || "Inactive"
+  };
+}
 const teacherForm = document.getElementById("teacherForm");
 const teacherList = document.getElementById("teacherList");
 const teacherSearch = document.getElementById("searchTeacher");
@@ -73,7 +84,7 @@ function renderTeacherList() {
 }
 async function loadTeacherRecords() {
   teacherList.innerHTML='<div class="loading-state">শিক্ষকের তথ্য লোড হচ্ছে...</div>';
-  try{const snapshot=await teacherCollection.orderBy("createdAt","desc").get();teacherRecords=snapshot.docs.map(item=>({id:item.id,...item.data()}));renderTeacherList();}
+  try{const snapshot=await teacherCollection.orderBy("createdAt","desc").get();teacherRecords=snapshot.docs.map(item=>({id:item.id,...item.data()}));\n    // Backfill limited public profiles for existing teacher records.\n    for (const teacher of teacherRecords) {\n      const publicRef = publicTeacherCollection.doc(teacher.id);\n      const publicDoc = await publicRef.get();\n      if (!publicDoc.exists) {\n        await publicRef.set({\n          ...publicTeacherData(teacher),\n          createdAt: teacher.createdAt || firebase.firestore.FieldValue.serverTimestamp(),\n          updatedAt: firebase.firestore.FieldValue.serverTimestamp()\n        });\n      }\n    }\n    renderTeacherList();}
   catch(error){console.error(error);teacherList.innerHTML='<div class="loading-state">শিক্ষকের তথ্য লোড করা যায়নি। Firestore Rules পরীক্ষা করুন।</div>';}
 }
 teacherForm.addEventListener("submit",async event=>{
