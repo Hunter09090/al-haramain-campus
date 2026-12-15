@@ -1,1 +1,33 @@
-
+/* =========================================================
+   AL-HARAMAIN DESIGN TOKENS
+   Shared visual foundation for public and admin pages.
+========================================================= */
+:root {
+  color-scheme: light;
+  --alh-green-950: #082d24;
+  --alh-green-900: #0b3b2e;
+  --alh-green-800: #12543f;
+  --alh-green-700: #176b4d;
+  --alh-green-100: #e8f3ed;
+  --alh-gold-600: #b88732;
+  --alh-gold-400: #d8b56b;
+  --alh-ink: #17251f;
+  --alh-muted: #66756d;
+  --alh-surface: #ffffff;
+  --alh-page: #f5f8f5;
+  --alh-border: #e3ebe5;
+  --alh-danger: #b42318;
+  --alh-radius-sm: 10px;
+  --alh-radius-md: 16px;
+  --alh-radius-lg: 24px;
+  --alh-shadow-sm: 0 6px 20px rgba(8, 45, 36, .06);
+  --alh-shadow-md: 0 16px 42px rgba(8, 45, 36, .10);
+  --alh-focus: 0 0 0 3px rgba(23, 107, 77, .18);
+}
+html { scroll-behavior: smooth; text-size-adjust: 100%; -webkit-text-size-adjust: 100%; }
+body { text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
+button, input, select, textarea { font: inherit; }
+button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid rgba(184, 135, 50, .75); outline-offset: 3px; }
+img { height: auto; }
+::selection { background: var(--alh-green-800); color: #fff; }
