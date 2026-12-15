@@ -1140,49 +1140,29 @@ function initResultSearch() {
               "studentUid",
               "==",
               currentUser.uid
-            ),
-            where(
-              "roll",
-              "==",
-              roll
-            ),
-            where(
-              "className",
-              "==",
-              className
-            ),
-            where(
-              "academicYear",
-              "==",
-              academicYear
-            ),
-            where(
-              "examType",
-              "==",
-              examType
-            ),
-            limit(1)
+            )
           );
-
 
         const snapshot =
           await getDocs(q);
 
+        const matchedDocument = snapshot.docs.find((document) => {
+          const record = document.data();
+          return (
+            String(record.roll || "") === roll &&
+            String(record.className || "") === className &&
+            String(record.academicYear || "") === academicYear &&
+            String(record.examType || "") === examType
+          );
+        });
 
-        if (snapshot.empty) {
-
+        if (!matchedDocument) {
           resultBox.innerHTML =
-            `<p class="error">
-               এই তথ্য অনুযায়ী কোনো রেজাল্ট পাওয়া যায়নি।
-             </p>`;
-
+            '<p class="error">এই তথ্য অনুযায়ী কোনো রেজাল্ট পাওয়া যায়নি।</p>';
           return;
-
         }
 
-
-        const data =
-          snapshot.docs[0].data();
+        const data = matchedDocument.data();
 
 
         resultBox.innerHTML = `
