@@ -65,8 +65,7 @@ async function loadHeader() {
             open
           );
 
-          menuBtn.textContent =
-            open ? "✕" : "☰";
+          menuBtn.classList.toggle("active", open);
 
         }
       );
@@ -84,7 +83,7 @@ async function loadHeader() {
                 .classList
                 .remove("open");
 
-              menuBtn.textContent = "☰";
+              menuBtn.classList.remove("active");
 
             }
           );
