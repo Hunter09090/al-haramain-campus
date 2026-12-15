@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b3b2e">
+  <title>শিক্ষার্থী ID Card ব্যবস্থাপনা | Al-Haramain</title>
+  <link rel="stylesheet" href="variables.css">
+  <link rel="stylesheet" href="admin-students.css">
+  <link rel="stylesheet" href="responsive.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="back-btn" href="admin.html">← ড্যাশবোর্ড</a>
+    <div class="brand"><strong>শিক্ষার্থী ID Card ব্যবস্থাপনা</strong><small>Al-Haramain Digital Campus</small></div>
+    <button class="logout-btn" id="logoutBtn" type="button">লগআউট</button>
+  </header>
+
+  <main class="container">
+    <section class="page-title">
+      <span class="eyebrow">STUDENT DIRECTORY</span>
+      <h1>ডিজিটাল শিক্ষার্থী পরিচয়পত্র</h1>
+      <p>শুধু পরিচয়পত্রে প্রকাশের জন্য প্রয়োজনীয় সীমিত তথ্য সংরক্ষণ করুন।</p>
+    </section>
+
+    <div class="privacy-note">
+      <strong>গোপনীয়তা:</strong> এখানে অভিভাবকের ফোন, ঠিকানা, জন্মতারিখ বা অন্য ব্যক্তিগত তথ্য যোগ করবেন না।
+      এই collection-এর তথ্য public ID Card lookup-এ ব্যবহৃত হবে।
+    </div>
+
+    <section class="student-layout">
+      <form id="studentForm" class="form-card">
+        <h2 id="formTitle">নতুন শিক্ষার্থী যোগ করুন</h2>
+        <label for="studentName">শিক্ষার্থীর নাম *</label>
+        <input id="studentName" type="text" maxlength="100" required>
+        <div class="field-row">
+          <div><label for="studentRoll">রোল *</label><input id="studentRoll" type="text" maxlength="30" required></div>
+          <div><label for="studentClass">শ্রেণি *</label><input id="studentClass" type="text" maxlength="50" required></div>
+        </div>
+        <div class="field-row">
+          <div><label for="academicYear">শিক্ষাবর্ষ *</label><input id="academicYear" type="text" maxlength="12" placeholder="২০২৬" required></div>
+          <div><label for="studentId">Student ID</label><input id="studentId" type="text" maxlength="40"></div>
+        </div>
+        <label for="studentPhoto">ছবির HTTPS URL (ঐচ্ছিক)</label>
+        <input id="studentPhoto" type="url" placeholder="https://...">
+        <div class="photo-preview"><img id="photoPreview" alt="শিক্ষার্থীর ছবির প্রিভিউ" hidden><span id="photoPlaceholder">ছবি না দিলেও পরিচয়পত্র তৈরি হবে।</span></div>
+        <div class="form-actions">
+          <button id="saveBtn" class="primary-btn" type="submit">শিক্ষার্থী সংরক্ষণ</button>
+          <button id="cancelBtn" class="secondary-btn" type="button" hidden>বাতিল</button>
+        </div>
+        <p id="formMessage" class="form-message" role="status"></p>
+      </form>
+
+      <aside class="info-card">
+        <h2>কী তথ্য প্রকাশিত হবে?</h2>
+        <ul>
+          <li>শিক্ষার্থীর নাম</li>
+          <li>রোল ও শ্রেণি</li>
+          <li>শিক্ষাবর্ষ</li>
+          <li>ঐচ্ছিক Student ID ও ছবি</li>
+        </ul>
+        <p>এই তথ্যগুলো হোমপেজের Student ID Card অনুসন্ধানে ব্যবহৃত হবে।</p>
+      </aside>
+    </section>
+
+    <section class="student-list-section">
+      <div class="list-heading">
+        <div><h2>শিক্ষার্থী তালিকা</h2><p>মোট <strong id="studentTotal">0</strong> জন</p></div>
+        <input id="studentSearch" type="search" placeholder="নাম, রোল বা শ্রেণি খুঁজুন..." aria-label="শিক্ষার্থী খুঁজুন">
+      </div>
+      <div id="studentList" class="student-list" aria-live="polite"><div class="loading-state">তথ্য লোড হচ্ছে...</div></div>
+    </section>
+  </main>
+
+  <script type="module" src="admin-students.js"></script>
+</body>
+</html>
