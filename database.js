@@ -46,6 +46,12 @@ import {
 
 
 import {
+  getAuth
+} from
+"https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+
+
+import {
   getFirestore,
   collection,
   getDocs,
@@ -67,6 +73,10 @@ const app =
 
 const db =
   getFirestore(app);
+
+
+const auth =
+  getAuth(app);
 
 
 /* =========================================================
