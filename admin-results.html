@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b3b2e">
+<title>ফলাফল ব্যবস্থাপনা | Al-Haramain</title>
+<link rel="stylesheet" href="variables.css">
+<link rel="stylesheet" href="admin-results.css">
+<link rel="stylesheet" href="responsive.css">
+</head>
+<body>
+<header class="topbar">
+<a class="back-btn" href="admin.html">← ড্যাশবোর্ড</a>
+<div class="brand"><strong>পরীক্ষার ফলাফল ব্যবস্থাপনা</strong><small>Al-Haramain Digital Campus</small></div>
+<button class="logout-btn" id="logoutBtn" type="button">লগআউট</button>
+</header>
+<main class="container">
+<section class="page-title"><span class="eyebrow">ACADEMIC RESULTS</span><h1>শিক্ষার্থীর ফলাফল</h1><p>শিক্ষার্থীর Firebase UID-এর সঙ্গে ফলাফল যুক্ত করুন, যাতে শুধু সেই শিক্ষার্থী নিজের ফলাফল দেখতে পারে।</p></section>
+<div class="uid-note"><strong>গুরুত্বপূর্ণ:</strong> Student UID Firebase Console → Authentication → Users থেকে সংগ্রহ করুন। Roll নম্বর একা ব্যবহার করে ফলাফল প্রকাশ করা হয় না।</div>
+<section class="results-layout">
+<form id="resultForm" class="form-card">
+<h2 id="formTitle">নতুন ফলাফল যোগ করুন</h2>
+<label for="studentUid">শিক্ষার্থীর Firebase UID *</label><input id="studentUid" type="text" maxlength="128" required>
+<label for="studentName">শিক্ষার্থীর নাম *</label><input id="studentName" type="text" maxlength="100" required>
+<div class="field-row">
+<div><label for="studentRoll">রোল *</label><input id="studentRoll" type="text" maxlength="30" required></div>
+<div><label for="studentClass">শ্রেণি *</label><input id="studentClass" type="text" maxlength="50" required></div>
+</div>
+<div class="field-row">
+<div><label for="academicYear">শিক্ষাবর্ষ *</label><input id="academicYear" type="text" maxlength="12" placeholder="২০২৬" required></div>
+<div><label for="examType">পরীক্ষা *</label><input id="examType" type="text" maxlength="80" required></div>
+</div>
+<label for="resultValue">ফলাফল / GPA / Grade *</label><input id="resultValue" type="text" maxlength="40" placeholder="যেমন: GPA 5.00" required>
+<div class="form-actions"><button id="saveResult" class="primary-btn" type="submit">ফলাফল সংরক্ষণ</button><button id="cancelEdit" class="secondary-btn" type="button" hidden>বাতিল</button></div>
+<p id="formMessage" class="form-message" role="status"></p>
+</form>
+<aside class="guideline-card"><h2>ফলাফল প্রকাশের নিরাপত্তা</h2><ul><li>প্রতিটি ফলাফলে সঠিক Firebase UID যুক্ত করুন।</li><li>শিক্ষার্থীর UID অন্য কারও সঙ্গে শেয়ার করবেন না।</li><li>শুধু অনুমোদিত ও যাচাইকৃত ফলাফল সংরক্ষণ করুন।</li><li>শিক্ষার্থী লগইন করলে নিজের UID-এর ফলাফলই দেখতে পাবে।</li></ul></aside>
+</section>
+<section class="result-list-section">
+<div class="list-heading"><div><h2>সংরক্ষিত ফলাফল</h2><p>মোট <strong id="resultTotal">0</strong>টি</p></div><input id="resultSearch" type="search" placeholder="নাম, রোল, UID বা পরীক্ষা খুঁজুন..."></div>
+<div id="resultList" class="result-list"><div class="loading-state">ফলাফল লোড হচ্ছে...</div></div>
+</section>
+</main>
+<script type="module" src="admin-results.js"></script>
+</body>
+</html>
