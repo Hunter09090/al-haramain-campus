@@ -28,7 +28,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function safeImageUrl(value) {
     try {
       const url = new URL(String(value || ""));
-      return ["https:", "http:"].includes(url.protocol) ? url.href : "";
+      return url.protocol === "https:" ? url.href : "";
     } catch {
       return "";
     }
