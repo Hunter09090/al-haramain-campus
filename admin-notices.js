@@ -21,11 +21,8 @@ import {
 import {
   getFirestore,
   collection,
-  addDoc,
   getDocs,
   writeBatch,
-  updateDoc,
-  deleteDoc,
   doc,
   getDoc,
   serverTimestamp,
