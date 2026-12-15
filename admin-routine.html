@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#0b3b2e">
+<title>রুটিন ব্যবস্থাপনা | Al-Haramain</title>
+<link rel="stylesheet" href="variables.css"><link rel="stylesheet" href="admin-routine.css"><link rel="stylesheet" href="responsive.css">
+</head>
+<body>
+<header class="topbar"><a class="back-btn" href="admin.html">← ড্যাশবোর্ড</a><div class="brand"><strong>ক্লাস রুটিন ব্যবস্থাপনা</strong><small>Al-Haramain Digital Campus</small></div><button class="logout-btn" id="logoutBtn" type="button">লগআউট</button></header>
+<main class="container">
+<section class="page-title"><span class="eyebrow">CLASS SCHEDULE</span><h1>ক্লাস রুটিন পরিচালনা</h1><p>শ্রেণি, দিন ও সময় অনুযায়ী ক্লাসের সময়সূচি যোগ করুন।</p></section>
+<section class="routine-layout">
+<form id="routineForm" class="form-card">
+<h2 id="formTitle">নতুন ক্লাস যোগ করুন</h2>
+<label for="className">শ্রেণি *</label><input id="className" maxlength="50" required placeholder="যেমন: ৩য় শ্রেণী">
+<label for="day">বার *</label><select id="day" required><option value="">বার নির্বাচন</option><option>শনিবার</option><option>রবিবার</option><option>সোমবার</option><option>মঙ্গলবার</option><option>বুধবার</option><option>বৃহস্পতিবার</option><option>শুক্রবার</option></select>
+<label for="subject">বিষয় *</label><input id="subject" maxlength="80" required>
+<label for="teacher">শিক্ষক</label><input id="teacher" maxlength="100">
+<div class="field-row"><div><label for="startTime">শুরুর সময় *</label><input id="startTime" type="time" required></div><div><label for="endTime">শেষের সময় *</label><input id="endTime" type="time" required></div></div>
+<label for="room">কক্ষ / স্থান</label><input id="room" maxlength="40">
+<div class="form-actions"><button id="saveRoutine" class="primary-btn" type="submit">রুটিন সংরক্ষণ</button><button id="cancelEdit" class="secondary-btn" type="button" hidden>বাতিল</button></div>
+<p id="formMessage" class="form-message" role="status"></p>
+</form>
+<section class="list-card"><div class="list-heading"><div><h2>রুটিন তালিকা</h2><p id="routineCount">তথ্য লোড হচ্ছে...</p></div><input id="routineSearch" type="search" placeholder="শ্রেণি, বিষয় বা শিক্ষক খুঁজুন..."></div><div id="routineList" class="routine-list"><div class="loading-state">রুটিন লোড হচ্ছে...</div></div></section>
+</section>
+</main>
+<script type="module" src="admin-routine.js"></script>
+</body>
+</html>
