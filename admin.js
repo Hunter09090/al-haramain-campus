@@ -15,7 +15,9 @@ import {
 import {
   getFirestore,
   collection,
-  getDocs
+  getDocs,
+  doc,
+  getDoc
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
 /* Keep this config aligned with firebase-config.js. */
@@ -42,8 +44,15 @@ const loginMessage = document.getElementById("loginMessage");
 const googleLoginButton = document.getElementById("googleLogin");
 const logoutButton = document.getElementById("logoutBtn");
 const adminName = document.getElementById("adminName");
+const adminUid = document.getElementById("adminUid");
 
 /* Show a clear message without exposing sensitive auth details. */
+if (new URLSearchParams(window.location.search).has("unauthorized")) {
+  showLoginMessage("এই অ্যাকাউন্টটি এখনো Admin হিসেবে অনুমোদিত নয়। নিচের UID-টি admins collection-এ যোগ করুন।", true);
+}
+if (new URLSearchParams(window.location.search).has("access")) {
+  showLoginMessage("Admin access যাচাই করা যায়নি। Firestore Rules প্রকাশ হয়েছে কি না পরীক্ষা করুন।", true);
+}
 function showLoginMessage(message, isError = false) {
   loginMessage.textContent = message;
   loginMessage.classList.toggle("error", isError);
@@ -147,13 +156,36 @@ async function loadDashboardStats() {
 
 /* Keep the page state synchronized with Firebase Authentication. */
 onAuthStateChanged(auth, async (user) => {
-  setDashboardVisible(Boolean(user));
-
   if (!user) {
+    setDashboardVisible(false);
     adminName.textContent = "Admin";
     return;
   }
 
-  adminName.textContent = user.displayName || user.email || "Administrator";
-  await loadDashboardStats();
+  try {
+    const adminAccess = await getDoc(doc(db, "admins", user.uid));
+    if (!adminAccess.exists()) {
+      setDashboardVisible(false);
+      if (adminUid) {
+        adminUid.hidden = false;
+        adminUid.textContent = "আপনার Firebase UID: " + user.uid;
+      }
+      showLoginMessage("এই অ্যাকাউন্টটি Admin হিসেবে অনুমোদিত নয়। Firestore Console-এ admins collection তৈরি করে document ID হিসেবে এই UID যোগ করুন।", true);
+      await signOut(auth);
+      return;
+    }
+
+    if (adminUid) adminUid.hidden = true;
+    setDashboardVisible(true);
+    adminName.textContent = user.displayName || user.email || "Administrator";
+    await loadDashboardStats();
+  } catch (error) {
+    console.error("Admin access check failed:", error);
+    setDashboardVisible(false);
+    if (adminUid) {
+      adminUid.hidden = false;
+      adminUid.textContent = "আপনার Firebase UID: " + user.uid;
+    }
+    showLoginMessage("Admin access যাচাই করা যায়নি। Firestore Rules প্রকাশ হয়েছে কি না পরীক্ষা করুন।", true);
+  }
 });
