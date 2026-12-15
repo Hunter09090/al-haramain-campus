@@ -25,12 +25,13 @@ Do not let the website create administrator documents itself. Provision administ
 | `teachers` | None | Read / write |
 | `publicStudentCards` | Read limited ID-card fields | Create / update / delete |
 | `admissions` | Submit only | Read / update / delete |
+| `results` | Signed-in student reads only records matching their UID | Create / update / delete |
 | `students` | None | Read / write |
 | `admins` | No listing; each user may read their own document | Provisioned outside the website |
 
 ## Student privacy
 
-The public ID-card lookup now reads from `publicStudentCards`, not the private `students` collection. Store only a student's name, roll, class, academic year, optional student ID, and an approved photo there. Never put guardian phone numbers, home addresses, dates of birth, or private notes in that public collection.
+The public ID-card lookup now reads from `publicStudentCards`, not the private `students` collection. The result portal requires student login and reads only result documents whose `studentUid` matches the signed-in account. Store only a student's name, roll, class, academic year, optional student ID, and an approved photo there. Never put guardian phone numbers, home addresses, dates of birth, or private notes in that public collection.
 
 ## Important deployment note
 
