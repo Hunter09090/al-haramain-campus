@@ -103,8 +103,7 @@ async function loadHeader() {
             );
 
 
-          menuBtn.textContent =
-            open ? "✕" : "☰";
+          menuBtn.classList.toggle("active", open);
 
         }
       );
