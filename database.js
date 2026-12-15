@@ -1111,6 +1111,13 @@ function initResultSearch() {
         '<p class="loading">রেজাল্ট খোঁজা হচ্ছে...</p>';
 
 
+      const currentUser = auth.currentUser;
+
+      if (!currentUser) {
+        resultBox.textContent = "নিজের ফলাফল দেখতে আগে লগইন করুন।";
+        return;
+      }
+
       try {
 
         const q =
@@ -1118,6 +1125,11 @@ function initResultSearch() {
             collection(
               db,
               "results"
+            ),
+            where(
+              "studentUid",
+              "==",
+              currentUser.uid
             ),
             where(
               "roll",
