@@ -251,6 +251,12 @@ function driveImageUrl(raw) {
   if (!input) return "";
   const match = input.match(/(?:\/file\/d\/|[?&]id=)([A-Za-z0-9_-]+)/);
   if (match) return "https://drive.google.com/thumbnail?id=" + match[1] + "&sz=w1000";
+
+  // Also accept a raw Google Drive file ID from the PhotoURL column.
+  if (/^[A-Za-z0-9_-]{20,}$/.test(input)) {
+    return "https://drive.google.com/thumbnail?id=" + input + "&sz=w1000";
+  }
+
   return /^https:\/\//i.test(input) ? input : "";
 }
 
