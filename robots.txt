@@ -6,6 +6,7 @@ Disallow: /admin.html
 Disallow: /admin-
 Disallow: /login.html
 Disallow: /teacher-login.html
+Disallow: /teacher-management.html
 Disallow: /dashboard.html
 Disallow: /students.html
 Disallow: /student-dashboard.html
