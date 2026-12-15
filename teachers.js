@@ -115,7 +115,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   /* Realtime updates keep the public list in sync with admin changes. */
-  db.collection("teachers")
+  db.collection("publicTeachers")
     .orderBy("createdAt", "desc")
     .onSnapshot((snapshot) => {
       teachers = snapshot.docs
