@@ -530,7 +530,7 @@ function createAchievementCard(
       </h3>
 
       <span class="achievement-date">
-        ${formatDate(data.date)}
+        ${escapeHTML(formatDate(data.date))}
       </span>
 
     </div>
