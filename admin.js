@@ -15,7 +15,7 @@ import {
 import {
   getFirestore,
   collection,
-  getDocs,
+  getCountFromServer,
   doc,
   getDoc
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
@@ -145,8 +145,8 @@ async function loadDashboardStats() {
     const element = document.getElementById(elementId);
 
     try {
-      const snapshot = await getDocs(collection(db, collectionName));
-      element.textContent = snapshot.size.toLocaleString("bn-BD");
+      const snapshot = await getCountFromServer(collection(db, collectionName));
+      element.textContent = snapshot.data().count.toLocaleString("bn-BD");
     } catch (error) {
       console.warn(`Could not load ${collectionName} count:`, error);
       element.textContent = "—";
