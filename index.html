@@ -55,6 +55,24 @@
     <link rel="stylesheet" href="design-refresh.css">
 <link rel="stylesheet" href="responsive.css">
 <link rel="stylesheet" href="theme.css">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "EducationalOrganization",
+      "name": "আল-হারামাইন মডেল মাদ্রাসা",
+      "alternateName": "Al Haramain Model Madrasa",
+      "url": "https://hunter09090.github.io/al-haramain-campus/",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "সোনার পাড়া, ইনানী",
+        "addressLocality": "উখিয়া",
+        "addressRegion": "কক্সবাজার",
+        "addressCountry": "BD"
+      },
+      "telephone": "+8801811178674",
+      "sameAs": ["https://www.facebook.com/profile.php?id=61571161346418"]
+    }
+    </script>
 </head>
 
 <body>
@@ -250,6 +268,12 @@
     </div>
 
 </header>
+
+<aside id="homeNoticeAlert" class="home-notice-alert" aria-live="polite" hidden>
+  <h2><i class="fa-solid fa-bullhorn" aria-hidden="true"></i> গুরুত্বপূর্ণ নোটিশ</h2>
+  <p id="homeNoticeText"></p>
+  <a href="notice.html">সকল নোটিশ দেখুন →</a>
+</aside>
 
 
 <!-- =========================================================
@@ -772,7 +796,7 @@
      DIRECTOR MESSAGE
 ========================================================= -->
 
-<section class="director-section section-padding">
+<section class="director-section section-padding" id="director">
 
     <div class="container">
 
@@ -2467,7 +2491,7 @@
      JAVASCRIPT
 ========================================================= -->
 
-<script src="script.js"></script>
+<script type="module" src="stats.js"></script>\n<script type="module" src="home-notice.js"></script>\n<script src="script.js"></script>
 <script src="theme.js"></script>
 
 <script>
