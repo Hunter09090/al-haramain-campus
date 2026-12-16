@@ -54,6 +54,7 @@
     <!-- Homepage visual refresh -->
     <link rel="stylesheet" href="design-refresh.css">
 <link rel="stylesheet" href="responsive.css">
+<link rel="stylesheet" href="theme.css">
 </head>
 
 <body>
@@ -216,6 +217,19 @@
 
         </a>
 
+
+        <!-- Light / Dark Theme -->
+        <button
+            class="theme-toggle"
+            id="themeToggle"
+            type="button"
+            aria-label="ডার্ক মোড চালু করুন"
+            title="ডার্ক মোড"
+            aria-pressed="false"
+        >
+            <i class="fa-solid fa-moon" aria-hidden="true"></i>
+            <span>Dark</span>
+        </button>
 
         <!-- Mobile Menu -->
         <button
@@ -2454,6 +2468,7 @@
 ========================================================= -->
 
 <script src="script.js"></script>
+<script src="theme.js"></script>
 
 <script>
 if ("serviceWorker" in navigator && location.protocol === "https:") {
