@@ -119,7 +119,7 @@ if (fs.existsSync(studentLookupScript)) {
 
 // Every privileged management script must verify an explicitly provisioned admin UID.
 const protectedScripts = files.filter((name) =>
-  /^admin(?:-[a-z-]+)?\\.js$/.test(name) ||
+  /^admin(?:-[a-z-]+)?\.js$/.test(name) ||
   name === "teacher-management.js" ||
   name === "students.js"
 );
@@ -129,8 +129,8 @@ for (const file of protectedScripts) {
   if (
     !/onAuthStateChanged/.test(source) ||
     !/admins/.test(source) ||
-    !/\\.exists\\(\\)/.test(source) ||
-    !/admin\\.html/.test(source)
+    !/\.exists\(\)/.test(source) ||
+    !/admin\.html/.test(source)
   ) {
     reportError(file + " must verify admins/{uid} before exposing management data");
   }
@@ -140,7 +140,7 @@ for (const file of protectedScripts) {
 const resultScript = path.join(root, "result.js");
 if (fs.existsSync(resultScript)) {
   const source = fs.readFileSync(resultScript, "utf8");
-  if (!/where\\(["']studentUid["'],\\s*["']==["'],\\s*currentUser\\.uid\\)/.test(source)) {
+  if (!/where\(["']studentUid["'],\s*["']==["'],\s*currentUser\.uid\)/.test(source)) {
     reportError("result.js must query only the signed-in student's result records");
   }
 }
