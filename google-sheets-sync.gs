@@ -162,7 +162,11 @@ function syncAll() {
 
     // Publish totals only; never expose names or other personal data.
     const departmentCount = Object.keys(listCollectionDocuments("departments")).length;
-    syncPublicStats(\n      privateStudents.filter((record) => isActive(record.data.status)).length,\n      privateTeachers.filter((record) => isActive(record.data.status)).length,\n      departmentCount\n    );
+    syncPublicStats(
+      privateStudents.filter((record) => isActive(record.data.status)).length,
+      privateTeachers.filter((record) => isActive(record.data.status)).length,
+      departmentCount
+    );
 
     const summary = {
       students: privateStudents.length,
