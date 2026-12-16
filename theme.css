@@ -197,3 +197,17 @@ body[data-theme="dark"] .back-to-top {
         transition: none;
     }
 }
+
+
+/* Mobile navigation must keep contrast in dark mode too. */
+body[data-theme="dark"] .main-nav {
+    background: rgba(16, 31, 25, 0.99) !important;
+    border-bottom-color: rgba(190, 220, 203, 0.16);
+    box-shadow: 0 18px 30px rgba(0, 0, 0, 0.35);
+}
+
+body[data-theme="dark"] .main-nav .nav-link:hover,
+body[data-theme="dark"] .main-nav .nav-link.active {
+    background: #294638;
+    color: #f0d99e;
+}
