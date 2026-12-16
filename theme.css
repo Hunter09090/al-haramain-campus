@@ -211,3 +211,74 @@ body[data-theme="dark"] .main-nav .nav-link.active {
     background: #294638;
     color: #f0d99e;
 }
+
+
+/* Shared dark theme for every public page. */
+body[data-theme="dark"] { color-scheme: dark; background: #101b17; color: #edf5f0; }
+body[data-theme="dark"] .director-section { background: #101b17 !important; }
+body[data-theme="dark"] .director-card { background: #1a2b23 !important; border-color: rgba(190,220,203,.16) !important; }
+body[data-theme="dark"] .director-content h2,
+body[data-theme="dark"] .director-info strong { color: #edf5f0 !important; }
+body[data-theme="dark"] .director-content blockquote,
+body[data-theme="dark"] .director-info span { color: #c3d2c9 !important; }
+
+body[data-theme="dark"] .info-section,
+body[data-theme="dark"] .admission-section,
+body[data-theme="dark"] .result-section,
+body[data-theme="dark"] .notice-section,
+body[data-theme="dark"] .teacher-section,
+body[data-theme="dark"] .gallery-section {
+  background: #101b17 !important; color: #edf5f0;
+}
+body[data-theme="dark"] .info-content,
+body[data-theme="dark"] .info-value,
+body[data-theme="dark"] .contact-card-page,
+body[data-theme="dark"] .admission-box,
+body[data-theme="dark"] .result-panel,
+body[data-theme="dark"] .notice-page-card,
+body[data-theme="dark"] .teacher-card,
+body[data-theme="dark"] .student-card,
+body[data-theme="dark"] .policy-content {
+  background: #1a2b23 !important; border-color: rgba(190,220,203,.16) !important; color: #edf5f0 !important;
+}
+body[data-theme="dark"] .info-content h2,
+body[data-theme="dark"] .info-content h3,
+body[data-theme="dark"] .info-value h3,
+body[data-theme="dark"] .contact-card-page h2,
+body[data-theme="dark"] .admission-box h2,
+body[data-theme="dark"] .result-panel h2,
+body[data-theme="dark"] .policy-content h2,
+body[data-theme="dark"] .policy-content h3 { color: #edf5f0 !important; }
+body[data-theme="dark"] .info-content p,
+body[data-theme="dark"] .info-value p,
+body[data-theme="dark"] .policy-content p,
+body[data-theme="dark"] .policy-content li { color: #c3d2c9 !important; }
+body[data-theme="dark"] .admission-box input,
+body[data-theme="dark"] .admission-box select,
+body[data-theme="dark"] .admission-box textarea {
+  background: #101b17 !important; border-color: rgba(190,220,203,.25) !important; color: #edf5f0 !important;
+}
+body[data-theme="dark"] .admission-box label { color: #e4eee8 !important; }
+body[data-theme="dark"] .home-notice-alert { background: #3a2c12; border-color: #8b6b2c; color: #fff1c9; }
+body[data-theme="dark"] .home-notice-alert p { color: #f6e7bd; }
+body[data-theme="dark"] .site-footer { background: #07140f; color: #dbe8df; }
+
+.theme-toggle:focus-visible,
+.site-header a:focus-visible,
+.site-footer a:focus-visible { outline: 3px solid #d9b96e; outline-offset: 3px; }
+
+.home-notice-alert {
+  width: min(1160px, calc(100% - 32px)); margin: 18px auto; padding: 16px 20px;
+  border: 1px solid #e5c978; border-left: 5px solid #c99a32; border-radius: 14px;
+  background: #fff8e7; color: #4b3710; box-shadow: 0 8px 24px rgba(20,40,30,.08);
+}
+.home-notice-alert h2 { margin: 0 0 5px; font-size: 1rem; }
+.home-notice-alert p { margin: 0; color: #654d1e; line-height: 1.65; }
+.home-notice-alert a { display: inline-block; margin-top: 8px; color: #075b45; font-weight: 700; }
+.stats-updated { margin: 12px 0 0; text-align: center; color: var(--text-soft); font-size: .8rem; }
+
+@media (max-width: 760px) {
+  .director-card { grid-template-columns: 1fr; }
+  .director-image { min-height: 320px; max-height: 420px; }
+  .director-content { padding: 28px 22px; }
+}
