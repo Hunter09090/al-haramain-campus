@@ -1,0 +1,199 @@
+/* =========================================================
+   AL-HARAMAIN THEME SWITCH + ADMISSION CONTRAST FIX
+========================================================= */
+
+/* Keep admission text readable on the refreshed white card. */
+.admission-card {
+    background: linear-gradient(135deg, #063d31, #087454) !important;
+}
+
+.admission-content,
+.admission-content h2,
+.admission-info-grid strong {
+    color: #ffffff !important;
+}
+
+.admission-content > p {
+    color: rgba(255, 255, 255, 0.88) !important;
+}
+
+.admission-info-grid > div {
+    background: rgba(255, 255, 255, 0.12) !important;
+    border-color: rgba(255, 255, 255, 0.24) !important;
+}
+
+.admission-info-grid span {
+    color: rgba(255, 255, 255, 0.82) !important;
+}
+
+.admission-info-grid i {
+    color: #f2d58d !important;
+}
+
+/* Theme control */
+.theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 9px 13px;
+    flex: 0 0 auto;
+    border: 1px solid rgba(7, 91, 69, 0.18);
+    border-radius: 999px;
+    background: #edf4ef;
+    color: #075b45;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .2s ease, color .2s ease, border-color .2s ease;
+}
+
+.theme-toggle:hover {
+    background: #dcebe1;
+}
+
+.theme-toggle i {
+    font-size: 0.95rem;
+}
+
+@media (max-width: 820px) {
+    .theme-toggle {
+        min-height: 40px;
+        padding: 8px 11px;
+        margin-left: auto;
+    }
+}
+
+@media (max-width: 380px) {
+    .theme-toggle span {
+        display: none;
+    }
+    .theme-toggle {
+        width: 40px;
+        padding: 8px;
+    }
+}
+
+/* Dark theme palette */
+body[data-theme="dark"] {
+    color-scheme: dark;
+    --primary: #53b894;
+    --primary-dark: #b7e5d0;
+    --primary-deep: #e4f5ec;
+    --gold: #e0bd72;
+    --gold-light: #f0d99e;
+    --cream: #101b17;
+    --white: #172720;
+    --text: #edf5f0;
+    --text-soft: #b2c2b9;
+    --border: rgba(190, 220, 203, .16);
+    background: #101b17;
+    color: #edf5f0;
+}
+
+body[data-theme="dark"] .site-header {
+    background: rgba(16, 31, 25, .96);
+    border-bottom-color: rgba(190, 220, 203, .13);
+}
+
+body[data-theme="dark"] .brand-text strong,
+body[data-theme="dark"] .brand-text span,
+body[data-theme="dark"] #brandNameBn,
+body[data-theme="dark"] #brandNameEn {
+    color: #e6f3eb !important;
+}
+
+body[data-theme="dark"] .main-nav .nav-link {
+    color: #d4e5da;
+}
+
+body[data-theme="dark"] .main-nav .nav-link:hover,
+body[data-theme="dark"] .main-nav .nav-link.active,
+body[data-theme="dark"] .mobile-menu-btn {
+    background: #243d31;
+    color: #f0d99e;
+}
+
+body[data-theme="dark"] .theme-toggle {
+    background: #263d32;
+    border-color: rgba(190, 220, 203, .2);
+    color: #f0d99e;
+}
+
+body[data-theme="dark"] .theme-toggle:hover {
+    background: #345343;
+}
+
+body[data-theme="dark"] main > section:not(.hero-section):not(.final-cta) {
+    background-color: #101b17;
+}
+
+body[data-theme="dark"] .statistics-section,
+body[data-theme="dark"] .about-section,
+body[data-theme="dark"] .departments-section,
+body[data-theme="dark"] .achievements-section,
+body[data-theme="dark"] .gallery-section,
+body[data-theme="dark"] .contact-section,
+body[data-theme="dark"] .notice-section,
+body[data-theme="dark"] .admission-section {
+    background: #101b17 !important;
+}
+
+body[data-theme="dark"] .stat-card,
+body[data-theme="dark"] .department-card,
+body[data-theme="dark"] .achievement-card,
+body[data-theme="dark"] .notice-card,
+body[data-theme="dark"] .contact-info,
+body[data-theme="dark"] .map-wrapper,
+body[data-theme="dark"] .value-card {
+    background: #1a2b23 !important;
+    border-color: rgba(190, 220, 203, .14) !important;
+    color: #edf5f0;
+}
+
+body[data-theme="dark"] .section-heading h2,
+body[data-theme="dark"] .section-heading p,
+body[data-theme="dark"] .about-content h3,
+body[data-theme="dark"] .stat-card h3,
+body[data-theme="dark"] .department-card h3,
+body[data-theme="dark"] .achievement-content h3,
+body[data-theme="dark"] .contact-info h3,
+body[data-theme="dark"] .notice-content h2,
+body[data-theme="dark"] .contact-item,
+body[data-theme="dark"] .contact-item span,
+body[data-theme="dark"] .about-content p,
+body[data-theme="dark"] .about-points span {
+    color: #e3eee7 !important;
+}
+
+body[data-theme="dark"] .stat-card p,
+body[data-theme="dark"] .department-card p,
+body[data-theme="dark"] .achievement-content p,
+body[data-theme="dark"] .notice-content p {
+    color: #b7c8bd !important;
+}
+
+body[data-theme="dark"] .contact-item {
+    border-bottom-color: rgba(190, 220, 203, .14);
+}
+
+body[data-theme="dark"] .admission-card {
+    background: linear-gradient(135deg, #092f25, #075b45) !important;
+}
+
+body[data-theme="dark"] .site-footer {
+    background: #07140f;
+}
+
+body[data-theme="dark"] .back-to-top {
+    background: #d9b96e;
+    color: #14251c;
+}
+
+/* Respect reduced motion preferences. */
+@media (prefers-reduced-motion: reduce) {
+    .theme-toggle {
+        transition: none;
+    }
+}
