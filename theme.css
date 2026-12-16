@@ -282,3 +282,9 @@ body[data-theme="dark"] .site-footer { background: #07140f; color: #dbe8df; }
   .director-image { min-height: 320px; max-height: 420px; }
   .director-content { padding: 28px 22px; }
 }
+
+
+/* Admission privacy-consent control. */
+.privacy-consent label { display: flex; align-items: flex-start; gap: 10px; line-height: 1.7; }
+.privacy-consent input[type="checkbox"] { width: auto; min-width: 18px; margin-top: 5px; flex: 0 0 auto; }
+.privacy-consent a { color: var(--primary); font-weight: 700; text-decoration: underline; }
