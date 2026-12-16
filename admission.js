@@ -31,6 +31,8 @@ const formStatus =
     "formStatus"
   );
 
+const privacyConsent = document.getElementById("privacyConsent");
+
 
 
 /* ================================================
@@ -440,6 +442,8 @@ form.addEventListener(
           address,
 
           message,
+
+          privacyConsent: privacyConsent.checked,
 
           status:
             "pending",
