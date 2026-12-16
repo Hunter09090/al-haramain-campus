@@ -4,7 +4,7 @@
 ========================================================= */
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
-import { getFirestore, collection, addDoc, getDocs, updateDoc, deleteDoc, doc, getDoc, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+import { getFirestore, collection, addDoc, getDocs, updateDoc, deleteDoc, doc, getDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDYKfabHaqiUrX7__NT-M1IwOREXlX9IBA",
@@ -160,7 +160,7 @@ function renderStudents() {
 async function loadStudents() {
   list.innerHTML = '<div class="loading-state">তথ্য লোড হচ্ছে...</div>';
   try {
-    const snapshot = await getDocs(query(collection(db, "publicStudentCards"), orderBy("createdAt", "desc")));
+    const snapshot = await getDocs(collection(db, "publicStudentCards"));
     students = snapshot.docs.map((item) => ({ id: item.id, ...item.data() }));
     renderStudents();
   } catch (error) {
