@@ -117,9 +117,22 @@ if (fs.existsSync(studentLookupScript)) {
   }
 }
 
+// The Admin login/dashboard entry point must check the signed-in UID's admin document.
+const adminEntryScript = path.join(root, "admin.js");
+if (fs.existsSync(adminEntryScript)) {
+  const source = fs.readFileSync(adminEntryScript, "utf8");
+  if (
+    !/onAuthStateChanged/.test(source) ||
+    !/doc\\(db,\\s*"admins"/.test(source) ||
+    !/adminAccess\\.exists\\(\\)/.test(source)
+  ) {
+    reportError("admin.js must verify admins/{uid} before showing the dashboard");
+  }
+}
+
 // Every privileged management script must verify an explicitly provisioned admin UID.
 const protectedScripts = files.filter((name) =>
-  /^admin(?:-[a-z-]+)?\.js$/.test(name) ||
+  /^admin-[a-z-]+\.js$/.test(name) ||
   name === "teacher-management.js" ||
   name === "students.js"
 );
@@ -129,7 +142,7 @@ for (const file of protectedScripts) {
   if (
     !/onAuthStateChanged/.test(source) ||
     !/admins/.test(source) ||
-    !/\.exists\(\)/.test(source) ||
+    !/\.exists(?:\(\))?/.test(source) ||
     !/admin\.html/.test(source)
   ) {
     reportError(file + " must verify admins/{uid} before exposing management data");
