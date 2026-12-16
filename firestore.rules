@@ -118,10 +118,28 @@ service cloud.firestore {
     }
 
     // Public aggregate counts only; individual records remain private.
+    function validPublicStats(data) {
+      return data.keys().hasOnly([
+          'studentCount', 'teacherCount', 'departmentCount', 'updatedAt', 'source'
+        ])
+        && data.keys().hasAll([
+          'studentCount', 'teacherCount', 'departmentCount', 'updatedAt'
+        ])
+        && (data.studentCount is int || data.studentCount is float)
+        && (data.teacherCount is int || data.teacherCount is float)
+        && (data.departmentCount is int || data.departmentCount is float)
+        && data.studentCount >= 0
+        && data.teacherCount >= 0
+        && data.departmentCount >= 0
+        && data.updatedAt is timestamp
+        && (!('source' in data) || (data.source is string && data.source.size() <= 40));
+    }
+
     match /publicStats/{documentId} {
       allow get: if documentId == 'current';
       allow list: if false;
-      allow create, update, delete: if isAdmin();
+      allow create, update: if isAdmin() && validPublicStats(request.resource.data);
+      allow delete: if isAdmin();
     }
 
     // Anyone may submit an application; only admins may view or manage it.
