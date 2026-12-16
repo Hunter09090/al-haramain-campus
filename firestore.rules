@@ -12,15 +12,6 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
     }
 
-    function optionalString(data, field, maxLength) {
-      return !(field in data)
-        || (data[field] is string && data[field].size() <= maxLength);
-    }
-
-    function optionalTimestamp(data, field) {
-      return !(field in data) || data[field] is timestamp;
-    }
-
     function validPublicTeacher(data) {
       return data.keys().hasOnly([
           'name', 'designation', 'department', 'image',
@@ -40,10 +31,10 @@ service cloud.firestore {
         && data.department.size() <= 80
         && data.status is string
         && data.status.size() <= 20
-        && optionalString(data, 'image', 1000)
-        && optionalString(data, 'source', 40)
-        && optionalTimestamp(data, 'createdAt')
-        && optionalTimestamp(data, 'updatedAt');
+        && (!('image' in data) || (data.image is string && data.image.size() <= 1000))
+        && (!('source' in data) || (data.source is string && data.source.size() <= 40))
+        && (!('createdAt' in data) || data.createdAt is timestamp)
+        && (!('updatedAt' in data) || data.updatedAt is timestamp);
     }
 
     function validPublicStudentCard(data) {
@@ -66,11 +57,11 @@ service cloud.firestore {
         && data.academicYear is string
         && data.academicYear.size() > 0
         && data.academicYear.size() <= 12
-        && optionalString(data, 'studentId', 40)
-        && optionalString(data, 'photoUrl', 1000)
-        && optionalString(data, 'source', 40)
-        && optionalTimestamp(data, 'createdAt')
-        && optionalTimestamp(data, 'updatedAt');
+        && (!('studentId' in data) || (data.studentId is string && data.studentId.size() <= 40))
+        && (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 1000))
+        && (!('source' in data) || (data.source is string && data.source.size() <= 40))
+        && (!('createdAt' in data) || data.createdAt is timestamp)
+        && (!('updatedAt' in data) || data.updatedAt is timestamp);
     }
 
     match /admins/{uid} {
@@ -152,9 +143,12 @@ service cloud.firestore {
         && request.resource.data.address is string
         && request.resource.data.address.size() > 0
         && request.resource.data.address.size() <= 500
-        && optionalString(request.resource.data, 'motherName', 100)
-        && optionalString(request.resource.data, 'birthDate', 20)
-        && optionalString(request.resource.data, 'message', 1000)
+        && (!('motherName' in request.resource.data)
+          || (request.resource.data.motherName is string && request.resource.data.motherName.size() <= 100))
+        && (!('birthDate' in request.resource.data)
+          || (request.resource.data.birthDate is string && request.resource.data.birthDate.size() <= 20))
+        && (!('message' in request.resource.data)
+          || (request.resource.data.message is string && request.resource.data.message.size() <= 1000))
         && request.resource.data.status == 'pending'
         && request.resource.data.createdAt is timestamp;
 
