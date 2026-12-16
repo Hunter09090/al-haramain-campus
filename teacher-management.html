@@ -1,1 +1,47 @@
-
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b3b2e">
+<title>শিক্ষক ব্যবস্থাপনা | Al-Haramain</title>
+<link rel="stylesheet" href="variables.css">
+<link rel="stylesheet" href="teacher-management.css">
+<link rel="stylesheet" href="responsive.css">
+</head>
+<body>
+<header class="topbar">
+<a class="back-btn" href="admin.html">← ড্যাশবোর্ড</a>
+<div class="brand"><strong>শিক্ষক ব্যবস্থাপনা</strong><small>Al-Haramain Digital Campus</small></div>
+<button class="logout-btn" id="logoutBtn" type="button">লগআউট</button>
+</header>
+<main class="container">
+<section class="page-title"><span class="eyebrow">FACULTY DIRECTORY</span><h1>শিক্ষকমণ্ডলী পরিচালনা</h1><p>শিক্ষকের প্রোফাইল যোগ, হালনাগাদ ও প্রকাশ নিয়ন্ত্রণ করুন।</p></section>
+<section class="management-layout">
+<form id="teacherForm" class="form-card">
+<h2 id="formTitle">শিক্ষকের তথ্য</h2>
+<label for="teacherName">শিক্ষকের নাম *</label><input id="teacherName" type="text" maxlength="100" required>
+<label for="teacherDesignation">পদবি *</label><input id="teacherDesignation" type="text" maxlength="80" required>
+<label for="teacherDepartment">বিভাগ *</label><input id="teacherDepartment" type="text" maxlength="80" required>
+<div class="field-row"><div><label for="teacherPhone">মোবাইল</label><input id="teacherPhone" type="tel" maxlength="25"></div><div><label for="teacherEmail">ইমেইল</label><input id="teacherEmail" type="email" maxlength="120"></div></div>
+<label for="teacherImage">ছবির HTTPS URL</label><input id="teacherImage" type="url" placeholder="https://...">
+<div class="field-row"><div><label for="teacherJoinDate">যোগদানের তারিখ</label><input id="teacherJoinDate" type="date"></div><div><label for="teacherStatus">প্রকাশের অবস্থা</label><select id="teacherStatus"><option value="Active">প্রকাশিত</option><option value="Inactive">অপ্রকাশিত</option></select></div></div>
+<button id="saveTeacher" class="primary-btn" type="submit">শিক্ষকের তথ্য সংরক্ষণ</button>
+<button id="cancelEdit" class="secondary-btn" type="button" hidden>সম্পাদনা বাতিল</button>
+<p class="privacy-note">Public পেজে শুধু নাম, পদবি, বিভাগ ও অনুমোদিত ছবি দেখানো হবে। যোগাযোগের তথ্য Admin ব্যবস্থাপনায় থাকবে।</p>
+<p id="formMessage" class="form-message" role="status"></p>
+</form>
+<section class="list-card">
+<div class="list-heading"><div><h2>শিক্ষক তালিকা</h2><p id="teacherCount">তথ্য লোড হচ্ছে...</p></div><input id="searchTeacher" type="search" placeholder="শিক্ষক খুঁজুন..." aria-label="শিক্ষক খুঁজুন"></div>
+<div id="teacherList" class="teacher-list"><div class="loading-state">তথ্য লোড হচ্ছে...</div></div>
+</section>
+</section>
+</main>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
+<script src="firebase-config.js"></script>
+<script src="teacher-management.js"></script>
+</body>
+</html>

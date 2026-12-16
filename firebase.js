@@ -37,11 +37,10 @@ auth.onAuthStateChanged(function (user) {
         const currentPage = window.location.pathname;
 
         if (
-            currentPage.includes("admin-dashboard.html") ||
             currentPage.includes("dashboard.html")
         ) {
 
-            window.location.href = "admin-login.html";
+            window.location.href = "teacher-login.html";
 
         }
 
@@ -67,7 +66,7 @@ function logoutAdmin() {
 
             alert("সফলভাবে লগআউট হয়েছে।");
 
-            window.location.href = "admin-login.html";
+            window.location.href = "admin.html";
 
         })
 

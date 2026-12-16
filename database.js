@@ -46,6 +46,12 @@ import {
 
 
 import {
+  getAuth
+} from
+"https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+
+
+import {
   getFirestore,
   collection,
   getDocs,
@@ -67,6 +73,10 @@ const app =
 
 const db =
   getFirestore(app);
+
+
+const auth =
+  getAuth(app);
 
 
 /* =========================================================
@@ -1111,6 +1121,13 @@ function initResultSearch() {
         '<p class="loading">রেজাল্ট খোঁজা হচ্ছে...</p>';
 
 
+      const currentUser = auth.currentUser;
+
+      if (!currentUser) {
+        resultBox.textContent = "নিজের ফলাফল দেখতে আগে লগইন করুন।";
+        return;
+      }
+
       try {
 
         const q =
@@ -1120,47 +1137,32 @@ function initResultSearch() {
               "results"
             ),
             where(
-              "roll",
+              "studentUid",
               "==",
-              roll
-            ),
-            where(
-              "className",
-              "==",
-              className
-            ),
-            where(
-              "academicYear",
-              "==",
-              academicYear
-            ),
-            where(
-              "examType",
-              "==",
-              examType
-            ),
-            limit(1)
+              currentUser.uid
+            )
           );
-
 
         const snapshot =
           await getDocs(q);
 
+        const matchedDocument = snapshot.docs.find((document) => {
+          const record = document.data();
+          return (
+            String(record.roll || "") === roll &&
+            String(record.className || "") === className &&
+            String(record.academicYear || "") === academicYear &&
+            String(record.examType || "") === examType
+          );
+        });
 
-        if (snapshot.empty) {
-
+        if (!matchedDocument) {
           resultBox.innerHTML =
-            `<p class="error">
-               এই তথ্য অনুযায়ী কোনো রেজাল্ট পাওয়া যায়নি।
-             </p>`;
-
+            '<p class="error">এই তথ্য অনুযায়ী কোনো রেজাল্ট পাওয়া যায়নি।</p>';
           return;
-
         }
 
-
-        const data =
-          snapshot.docs[0].data();
+        const data = matchedDocument.data();
 
 
         resultBox.innerHTML = `
@@ -1335,49 +1337,30 @@ function initStudentSearch() {
 
       try {
 
-        const q =
-          query(
+        const snapshot =
+          await getDocs(
             collection(
               db,
-              "students"
-            ),
-            where(
-              "roll",
-              "==",
-              roll
-            ),
-            where(
-              "className",
-              "==",
-              className
-            ),
-            where(
-              "academicYear",
-              "==",
-              academicYear
-            ),
-            limit(1)
+              "publicStudentCards"
+            )
           );
 
+        const matchedDocument = snapshot.docs.find((document) => {
+          const record = document.data();
+          return (
+            String(record.roll || "") === roll &&
+            String(record.className || "") === className &&
+            String(record.academicYear || "") === academicYear
+          );
+        });
 
-        const snapshot =
-          await getDocs(q);
-
-
-        if (snapshot.empty) {
-
+        if (!matchedDocument) {
           box.innerHTML =
-            `<p class="error">
-               এই তথ্য অনুযায়ী কোনো শিক্ষার্থীর তথ্য পাওয়া যায়নি।
-             </p>`;
-
+            '<p class="error">এই তথ্য অনুযায়ী কোনো শিক্ষার্থীর তথ্য পাওয়া যায়নি।</p>';
           return;
-
         }
 
-
-        const data =
-          snapshot.docs[0].data();
+        const data = matchedDocument.data();
 
 
         const photo =

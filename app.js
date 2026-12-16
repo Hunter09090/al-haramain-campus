@@ -1,1 +1,109 @@
+/* =========================================================
+   AL-HARAMAIN SHARED PAGE UTILITIES
+   Loads reusable header/footer and small UI helpers.
+========================================================= */
+"use strict";
 
+document.addEventListener("DOMContentLoaded", () => {
+  loadSharedComponent("header.html", "#header").then(bindMobileNavigation);
+  loadSharedComponent("footer.html", "#footer").then(updateFooterYear);
+  initBackToTop();
+  initPageLoader();
+  registerServiceWorker();
+});
+
+/* Load a shared HTML partial safely and report missing files. */
+async function loadSharedComponent(file, selector) {
+  const target = document.querySelector(selector);
+  if (!target) return;
+
+  try {
+    const response = await fetch(file);
+    if (!response.ok) throw new Error(`${file}: HTTP ${response.status}`);
+    target.innerHTML = await response.text();
+    target.querySelectorAll("img").forEach((image) => {
+      image.addEventListener("error", () => { image.src = ""; }, { once: true });
+    });
+  } catch (error) {
+    console.error("Shared component could not be loaded:", error);
+  }
+}
+
+/* Scripts inserted with innerHTML do not execute, so bind menu events here. */
+function bindMobileNavigation() {
+  const header = document.querySelector("#header");
+  const menuButton = header?.querySelector(".menu-btn");
+  const navigation = header?.querySelector(".nav-links");
+  if (!menuButton || !navigation) return;
+
+  menuButton.addEventListener("click", () => {
+    const isOpen = navigation.classList.toggle("open");
+    menuButton.setAttribute("aria-expanded", String(isOpen));
+    menuButton.classList.toggle("active", isOpen);
+    menuButton.setAttribute("aria-label", isOpen ? "মেনু বন্ধ করুন" : "মেনু খুলুন");
+    document.body.classList.toggle("menu-open", isOpen);
+  });
+
+  navigation.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", () => {
+      navigation.classList.remove("open");
+      menuButton.setAttribute("aria-expanded", "false");
+      menuButton.classList.remove("active");
+      menuButton.setAttribute("aria-label", "মেনু খুলুন");
+      document.body.classList.remove("menu-open");
+    });
+  });
+}
+
+/* Keep footer copyright year current. */
+function updateFooterYear() {
+  const year = document.querySelector("#currentYear, #year");
+  if (year) year.textContent = String(new Date().getFullYear());
+}
+
+/* Back-to-top button is optional; pages without it remain unaffected. */
+function initBackToTop() {
+  const button = document.getElementById("backToTop");
+  if (!button) return;
+
+  const updateVisibility = () => {
+    button.classList.toggle("show", window.scrollY > 300);
+  };
+
+  window.addEventListener("scroll", updateVisibility, { passive: true });
+  button.addEventListener("click", () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+  updateVisibility();
+}
+
+/* Never leave a decorative loader covering the page. */
+function initPageLoader() {
+  const loader = document.getElementById("pageLoader");
+  if (!loader) return;
+
+  const hideLoader = () => {
+    loader.classList.add("is-hidden");
+    window.setTimeout(() => {
+      loader.hidden = true;
+      loader.style.display = "none";
+    }, 350);
+  };
+
+  if (document.readyState === "complete") {
+    hideLoader();
+  } else {
+    window.addEventListener("load", hideLoader, { once: true });
+  }
+
+  // Fallback for slow third-party resources.
+  window.setTimeout(hideLoader, 2500);
+}
+
+/* Register the site worker on secure origins only. */
+function registerServiceWorker() {
+  if (!("serviceWorker" in navigator) || location.protocol !== "https:") return;
+  navigator.serviceWorker.register("./sw.js").catch((error) => {
+    console.warn("Offline support unavailable:", error);
+  });
+}

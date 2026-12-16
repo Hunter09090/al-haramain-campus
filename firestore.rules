@@ -1,1 +1,192 @@
+rules_version = '2';
 
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function validPublicTeacher(data) {
+      return data.keys().hasOnly([
+          'name', 'designation', 'department', 'image',
+          'status', 'createdAt', 'updatedAt', 'source'
+        ])
+        && data.keys().hasAll([
+          'name', 'designation', 'department', 'status'
+        ])
+        && data.name is string
+        && data.name.size() > 0
+        && data.name.size() <= 100
+        && data.designation is string
+        && data.designation.size() > 0
+        && data.designation.size() <= 80
+        && data.department is string
+        && data.department.size() > 0
+        && data.department.size() <= 80
+        && data.status is string
+        && data.status.size() <= 20
+        && (!('image' in data) || (data.image is string && data.image.size() <= 1000))
+        && (!('source' in data) || (data.source is string && data.source.size() <= 40))
+        && (!('createdAt' in data) || data.createdAt is timestamp)
+        && (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function validPublicStudentCard(data) {
+      return data.keys().hasOnly([
+          'name', 'roll', 'className', 'academicYear',
+          'studentId', 'photoUrl', 'createdAt', 'updatedAt', 'source'
+        ])
+        && data.keys().hasAll([
+          'name', 'roll', 'className', 'academicYear'
+        ])
+        && data.name is string
+        && data.name.size() > 0
+        && data.name.size() <= 100
+        && data.roll is string
+        && data.roll.size() > 0
+        && data.roll.size() <= 30
+        && data.className is string
+        && data.className.size() > 0
+        && data.className.size() <= 50
+        && data.academicYear is string
+        && data.academicYear.size() > 0
+        && data.academicYear.size() <= 12
+        && (!('studentId' in data) || (data.studentId is string && data.studentId.size() <= 40))
+        && (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 1000))
+        && (!('source' in data) || (data.source is string && data.source.size() <= 40))
+        && (!('createdAt' in data) || data.createdAt is timestamp)
+        && (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    match /admins/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow list, create, update, delete: if false;
+    }
+
+    // Public website content is writable only by explicitly provisioned admins.
+    match /notices/{documentId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /achievements/{documentId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /departments/{documentId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Full teacher records can contain private contact information.
+    match /teachers/{documentId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Public teacher profiles contain only explicitly approved fields.
+    match /publicTeachers/{documentId} {
+      allow read: if true;
+      allow create, update: if isAdmin()
+        && validPublicTeacher(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /gallery/{documentId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Public ID cards must never contain private guardian/contact fields.
+    match /publicStudentCards/{documentId} {
+      allow read: if true;
+      allow create: if isAdmin()
+        && validPublicStudentCard(request.resource.data);
+      allow update: if isAdmin()
+        && validPublicStudentCard(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'name', 'roll', 'className', 'academicYear',
+          'studentId', 'photoUrl', 'updatedAt', 'source'
+        ]);
+      allow delete: if isAdmin();
+    }
+
+    // Anyone may submit an application; only admins may view or manage it.
+    match /admissions/{documentId} {
+      allow create: if request.resource.data.keys().hasOnly([
+          'studentName', 'fatherName', 'motherName', 'birthDate',
+          'phone', 'department', 'address', 'message',
+          'status', 'createdAt'
+        ])
+        && request.resource.data.keys().hasAll([
+          'studentName', 'fatherName', 'phone',
+          'department', 'address', 'status', 'createdAt'
+        ])
+        && request.resource.data.studentName is string
+        && request.resource.data.studentName.size() > 0
+        && request.resource.data.studentName.size() <= 100
+        && request.resource.data.fatherName is string
+        && request.resource.data.fatherName.size() > 0
+        && request.resource.data.fatherName.size() <= 100
+        && request.resource.data.phone is string
+        && request.resource.data.phone.size() > 0
+        && request.resource.data.phone.size() <= 25
+        && request.resource.data.department is string
+        && request.resource.data.department.size() > 0
+        && request.resource.data.department.size() <= 80
+        && request.resource.data.address is string
+        && request.resource.data.address.size() > 0
+        && request.resource.data.address.size() <= 500
+        && (!('motherName' in request.resource.data)
+          || (request.resource.data.motherName is string && request.resource.data.motherName.size() <= 100))
+        && (!('birthDate' in request.resource.data)
+          || (request.resource.data.birthDate is string && request.resource.data.birthDate.size() <= 20))
+        && (!('message' in request.resource.data)
+          || (request.resource.data.message is string && request.resource.data.message.size() <= 1000))
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt is timestamp;
+
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Academic calendar and approved activities are public.
+    match /academicEvents/{documentId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Signed-in students and teachers may view the timetable.
+    match /routines/{documentId} {
+      allow read: if signedIn();
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Students may read only results linked to their own Firebase Auth UID.
+    match /results/{documentId} {
+      allow read: if isAdmin()
+        || (signedIn() && resource.data.studentUid == request.auth.uid);
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /emergencyNotices/{documentId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Full student records are always private.
+    match /students/{documentId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Deny every collection not explicitly listed above.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

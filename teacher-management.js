@@ -1,358 +1,307 @@
-/* ==========================================================
-   TEACHER MANAGEMENT (FIRESTORE ONLY)
-========================================================== */
-
+/* =========================================================
+   TEACHER MANAGEMENT
+   Private contact fields stay in "teachers".
+   Public profile fields are copied to "publicTeachers".
+========================================================= */
 "use strict";
 
-/* ==========================================================
-   DOM ELEMENTS
-========================================================== */
+const teacherAuth = firebase.auth();
+const teacherDb = firebase.firestore();
+const teacherCollection = teacherDb.collection("teachers");
+const publicTeacherCollection = teacherDb.collection("publicTeachers");
 
 const teacherForm = document.getElementById("teacherForm");
 const teacherList = document.getElementById("teacherList");
-const searchTeacher = document.getElementById("searchTeacher");
+const teacherSearch = document.getElementById("searchTeacher");
+const teacherMessage = document.getElementById("formMessage");
+const saveTeacherButton = document.getElementById("saveTeacher");
+const cancelEditButton = document.getElementById("cancelEdit");
 
-const teacherName = document.getElementById("teacherName");
-const teacherDesignation = document.getElementById("teacherDesignation");
-const teacherDepartment = document.getElementById("teacherDepartment");
-const teacherPhone = document.getElementById("teacherPhone");
-const teacherEmail = document.getElementById("teacherEmail");
-const teacherImage = document.getElementById("teacherImage");
-const teacherJoinDate = document.getElementById("teacherJoinDate");
-const teacherStatus = document.getElementById("teacherStatus");
+let teacherRecords = [];
+let editingTeacherId = null;
 
-/* ==========================================================
-   GLOBAL VARIABLE
-========================================================== */
-
-let editTeacherId = null;
-
-/* ==========================================================
-   SAVE TEACHER
-========================================================== */
-
-teacherForm.addEventListener("submit", async function (e) {
-
-    e.preventDefault();
-
-    const teacherData = {
-
-        name: teacherName.value.trim(),
-
-        designation: teacherDesignation.value.trim(),
-
-        department: teacherDepartment.value,
-
-        phone: teacherPhone.value.trim(),
-
-        email: teacherEmail.value.trim(),
-
-        image: teacherImage.value.trim(),
-
-        joinDate: teacherJoinDate.value,
-
-        status: teacherStatus.value,
-
-        createdAt: firebase.firestore.FieldValue.serverTimestamp()
-
-    };
-
-    try {
-
-        if (editTeacherId) {
-
-            await db.collection("teachers")
-                .doc(editTeacherId)
-                .update(teacherData);
-
-            alert("শিক্ষকের তথ্য সফলভাবে আপডেট হয়েছে।");
-
-            editTeacherId = null;
-
-        } else {
-
-            await db.collection("teachers")
-                .add(teacherData);
-
-            alert("নতুন শিক্ষক সফলভাবে যোগ হয়েছে।");
-
-        }
-
-        teacherForm.reset();
-
-        teacherStatus.value = "Active";
-
-        loadTeachers();
-
-    } catch (error) {
-
-        console.error(error);
-
-        alert("শিক্ষকের তথ্য সংরক্ষণ করা যায়নি!");
-
-    }
-
-});
-/* ==========================================================
-   LOAD ALL TEACHERS
-========================================================== */
-
-async function loadTeachers() {
-
-    teacherList.innerHTML = "<p>Loading...</p>";
-
-    try {
-
-        const snapshot = await db.collection("teachers")
-            .orderBy("createdAt", "desc")
-            .get();
-
-        teacherList.innerHTML = "";
-
-        if (snapshot.empty) {
-
-            teacherList.innerHTML = `
-                <div class="dashboard-item">
-                    <strong>এখনো কোনো শিক্ষক যোগ করা হয়নি।</strong>
-                </div>
-            `;
-
-            return;
-
-        }
-
-        snapshot.forEach(function(doc){
-
-            createTeacherCard(doc.id, doc.data());
-
-        });
-
-    }
-
-    catch(error){
-
-        console.error(error);
-
-        teacherList.innerHTML =
-            "<p>Teacher Load Failed.</p>";
-
-    }
-
+function safeTeacherImage(value) {
+  try {
+    const url = new URL(String(value || ""));
+    return url.protocol === "https:" ? url.href : "";
+  } catch {
+    return "";
+  }
 }
 
-/* ==========================================================
-   CREATE TEACHER CARD
-========================================================== */
-
-function createTeacherCard(id, data){
-
-    const card = document.createElement("div");
-
-    card.className = "teacher-item";
-
-    card.innerHTML = `
-
-        <div class="teacher-item-info">
-
-            <img
-                src="${data.image || 'https://placehold.co/120x120?text=Teacher'}"
-                alt="${data.name}"
-                class="teacher-photo">
-
-            <div>
-
-                <h3>${data.name}</h3>
-
-                <p><strong>পদবি:</strong> ${data.designation}</p>
-
-                <p><strong>বিভাগ:</strong> ${data.department}</p>
-
-                <p><strong>মোবাইল:</strong> ${data.phone}</p>
-
-                <p><strong>Status:</strong> ${data.status}</p>
-
-            </div>
-
-        </div>
-
-        <div class="teacher-item-actions">
-
-            <button class="btn btn-primary edit-btn">
-
-                <i class="fa-solid fa-pen"></i>
-
-                Edit
-
-            </button>
-
-            <button class="btn btn-outline delete-btn">
-
-                <i class="fa-solid fa-trash"></i>
-
-                Delete
-
-            </button>
-
-        </div>
-
-    `;
-
-    /* ==========================
-       EDIT
-    ========================== */
-
-    card.querySelector(".edit-btn").onclick = function(){
-
-        editTeacherId = id;
-
-        teacherName.value = data.name;
-
-        teacherDesignation.value = data.designation;
-
-        teacherDepartment.value = data.department;
-
-        teacherPhone.value = data.phone;
-
-        teacherEmail.value = data.email;
-
-        teacherImage.value = data.image;
-
-        teacherJoinDate.value = data.joinDate;
-
-        teacherStatus.value = data.status;
-
-        window.scrollTo({
-
-            top: 0,
-
-            behavior: "smooth"
-
-        });
-
-    };
-
-    /* ==========================
-       DELETE
-    ========================== */
-
-    card.querySelector(".delete-btn").onclick = async function(){
-
-        if(!confirm("এই শিক্ষককে Delete করতে চান?")) return;
-
-        try{
-
-            await db.collection("teachers")
-                .doc(id)
-                .delete();
-
-            loadTeachers();
-
-            alert("শিক্ষক সফলভাবে Delete হয়েছে।");
-
-        }
-
-        catch(error){
-
-            console.error(error);
-
-            alert("Delete করতে সমস্যা হয়েছে।");
-
-        }
-
-    };
-
-    teacherList.appendChild(card);
-
+/* Whitelist only the fields intended for the public directory. */
+function publicTeacherData(teacher) {
+  return {
+    name: teacher.name || "",
+    designation: teacher.designation || "",
+    department: teacher.department || "",
+    image: safeTeacherImage(teacher.image),
+    status: teacher.status || "Inactive"
+  };
 }
-/* ==========================================================
-   LIVE SEARCH
-========================================================== */
 
-searchTeacher.addEventListener("keyup", function () {
+function readTeacherForm() {
+  return {
+    name: document.getElementById("teacherName").value.trim(),
+    designation: document.getElementById("teacherDesignation").value.trim(),
+    department: document.getElementById("teacherDepartment").value.trim(),
+    phone: document.getElementById("teacherPhone").value.trim(),
+    email: document.getElementById("teacherEmail").value.trim(),
+    image: safeTeacherImage(document.getElementById("teacherImage").value.trim()),
+    joinDate: document.getElementById("teacherJoinDate").value,
+    status: document.getElementById("teacherStatus").value
+  };
+}
 
-    const keyword = this.value.toLowerCase();
+function showTeacherMessage(message, isError = false) {
+  teacherMessage.textContent = message;
+  teacherMessage.classList.toggle("error", isError);
+}
 
-    document.querySelectorAll(".teacher-item").forEach(function(item){
+function resetTeacherForm() {
+  editingTeacherId = null;
+  teacherForm.reset();
+  document.getElementById("formTitle").textContent = "শিক্ষকের তথ্য";
+  saveTeacherButton.textContent = "শিক্ষকের তথ্য সংরক্ষণ";
+  cancelEditButton.hidden = true;
+}
 
-        const text = item.innerText.toLowerCase();
+/* Render rows using DOM APIs so Firestore text is never injected as HTML. */
+function renderTeacherList() {
+  const keyword = teacherSearch.value.trim().toLocaleLowerCase("bn");
+  const filtered = teacherRecords.filter((teacher) => {
+    const searchable = [
+      teacher.name,
+      teacher.designation,
+      teacher.department,
+      teacher.phone,
+      teacher.email
+    ].join(" ").toLocaleLowerCase("bn");
 
-        item.style.display = text.includes(keyword)
-            ? "flex"
-            : "none";
+    return searchable.includes(keyword);
+  });
 
+  teacherList.replaceChildren();
+  document.getElementById("teacherCount").textContent =
+    filtered.length.toLocaleString("bn-BD") + " জন শিক্ষক দেখানো হচ্ছে";
+
+  if (!filtered.length) {
+    const empty = document.createElement("div");
+    empty.className = "loading-state";
+    empty.textContent = teacherRecords.length
+      ? "কোনো শিক্ষক পাওয়া যায়নি।"
+      : "এখনো কোনো শিক্ষক যোগ করা হয়নি।";
+    teacherList.appendChild(empty);
+    return;
+  }
+
+  filtered.forEach((teacher) => {
+    const row = document.createElement("article");
+    row.className = "teacher-item";
+
+    const info = document.createElement("div");
+    info.className = "teacher-item-info";
+
+    const photoUrl = safeTeacherImage(teacher.image);
+    if (photoUrl) {
+      const photo = document.createElement("img");
+      photo.className = "teacher-photo";
+      photo.src = photoUrl;
+      photo.alt = "";
+      photo.loading = "lazy";
+      info.appendChild(photo);
+    } else {
+      const avatar = document.createElement("div");
+      avatar.className = "teacher-avatar";
+      avatar.textContent = "👩‍🏫";
+      info.appendChild(avatar);
+    }
+
+    const details = document.createElement("div");
+    const name = document.createElement("h3");
+    name.textContent = teacher.name || "শিক্ষক";
+
+    const meta = document.createElement("p");
+    meta.textContent = [
+      teacher.designation || "পদবি নেই",
+      teacher.department || "বিভাগ নেই",
+      teacher.status === "Active" ? "প্রকাশিত" : "অপ্রকাশিত"
+    ].join(" • ");
+
+    details.append(name, meta);
+    info.appendChild(details);
+
+    const actions = document.createElement("div");
+    actions.className = "teacher-item-actions";
+
+    const edit = document.createElement("button");
+    edit.type = "button";
+    edit.className = "edit-btn";
+    edit.textContent = "সম্পাদনা";
+    edit.addEventListener("click", () => {
+      editingTeacherId = teacher.id;
+
+      document.getElementById("teacherName").value = teacher.name || "";
+      document.getElementById("teacherDesignation").value = teacher.designation || "";
+      document.getElementById("teacherDepartment").value = teacher.department || "";
+      document.getElementById("teacherPhone").value = teacher.phone || "";
+      document.getElementById("teacherEmail").value = teacher.email || "";
+      document.getElementById("teacherImage").value = teacher.image || "";
+      document.getElementById("teacherJoinDate").value = teacher.joinDate || "";
+      document.getElementById("teacherStatus").value = teacher.status || "Active";
+
+      document.getElementById("formTitle").textContent = "শিক্ষকের তথ্য সম্পাদনা";
+      saveTeacherButton.textContent = "পরিবর্তন সংরক্ষণ";
+      cancelEditButton.hidden = false;
+      window.scrollTo({ top: 0, behavior: "smooth" });
     });
 
-});
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "delete-btn";
+    remove.textContent = "মুছুন";
+    remove.addEventListener("click", async () => {
+      if (!window.confirm("এই শিক্ষকের তথ্য মুছে ফেলবেন?")) return;
 
-/* ==========================================================
-   REALTIME UPDATE
-========================================================== */
-
-db.collection("teachers")
-.onSnapshot(function(){
-
-    loadTeachers();
-
-});
-
-/* ==========================================================
-   LOGOUT
-========================================================== */
-
-function logoutAdmin(){
-
-    auth.signOut()
-
-    .then(function(){
-
-        alert("Logout Successful");
-
-        window.location.href = "admin-login.html";
-
-    })
-
-    .catch(function(error){
-
-        console.error(error);
-
+      try {
+        const batch = teacherDb.batch();
+        batch.delete(teacherCollection.doc(teacher.id));
+        batch.delete(publicTeacherCollection.doc(teacher.id));
+        await batch.commit();
+        await loadTeacherRecords();
+      } catch (error) {
+        console.error("Teacher delete failed:", error);
+        window.alert("তথ্য মুছে ফেলা যায়নি। Firestore Rules পরীক্ষা করুন।");
+      }
     });
 
+    actions.append(edit, remove);
+    row.append(info, actions);
+    teacherList.appendChild(row);
+  });
 }
 
-/* ==========================================================
-   AUTH CHECK
-========================================================== */
+/* Load private teacher records and backfill their safe public profiles. */
+async function loadTeacherRecords() {
+  teacherList.innerHTML = '<div class="loading-state">শিক্ষকের তথ্য লোড হচ্ছে...</div>';
 
-auth.onAuthStateChanged(function(user){
+  try {
+    const snapshot = await teacherCollection.get();
+    teacherRecords = snapshot.docs.map((item) => ({
+      id: item.id,
+      ...item.data()
+    }));
 
-    if(!user){
+    for (const teacher of teacherRecords) {
+      const publicRef = publicTeacherCollection.doc(teacher.id);
+      const publicDoc = await publicRef.get();
 
-        window.location.href = "admin-login.html";
-
+      if (!publicDoc.exists) {
+        await publicRef.set({
+          ...publicTeacherData(teacher),
+          createdAt: teacher.createdAt || firebase.firestore.FieldValue.serverTimestamp(),
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+      }
     }
 
+    renderTeacherList();
+  } catch (error) {
+    console.error("Teacher list load failed:", error);
+    teacherList.innerHTML =
+      '<div class="loading-state">শিক্ষকের তথ্য লোড করা যায়নি। Firestore Rules পরীক্ষা করুন।</div>';
+  }
+}
+
+/* Save private and public records atomically with the same document ID. */
+teacherForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const data = readTeacherForm();
+
+  if (!data.name || !data.designation || !data.department) {
+    showTeacherMessage("নাম, পদবি ও বিভাগ পূরণ করুন।", true);
+    return;
+  }
+
+  if (document.getElementById("teacherImage").value.trim() && !data.image) {
+    showTeacherMessage("ছবির URL অবশ্যই HTTPS হতে হবে।", true);
+    return;
+  }
+
+  saveTeacherButton.disabled = true;
+
+  try {
+    const batch = teacherDb.batch();
+    const timestamp = firebase.firestore.FieldValue.serverTimestamp();
+
+    if (editingTeacherId) {
+      batch.update(teacherCollection.doc(editingTeacherId), {
+        ...data,
+        updatedAt: timestamp
+      });
+
+      batch.set(publicTeacherCollection.doc(editingTeacherId), {
+        ...publicTeacherData(data),
+        updatedAt: timestamp
+      }, { merge: true });
+    } else {
+      const teacherRef = teacherCollection.doc();
+
+      batch.set(teacherRef, {
+        ...data,
+        createdAt: timestamp,
+        updatedAt: timestamp
+      });
+
+      batch.set(publicTeacherCollection.doc(teacherRef.id), {
+        ...publicTeacherData(data),
+        createdAt: timestamp,
+        updatedAt: timestamp
+      });
+    }
+
+    await batch.commit();
+    showTeacherMessage(editingTeacherId
+      ? "শিক্ষকের তথ্য আপডেট হয়েছে।"
+      : "নতুন শিক্ষকের তথ্য সংরক্ষণ হয়েছে।");
+
+    resetTeacherForm();
+    await loadTeacherRecords();
+  } catch (error) {
+    console.error("Teacher save failed:", error);
+    showTeacherMessage("তথ্য সংরক্ষণ করা যায়নি। Firestore Rules পরীক্ষা করুন।", true);
+  } finally {
+    saveTeacherButton.disabled = false;
+  }
 });
 
-/* ==========================================================
-   INITIAL LOAD
-========================================================== */
+teacherSearch.addEventListener("input", renderTeacherList);
+cancelEditButton.addEventListener("click", resetTeacherForm);
 
-window.addEventListener("load", function(){
-
-    loadTeachers();
-
+document.getElementById("logoutBtn").addEventListener("click", async () => {
+  if (!window.confirm("আপনি কি লগআউট করতে চান?")) return;
+  await teacherAuth.signOut();
+  window.location.replace("admin.html");
 });
 
-/* ==========================================================
-   READY
-========================================================== */
+/* Only explicitly provisioned admins can open this management page. */
+teacherAuth.onAuthStateChanged(async (user) => {
+  if (!user) {
+    window.location.replace("admin.html");
+    return;
+  }
 
-console.log("====================================");
+  try {
+    const adminDoc = await teacherDb.collection("admins").doc(user.uid).get();
 
-console.log("Teacher Management Ready");
+    if (!adminDoc.exists) {
+      window.location.replace("admin.html?unauthorized=1");
+      return;
+    }
 
-console.log("Firestore Connected");
-
-console.log("Realtime Sync Enabled");
-
-console.log("====================================");
+    loadTeacherRecords();
+  } catch (error) {
+    console.error("Admin permission check failed:", error);
+    window.location.replace("admin.html?access=check-failed");
+  }
+});

@@ -1,193 +1,41 @@
-<!-- =================================================
-     AL-HARAMAIN DIGITAL
-     Reusable Header / Navbar
-================================================= -->
-
-<header class="header">
-
-  <div class="container">
-
-    <nav class="navbar">
-
-
-      <!-- =========================================
-           LOGO + MADRASA NAME
-      ========================================== -->
-
-      <a href="index.html" class="brand">
-
-        <img
-          src="logo.png.jpg"
-          alt="আল-হারামাইন মডেল মাদ্রাসা"
-        >
-
-        <div>
-
-          <strong>
-            আল-হারামাইন মডেল মাদ্রাসা
-          </strong>
-
-          <small>
-            Al-Haramain Model Madrasa
-          </small>
-
-        </div>
-
-      </a>
-
-
-      <!-- =========================================
-           MOBILE MENU BUTTON
-      ========================================== -->
-
-      <button
-        class="menu-btn"
-        type="button"
-        aria-label="Menu"
-        aria-expanded="false"
-      >
-        ☰
-      </button>
-
-
-      <!-- =========================================
-           NAVIGATION
-      ========================================== -->
-
-      <div class="nav-links">
-
-
-        <a href="index.html#home">
-          হোম
-        </a>
-
-
-        <a href="index.html#director">
-          পরিচালকের বাণী
-        </a>
-
-
-        <a href="index.html#departments">
-          বিভাগসমূহ
-        </a>
-
-
-        <a href="index.html#achievements">
-          অর্জনসমূহ
-        </a>
-
-
-        <a href="index.html#admission">
-          অনলাইন ভর্তি
-        </a>
-
-
-        <a href="index.html#notice">
-          নোটিশ
-        </a>
-
-
-        <a href="index.html#result">
-          রেজাল্ট
-        </a>
-
-
-        <a href="index.html#gallery">
-          ফটো গ্যালারি
-        </a>
-
-
-        <a href="index.html#student">
-          শিক্ষার্থীর তথ্য
-        </a>
-
-
-        <a href="index.html#location">
-          লোকেশন
-        </a>
-
-
-        <!-- Facebook -->
-
-        <a
-          href="https://www.facebook.com/profile.php?id=61571161346418"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Facebook
-        </a>
-
-
+<!-- =========================================================
+     AL-HARAMAIN SHARED HEADER
+========================================================= -->
+<header class="site-header" id="siteHeader">
+  <div class="container header-inner">
+    <a href="index.html#home" class="brand" aria-label="Al-Haramain Model Madrasa Home">
+      <div class="brand-logo">
+        <img src="logo.png.jpg" alt="আল-হারামাইন মডেল মাদ্রাসার লোগো">
+        <span class="brand-logo-fallback" aria-hidden="true">🕌</span>
       </div>
+      <div class="brand-text">
+        <strong>আল-হারামাইন মডেল মাদ্রাসা</strong>
+        <span>Al Haramain Model Madrasa</span>
+      </div>
+    </a>
 
+    <nav class="main-nav nav-links" id="mainNav" aria-label="প্রধান নেভিগেশন">
+      <a class="nav-link" href="index.html#home">হোম</a>
+      <a class="nav-link" href="about.html">আমাদের সম্পর্কে</a>
+      <a class="nav-link" href="departments.html">বিভাগসমূহ</a>
+      <a class="nav-link" href="teachers.html">শিক্ষকমণ্ডলী</a>
+      <a class="nav-link" href="achievements.html">অর্জনসমূহ</a>
+      <a class="nav-link" href="notice.html">নোটিশ</a>
+      <a class="nav-link" href="admission.html">অনলাইন ভর্তি</a>
+      <a class="nav-link" href="gallery.html">গ্যালারি</a>
+      <a class="nav-link" href="contact.html">যোগাযোগ</a>
     </nav>
 
+    <a class="header-whatsapp" href="https://wa.me/8801811178674"
+       target="_blank" rel="noopener noreferrer" aria-label="WhatsApp-এ যোগাযোগ করুন">
+      <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+      <span>WhatsApp</span>
+    </a>
+
+    <button class="mobile-menu-btn menu-btn" type="button"
+            aria-label="মেনু খুলুন" aria-expanded="false"
+            aria-controls="mainNav">
+      <span></span><span></span><span></span>
+    </button>
   </div>
-
 </header>
-
-
-<!-- =================================================
-     MOBILE MENU SCRIPT
-================================================= -->
-
-<script>
-
-  (() => {
-
-    const menuBtn =
-      document.querySelector(".menu-btn");
-
-    const navLinks =
-      document.querySelector(".nav-links");
-
-
-    if (!menuBtn || !navLinks) return;
-
-
-    menuBtn.addEventListener("click", () => {
-
-      const isOpen =
-        navLinks.classList.toggle("open");
-
-
-      menuBtn.setAttribute(
-        "aria-expanded",
-        isOpen
-      );
-
-
-      menuBtn.textContent =
-        isOpen ? "✕" : "☰";
-
-    });
-
-
-    /*
-      Mobile menu থেকে কোনো link চাপলে
-      menu automatically বন্ধ হবে।
-    */
-
-    navLinks
-      .querySelectorAll("a")
-      .forEach(link => {
-
-        link.addEventListener("click", () => {
-
-          navLinks.classList.remove("open");
-
-          menuBtn.setAttribute(
-            "aria-expanded",
-            "false"
-          );
-
-          menuBtn.textContent = "☰";
-
-        });
-
-      });
-
-
-  })();
-
-</script>

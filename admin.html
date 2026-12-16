@@ -14,11 +14,13 @@
     Admin Dashboard | Al-Haramain Digital
   </title>
 
-  <link
+  <link rel="stylesheet" href="variables.css">
+<link
     rel="stylesheet"
     href="admin.css"
   >
 
+<link rel="stylesheet" href="responsive.css">
 </head>
 
 
@@ -100,6 +102,8 @@
       id="loginMessage"
       class="login-message"
     ></p>
+
+    <p id="adminUid" class="login-message" hidden></p>
 
   </div>
 
@@ -416,7 +420,7 @@
             </h3>
 
             <p>
-              Google Sheet-এর শিক্ষার্থী তথ্য পরিচালনা করুন।
+              শুধু পরিচয়পত্রে প্রকাশযোগ্য সীমিত তথ্য পরিচালনা করুন।
             </p>
 
           </div>
@@ -428,6 +432,12 @@
         </a>
 
 
+
+        <a href="students.html" class="manage-card">
+          <div class="manage-icon">📚</div>
+          <div><h3>সম্পূর্ণ শিক্ষার্থী তালিকা</h3><p>Google Sheets থেকে সিঙ্ক হওয়া ব্যক্তিগত রেকর্ড ও অভিভাবকের তথ্য দেখুন।</p></div>
+          <span class="arrow">→</span>
+        </a>
 
         <!-- GALLERY -->
 
@@ -447,7 +457,7 @@
             </h3>
 
             <p>
-              Google Drive-এর ছবির link পরিচালনা করুন।
+              ছবি যোগ, সম্পাদনা ও গ্যালারি প্রকাশ করুন।
             </p>
 
           </div>
@@ -459,6 +469,30 @@
         </a>
 
 
+
+        <a href="teacher-management.html" class="manage-card">
+          <div class="manage-icon">👩‍🏫</div>
+          <div><h3>শিক্ষকমণ্ডলী</h3><p>শিক্ষকের প্রোফাইল যোগ, সম্পাদনা ও প্রকাশ নিয়ন্ত্রণ করুন।</p></div>
+          <span class="arrow">→</span>
+        </a>
+
+        <a href="admin-results.html" class="manage-card">
+          <div class="manage-icon">📊</div>
+          <div><h3>পরীক্ষার ফলাফল</h3><p>শিক্ষার্থীর UID-এর সঙ্গে ফলাফল সংযুক্ত ও পরিচালনা করুন।</p></div>
+          <span class="arrow">→</span>
+        </a>
+
+        <a href="admin-routine.html" class="manage-card">
+          <div class="manage-icon">📅</div>
+          <div><h3>ক্লাস রুটিন</h3><p>শ্রেণি, দিন ও সময় অনুযায়ী ক্লাসের সময়সূচি পরিচালনা করুন।</p></div>
+          <span class="arrow">→</span>
+        </a>
+
+        <a href="admin-calendar.html" class="manage-card">
+          <div class="manage-icon">🗓️</div>
+          <div><h3>ক্যালেন্ডার ও কার্যক্রম</h3><p>পরীক্ষা, ছুটি ও সহ-শিক্ষা কার্যক্রম প্রকাশ করুন।</p></div>
+          <span class="arrow">→</span>
+        </a>
       </div>
 
     </section>
@@ -484,157 +518,4 @@
 <!-- =========================================
      FIREBASE
 ========================================== -->
-<script type="module">
-
-import {
-  initializeApp
-} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-
-import {
-  getAuth,
-  signInWithEmailAndPassword
-} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
-
-
-/* =========================================
-   FIREBASE CONFIG
-========================================= */
-
-const firebaseConfig = {
-
-  apiKey:
-    "AIzaSyDYKfabHaqiUrX7__NT-M1IwOREXlX9IBA",
-
-  authDomain:
-    "al-haramain-digital-campus.firebaseapp.com",
-
-  projectId:
-    "al-haramain-digital-campus",
-
-  storageBucket:
-    "al-haramain-digital-campus.firebasestorage.app",
-
-  messagingSenderId:
-    "306805947710",
-
-  appId:
-    "1:306805947710:web:d0ed996b453928767a406f"
-
-};
-
-
-/* =========================================
-   FIREBASE
-========================================= */
-
-const app =
-  initializeApp(firebaseConfig);
-
-const auth =
-  getAuth(app);
-
-
-/* =========================================
-   FORM
-========================================= */
-
-const loginForm =
-  document.getElementById(
-    "emailLogin"
-  );
-
-const loginMessage =
-  document.getElementById(
-    "loginMessage"
-  );
-
-
-/* =========================================
-   LOGIN
-========================================= */
-
-loginForm.addEventListener(
-  "submit",
-  async event => {
-
-    event.preventDefault();
-
-
-    const email =
-      document
-        .getElementById("adminEmail")
-        .value
-        .trim();
-
-
-    const password =
-      document
-        .getElementById("adminPassword")
-        .value;
-
-
-    loginMessage.textContent =
-      "Login হচ্ছে...";
-
-
-    console.log(
-      "Login started:",
-      email
-    );
-
-
-    try {
-
-      const result =
-        await signInWithEmailAndPassword(
-          auth,
-          email,
-          password
-        );
-
-
-      console.log(
-        "LOGIN SUCCESS:",
-        result.user
-      );
-
-
-      loginMessage.textContent =
-        "Login সফল হয়েছে!";
-
-
-      /*
-        এখানে আপাতত শুধু পরীক্ষা করছি।
-        Login সফল হলে Dashboard দেখাবে।
-      */
-
-      document
-        .getElementById("loginPage")
-        .classList.add("hidden");
-
-
-      document
-        .getElementById("dashboard")
-        .classList.remove("hidden");
-
-
-    } catch (error) {
-
-      console.error(
-        "LOGIN ERROR:",
-        error.code,
-        error.message
-      );
-
-
-      loginMessage.textContent =
-        "Firebase Error: " +
-        error.code;
-
-
-    }
-
-  }
-);
-
-</script>
+<script type="module" src="admin.js"></script>

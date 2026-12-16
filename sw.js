@@ -1,1 +1,76 @@
+/* =========================================================
+   AL-HARAMAIN SERVICE WORKER
+   Network-first strategy with an offline homepage fallback.
+========================================================= */
+const CACHE_NAME = "al-haramain-campus-v2";
 
+const APP_SHELL = [
+  "./",
+  "./index.html",
+  "./style.css",
+  "./design-refresh.css",
+  "./variables.css",
+  "./responsive.css",
+  "./script.js",
+  "./header.html",
+  "./footer.html",
+  "./app.js",
+  "./logo.png.jpg",
+  "./manifest.json"
+];
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(APP_SHELL))
+      .then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(
+        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
+      ))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener("fetch", (event) => {
+  const request = event.request;
+  const url = new URL(request.url);
+
+  // Firebase and other third-party requests must use their own network flow.
+  if (request.method !== "GET" || url.origin !== self.location.origin) return;
+
+  if (request.mode === "navigate") {
+    event.respondWith((async () => {
+      try {
+        const response = await fetch(request);
+        if (response.ok) {
+          const cache = await caches.open(CACHE_NAME);
+          await cache.put(request, response.clone());
+        }
+        return response;
+      } catch {
+        return (await caches.match(request)) || (await caches.match("./index.html"));
+      }
+    })());
+    return;
+  }
+
+  event.respondWith((async () => {
+    const cached = await caches.match(request);
+    try {
+      const response = await fetch(request);
+      if (response.ok) {
+        const cache = await caches.open(CACHE_NAME);
+        await cache.put(request, response.clone());
+      }
+      return response;
+    } catch {
+      return cached;
+    }
+  })());
+});

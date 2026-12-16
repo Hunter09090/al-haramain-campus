@@ -1,1 +1,17 @@
+User-agent: *
+Allow: /
 
+# Private management and login pages
+Disallow: /admin.html
+Disallow: /admin-
+Disallow: /login.html
+Disallow: /teacher-login.html
+Disallow: /teacher-management.html
+Disallow: /dashboard.html
+Disallow: /students.html
+Disallow: /result.html
+Disallow: /routine.html
+Disallow: /student-dashboard.html
+Disallow: /teacher-dashboard.html
+
+Sitemap: https://hunter09090.github.io/al-haramain-campus/sitemap.xml

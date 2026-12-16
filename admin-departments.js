@@ -18,6 +18,7 @@ import {
   updateDoc,
   deleteDoc,
   doc,
+  getDoc,
   serverTimestamp,
   query,
   orderBy
@@ -77,8 +78,9 @@ const app =
   );
 
 
-const db =
-  getFirestore(app);
+const auth = getAuth(app);
+
+const db = getFirestore(app);
 
 
 // Keep admin login active between pages
@@ -178,24 +180,24 @@ let editingId = null;
    AUTH
 ========================================= */
 
-onAuthStateChanged(
-  auth,
-  user => {
-
-    if (!user) {
-
-      window.location.replace(
-        "admin.html"
-      );
-
-      return;
-
-    }
-
-    loadDepartments();
-
+onAuthStateChanged(auth, async (user) => {
+  if (!user) {
+    window.location.replace("admin.html");
+    return;
   }
-);
+
+  try {
+    const adminAccess = await getDoc(doc(db, "admins", user.uid));
+    if (!adminAccess.exists()) {
+      window.location.replace("admin.html?unauthorized=1");
+      return;
+    }
+    loadDepartments();
+  } catch (error) {
+    console.error("Admin permission check failed:", error);
+    window.location.replace("admin.html?access=check-failed");
+  }
+});
 
 
 /* =========================================

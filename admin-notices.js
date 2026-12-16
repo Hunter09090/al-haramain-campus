@@ -21,11 +21,10 @@ import {
 import {
   getFirestore,
   collection,
-  addDoc,
   getDocs,
-  updateDoc,
-  deleteDoc,
+  writeBatch,
   doc,
+  getDoc,
   serverTimestamp,
   query,
   orderBy
@@ -167,24 +166,24 @@ let editingId = null;
    AUTH CHECK
 ========================================== */
 
-onAuthStateChanged(
-  auth,
-  user => {
-
-    if (!user) {
-
-      window.location.href =
-        "admin.html";
-
-      return;
-
-    }
-
-
-    loadNotices();
-
+onAuthStateChanged(auth, async (user) => {
+  if (!user) {
+    window.location.replace("admin.html");
+    return;
   }
-);
+
+  try {
+    const adminAccess = await getDoc(doc(db, "admins", user.uid));
+    if (!adminAccess.exists()) {
+      window.location.replace("admin.html?unauthorized=1");
+      return;
+    }
+    loadNotices();
+  } catch (error) {
+    console.error("Admin permission check failed:", error);
+    window.location.replace("admin.html?access=check-failed");
+  }
+});
 
 
 
@@ -266,34 +265,28 @@ form.addEventListener(
 
       if (editingId) {
 
-        await updateDoc(
+        const batch = writeBatch(db);
+        const updateData = {
+          title,
+          date,
+          description,
+          important,
+          updatedAt: serverTimestamp()
+        };
 
-          doc(
-            db,
-            "notices",
-            editingId
-          ),
+        batch.update(doc(db, "notices", editingId), updateData);
 
-          {
+        if (important) {
+          batch.set(
+            doc(db, "emergencyNotices", editingId),
+            updateData,
+            { merge: true }
+          );
+        } else {
+          batch.delete(doc(db, "emergencyNotices", editingId));
+        }
 
-            title:
-              title,
-
-            date:
-              date,
-
-            description:
-              description,
-
-            important:
-              important,
-
-            updatedAt:
-              serverTimestamp()
-
-          }
-
-        );
+        await batch.commit();
 
 
         showMessage(
@@ -310,36 +303,27 @@ form.addEventListener(
 
       else {
 
-        await addDoc(
+        const noticeRef = doc(collection(db, "notices"));
+        const batch = writeBatch(db);
+        const newNotice = {
+          title,
+          date,
+          description,
+          important,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        };
 
-          collection(
-            db,
-            "notices"
-          ),
+        batch.set(noticeRef, newNotice);
 
-          {
+        if (important) {
+          batch.set(
+            doc(db, "emergencyNotices", noticeRef.id),
+            newNotice
+          );
+        }
 
-            title:
-              title,
-
-            date:
-              date,
-
-            description:
-              description,
-
-            important:
-              important,
-
-            createdAt:
-              serverTimestamp(),
-
-            updatedAt:
-              serverTimestamp()
-
-          }
-
-        );
+        await batch.commit();
 
 
         showMessage(
@@ -515,7 +499,7 @@ function createNoticeCard(
       </h3>
 
       <span class="notice-date">
-        ${formattedDate}
+        ${escapeHTML(formattedDate)}
       </span>
 
     </div>
@@ -664,15 +648,10 @@ async function deleteNotice(
 
   try {
 
-    await deleteDoc(
-
-      doc(
-        db,
-        "notices",
-        id
-      )
-
-    );
+    const batch = writeBatch(db);
+    batch.delete(doc(db, "notices", id));
+    batch.delete(doc(db, "emergencyNotices", id));
+    await batch.commit();
 
 
     showMessage(

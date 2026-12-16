@@ -18,6 +18,13 @@
         content="#0d5c46"
     >
 
+    <link rel="manifest" href="manifest.json">
+    <link rel="canonical" href="https://hunter09090.github.io/al-haramain-campus/">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="আল-হারামাইন মডেল মাদ্রাসা">
+    <meta property="og:description" content="জ্ঞান, নৈতিকতা ও আদর্শের সমন্বিত শিক্ষা।">
+    <meta property="og:url" content="https://hunter09090.github.io/al-haramain-campus/">
+
     <title>
         আল-হারামাইন মডেল মাদ্রাসা | Al Haramain Model Madrasa
     </title>
@@ -42,7 +49,11 @@
     >
 
     <!-- Main CSS -->
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="variables.css">
+<link rel="stylesheet" href="style.css">
+    <!-- Homepage visual refresh -->
+    <link rel="stylesheet" href="design-refresh.css">
+<link rel="stylesheet" href="responsive.css">
 </head>
 
 <body>
@@ -2443,6 +2454,12 @@
 ========================================================= -->
 
 <script src="script.js"></script>
+
+<script>
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(error => console.warn("Offline support unavailable:", error)));
+}
+</script>
 
 </body>
 </html>
