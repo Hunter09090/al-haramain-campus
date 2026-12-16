@@ -117,6 +117,34 @@ if (fs.existsSync(studentLookupScript)) {
   }
 }
 
+// Every privileged management script must verify an explicitly provisioned admin UID.
+const protectedScripts = files.filter((name) =>
+  /^admin(?:-[a-z-]+)?\\.js$/.test(name) ||
+  name === "teacher-management.js" ||
+  name === "students.js"
+);
+
+for (const file of protectedScripts) {
+  const source = fs.readFileSync(path.join(root, file), "utf8");
+  if (
+    !/onAuthStateChanged/.test(source) ||
+    !/admins/.test(source) ||
+    !/\\.exists\\(\\)/.test(source) ||
+    !/admin\\.html/.test(source)
+  ) {
+    reportError(file + " must verify admins/{uid} before exposing management data");
+  }
+}
+
+// Student result reads must be constrained to the signed-in student's UID.
+const resultScript = path.join(root, "result.js");
+if (fs.existsSync(resultScript)) {
+  const source = fs.readFileSync(resultScript, "utf8");
+  if (!/where\\(["']studentUid["'],\\s*["']==["'],\\s*currentUser\\.uid\\)/.test(source)) {
+    reportError("result.js must query only the signed-in student's result records");
+  }
+}
+
 // Keep the security policy present and structurally balanced.
 const rulesPath = path.join(root, "firestore.rules");
 if (!fs.existsSync(rulesPath)) {
