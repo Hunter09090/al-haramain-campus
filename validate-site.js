@@ -123,8 +123,8 @@ if (fs.existsSync(adminEntryScript)) {
   const source = fs.readFileSync(adminEntryScript, "utf8");
   if (
     !/onAuthStateChanged/.test(source) ||
-    !/doc\\(db,\\s*"admins"/.test(source) ||
-    !/adminAccess\\.exists\\(\\)/.test(source)
+    !/doc\(db,\s*"admins"/.test(source) ||
+    !/adminAccess\.exists\(\)/.test(source)
   ) {
     reportError("admin.js must verify admins/{uid} before showing the dashboard");
   }
