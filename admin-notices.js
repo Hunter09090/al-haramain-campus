@@ -499,7 +499,7 @@ function createNoticeCard(
       </h3>
 
       <span class="notice-date">
-        ${formattedDate}
+        ${escapeHTML(formattedDate)}
       </span>
 
     </div>
