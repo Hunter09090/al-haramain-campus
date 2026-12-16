@@ -1,66 +1,44 @@
-/* =========================================================
-   AL-HARAMAIN LIGHT / DARK THEME
-   Saves the visitor's choice on this device.
-========================================================= */
+/* Shared Light / Dark Theme — supports asynchronously loaded headers. */
 (() => {
-    "use strict";
+  "use strict";
+  const STORAGE_KEY = "alharamain-theme";
+
+  function readTheme() {
+    try { return localStorage.getItem(STORAGE_KEY) === "dark" ? "dark" : "light"; }
+    catch (error) { return "light"; }
+  }
+
+  function applyTheme(theme) {
+    const dark = theme === "dark";
+    document.body.dataset.theme = dark ? "dark" : "light";
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.content = dark ? "#101b17" : "#0d5c46";
 
     const button = document.getElementById("themeToggle");
     if (!button) return;
-
     const icon = button.querySelector("i");
     const label = button.querySelector("span");
-    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    button.setAttribute("aria-pressed", String(dark));
+    button.setAttribute("aria-label", dark ? "লাইট মোড চালু করুন" : "ডার্ক মোড চালু করুন");
+    button.title = dark ? "লাইট মোড" : "ডার্ক মোড";
+    if (icon) icon.className = dark ? "fa-solid fa-sun" : "fa-solid fa-moon";
+    if (label) label.textContent = dark ? "Light" : "Dark";
+  }
 
-    function applyTheme(theme) {
-        const isDark = theme === "dark";
-
-        document.body.dataset.theme = isDark ? "dark" : "light";
-        button.setAttribute("aria-pressed", String(isDark));
-        button.setAttribute(
-            "aria-label",
-            isDark ? "লাইট মোড চালু করুন" : "ডার্ক মোড চালু করুন"
-        );
-        button.title = isDark ? "লাইট মোড" : "ডার্ক মোড";
-
-        if (icon) {
-            icon.className = isDark
-                ? "fa-solid fa-sun"
-                : "fa-solid fa-moon";
-        }
-
-        if (label) {
-            label.textContent = isDark ? "Light" : "Dark";
-        }
-
-        if (metaTheme) {
-            metaTheme.setAttribute(
-                "content",
-                isDark ? "#101b17" : "#0d5c46"
-            );
-        }
-    }
-
-    let savedTheme = "light";
-
-    try {
-        savedTheme = localStorage.getItem("alharamain-theme") || "light";
-    } catch (error) {
-        // Theme still works for the current page if storage is unavailable.
-    }
-
-    applyTheme(savedTheme);
-
+  function bindThemeButton() {
+    const button = document.getElementById("themeToggle");
+    if (!button || button.dataset.themeBound === "true") return;
+    button.dataset.themeBound = "true";
+    applyTheme(readTheme());
     button.addEventListener("click", () => {
-        const nextTheme =
-            document.body.dataset.theme === "dark" ? "light" : "dark";
-
-        applyTheme(nextTheme);
-
-        try {
-            localStorage.setItem("alharamain-theme", nextTheme);
-        } catch (error) {
-            // Ignore storage restrictions; current-page theme remains active.
-        }
+      const next = document.body.dataset.theme === "dark" ? "light" : "dark";
+      applyTheme(next);
+      try { localStorage.setItem(STORAGE_KEY, next); }
+      catch (error) { /* Current-page theme still works. */ }
     });
+  }
+
+  applyTheme(readTheme());
+  bindThemeButton();
+  new MutationObserver(bindThemeButton).observe(document.documentElement, { childList: true, subtree: true });
 })();
