@@ -15,3 +15,6 @@ Disallow: /student-dashboard.html
 Disallow: /teacher-dashboard.html
 
 Sitemap: https://hunter09090.github.io/al-haramain-campus/sitemap.xml
+
+# Private student record lookup
+Disallow: /student-profile.html
