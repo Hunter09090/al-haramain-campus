@@ -55,6 +55,24 @@
     <link rel="stylesheet" href="design-refresh.css">
 <link rel="stylesheet" href="responsive.css">
 <link rel="stylesheet" href="theme.css">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "EducationalOrganization",
+      "name": "আল-হারামাইন মডেল মাদ্রাসা",
+      "alternateName": "Al Haramain Model Madrasa",
+      "url": "https://hunter09090.github.io/al-haramain-campus/",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "সোনার পাড়া, ইনানী",
+        "addressLocality": "উখিয়া",
+        "addressRegion": "কক্সবাজার",
+        "addressCountry": "BD"
+      },
+      "telephone": "+8801811178674",
+      "sameAs": ["https://www.facebook.com/profile.php?id=61571161346418"]
+    }
+    </script>
 </head>
 
 <body>
@@ -190,6 +208,13 @@
             </a>
 
             <a
+                href="login.html"
+                class="nav-link"
+            >
+                শিক্ষার্থী পোর্টাল
+            </a>
+
+            <a
                 href="#contact"
                 class="nav-link"
             >
@@ -250,6 +275,12 @@
     </div>
 
 </header>
+
+<aside id="homeNoticeAlert" class="home-notice-alert" aria-live="polite" hidden>
+  <h2><i class="fa-solid fa-bullhorn" aria-hidden="true"></i> গুরুত্বপূর্ণ নোটিশ</h2>
+  <p id="homeNoticeText"></p>
+  <a href="notice.html">সকল নোটিশ দেখুন →</a>
+</aside>
 
 
 <!-- =========================================================
@@ -494,9 +525,7 @@
 
                 <div class="stat-number">
 
-                    <span class="counter">
-                        15
-                    </span>
+                    <span class="counter" data-stat="teacherCount">—</span>
 
                     <strong>
                         +
@@ -529,9 +558,7 @@
 
                 <div class="stat-number">
 
-                    <span class="counter">
-                        400
-                    </span>
+                    <span class="counter" data-stat="studentCount">—</span>
 
                     <strong>
                         +
@@ -564,9 +591,7 @@
 
                 <div class="stat-number">
 
-                    <span class="counter">
-                        7
-                    </span>
+                    <span class="counter" data-stat="departmentCount">—</span>
 
                     <strong>
                         +
@@ -621,6 +646,7 @@
 
 
         </div>
+        <p class="stats-updated" id="statsUpdatedAt" aria-live="polite">পরিসংখ্যান হালনাগাদ হচ্ছে...</p>
 
     </div>
 
@@ -772,7 +798,7 @@
      DIRECTOR MESSAGE
 ========================================================= -->
 
-<section class="director-section section-padding">
+<section class="director-section section-padding" id="director">
 
     <div class="container">
 
@@ -2236,6 +2262,11 @@
                     যোগাযোগ
                 </a>
 
+                <a href="#director">পরিচালকের বাণী</a>
+                <a href="login.html">শিক্ষার্থী পোর্টাল</a>
+                <a href="result.html">ফলাফল</a>
+                <a href="privacy-policy.html">গোপনীয়তা নীতি</a>
+
             </div>
 
 
@@ -2467,6 +2498,8 @@
      JAVASCRIPT
 ========================================================= -->
 
+<script type="module" src="stats.js"></script>
+<script type="module" src="home-notice.js"></script>
 <script src="script.js"></script>
 <script src="theme.js"></script>
 

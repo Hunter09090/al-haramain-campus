@@ -117,16 +117,41 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // Public aggregate counts only; individual records remain private.
+    function validPublicStats(data) {
+      return data.keys().hasOnly([
+          'studentCount', 'teacherCount', 'departmentCount', 'updatedAt', 'source'
+        ])
+        && data.keys().hasAll([
+          'studentCount', 'teacherCount', 'departmentCount', 'updatedAt'
+        ])
+        && (data.studentCount is int || data.studentCount is float)
+        && (data.teacherCount is int || data.teacherCount is float)
+        && (data.departmentCount is int || data.departmentCount is float)
+        && data.studentCount >= 0
+        && data.teacherCount >= 0
+        && data.departmentCount >= 0
+        && data.updatedAt is timestamp
+        && (!('source' in data) || (data.source is string && data.source.size() <= 40));
+    }
+
+    match /publicStats/{documentId} {
+      allow get: if documentId == 'current';
+      allow list: if false;
+      allow create, update: if isAdmin() && validPublicStats(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
     // Anyone may submit an application; only admins may view or manage it.
     match /admissions/{documentId} {
       allow create: if request.resource.data.keys().hasOnly([
           'studentName', 'fatherName', 'motherName', 'birthDate',
-          'phone', 'department', 'address', 'message',
+          'phone', 'department', 'address', 'message', 'privacyConsent',
           'status', 'createdAt'
         ])
         && request.resource.data.keys().hasAll([
           'studentName', 'fatherName', 'phone',
-          'department', 'address', 'status', 'createdAt'
+          'department', 'address', 'privacyConsent', 'status', 'createdAt'
         ])
         && request.resource.data.studentName is string
         && request.resource.data.studentName.size() > 0
@@ -149,6 +174,7 @@ service cloud.firestore {
           || (request.resource.data.birthDate is string && request.resource.data.birthDate.size() <= 20))
         && (!('message' in request.resource.data)
           || (request.resource.data.message is string && request.resource.data.message.size() <= 1000))
+        && request.resource.data.privacyConsent == true
         && request.resource.data.status == 'pending'
         && request.resource.data.createdAt is timestamp;
 

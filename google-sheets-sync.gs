@@ -160,6 +160,14 @@ function syncAll() {
     syncCollection("teachers", privateTeachers);
     syncCollection("publicTeachers", publicTeachers);
 
+    // Publish totals only; never expose names or other personal data.
+    const departmentCount = Object.keys(listCollectionDocuments("departments")).length;
+    syncPublicStats(
+      privateStudents.filter((record) => isActive(record.data.status)).length,
+      privateTeachers.filter((record) => isActive(record.data.status)).length,
+      departmentCount
+    );
+
     const summary = {
       students: privateStudents.length,
       publicStudentCards: publicStudentCards.length,
@@ -172,6 +180,30 @@ function syncAll() {
   } finally {
     lock.releaseLock();
   }
+}
+
+/** Write a public document containing numeric aggregate counts only. */
+function syncPublicStats(studentCount, teacherCount, departmentCount) {
+  const data = {
+    studentCount: studentCount,
+    teacherCount: teacherCount,
+    departmentCount: departmentCount,
+    updatedAt: new Date().toISOString(),
+    source: SYNC_SOURCE
+  };
+
+  firestoreRequest(
+    "/projects/" + FIREBASE_PROJECT_ID + "/databases/(default)/documents:commit",
+    "post",
+    {
+      writes: [{
+        update: {
+          name: documentName("publicStats", "current"),
+          fields: encodeFields(data)
+        }
+      }]
+    }
+  );
 }
 
 /** Read a sheet using its header row and a required stable ID column. */

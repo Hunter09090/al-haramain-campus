@@ -5,6 +5,7 @@
 "use strict";
 
 document.addEventListener("DOMContentLoaded", () => {
+  ensureThemeAssets();
   loadSharedComponent("header.html", "#header").then(bindMobileNavigation);
   loadSharedComponent("footer.html", "#footer").then(updateFooterYear);
   initBackToTop();
@@ -106,4 +107,21 @@ function registerServiceWorker() {
   navigator.serviceWorker.register("./sw.js").catch((error) => {
     console.warn("Offline support unavailable:", error);
   });
+}
+
+
+/* Load shared theme assets on pages that use the reusable app shell. */
+function ensureThemeAssets() {
+  if (!document.querySelector('link[href="theme.css"]')) {
+    const stylesheet = document.createElement("link");
+    stylesheet.rel = "stylesheet";
+    stylesheet.href = "theme.css";
+    document.head.appendChild(stylesheet);
+  }
+  if (!document.querySelector('script[src="theme.js"]')) {
+    const script = document.createElement("script");
+    script.src = "theme.js";
+    script.defer = true;
+    document.body.appendChild(script);
+  }
 }

@@ -57,7 +57,7 @@ Do not put a service-account private key, Firebase Admin SDK credential, or shar
 1. In Apps Script, choose `setupSync` from the function selector and click **Run**.
 2. Review and approve the Google authorization prompts.
 3. The setup creates an edit trigger, a sheet-structure change trigger and a 15-minute backup trigger.
-4. Check **Executions** in Apps Script. A successful first run logs counts for the four synced collections.
+4. Check **Executions** in Apps Script. A successful first run logs counts for the four synced collections and updates `publicStats/current` with numeric totals only. The website reads this aggregate document; it never reads private student/teacher records to show public statistics.
 
 Manual sync: select `syncAll` and click **Run**.
 
@@ -71,6 +71,7 @@ Edits to the Students or Teachers tabs trigger a sync. A 15-minute backup catche
 | `publicStudentCards` | Name, roll, class, year, optional student ID/photo, only when PublishPublicCard is TRUE | Public read; admin write |
 | `teachers` | Full teacher record, including phone/email | Admin only |
 | `publicTeachers` | Name, designation, department, image and active status, only when Publish is TRUE | Public read; admin write |
+| `publicStats/current` | Numeric student, teacher and department totals only | Public read; sync account writes through Firestore REST API |
 
 The sync marks its own documents with `source: "google-sheets"`. It updates those documents and removes stale sync-owned documents when a row is removed or public publishing is switched off. It does not delete records created by other workflows.
 
