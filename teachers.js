@@ -116,7 +116,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   /* Realtime updates keep the public list in sync with admin changes. */
   db.collection("publicTeachers")
-    .orderBy("createdAt", "desc")
+    // Sheets-synced documents may not contain createdAt, so avoid orderBy.
     .onSnapshot((snapshot) => {
       teachers = snapshot.docs
         .map((document) => document.data())
