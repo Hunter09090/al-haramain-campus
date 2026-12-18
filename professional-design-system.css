@@ -62,3 +62,5 @@ input:focus,select:focus,textarea:focus{border-color:var(--campus-brand)}
 @media(max-width:720px){.site-header .header-inner{min-height:68px}.brand-text{max-width:190px}.brand-text h3{font-size:.9rem}.main-nav{box-shadow:var(--campus-shadow)}.dashboard-main,.portal-main{width:calc(100% - 28px)}}
 @media(max-width:480px){.header-whatsapp span,.theme-toggle span{display:none}.manage-card{min-height:unset}.login-box{border-radius:20px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+
+.management-group-title{grid-column:1/-1;margin:22px 0 0;padding:0 0 10px;border-bottom:1px solid var(--campus-border);font-size:1rem;color:var(--campus-brand);font-weight:800}.management-group-title:first-child{margin-top:0}
