@@ -22,12 +22,21 @@ function renderPublicStats(snapshot) {
   }
 
   const data = snapshot.data();
-  ["studentCount", "teacherCount", "departmentCount"].forEach((field) => {
+  // Public-facing figures use the institution's confirmed minimums.
+  // If the synced total is higher, show the higher live total.
+  const minimums = {
+    studentCount: 400,
+    teacherCount: 13,
+    departmentCount: 5
+  };
+
+  Object.entries(minimums).forEach(([field, minimum]) => {
     const target = document.querySelector('[data-stat="' + field + '"]');
     const value = Number(data[field]);
-    if (target && Number.isFinite(value) && value >= 0) {
-      target.textContent = value.toLocaleString("bn-BD");
-    }
+    const displayValue = Number.isFinite(value) && value >= 0
+      ? Math.max(value, minimum)
+      : minimum;
+    if (target) target.textContent = displayValue.toLocaleString("bn-BD");
   });
 
   if (updatedLabel && data.updatedAt) {
