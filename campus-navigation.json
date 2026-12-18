@@ -92,23 +92,21 @@
     },
     "student": {
       "home": "dashboard.html",
+      "entry": "student-login.html",
       "modules": [
         "routine.html",
         "student-attendance.html",
         "result.html",
         "notice.html",
-        "academic-calendar.html"
+        "academic-calendar.html",
+        "guardian-portal.html"
       ]
     },
     "teacher": {
-      "entry": "login.html",
-      "legacyEntry": "teacher-login.html",
-      "status": "role-specific workspace requires verified teacher identity and class assignments"
-    },
-    "guardian": {
-      "home": "guardian-portal.html",
+      "home": "teacher-dashboard.html",
+      "entry": "teacher-login.html",
       "modules": [
-        "guardian-portal.html",
+        "routine.html",
         "notice.html",
         "academic-calendar.html"
       ]
