@@ -37,13 +37,13 @@ The professional information architecture and shared visual foundation are docum
 - Cloud Firestore
 - Firebase modular SDK 10.12.5 for newer modules; Firebase compat SDK 8.10.1 remains for legacy pages
 
-## Deploy website changes
+## Production deployment
 
-1. Review the `digital-campus-upgrade` branch and its draft pull request.
-2. Merge the pull request into `main` only after visual testing on desktop and mobile.
-3. GitHub Pages publishes the root of the `main` branch.
-
-The current professional architecture work is kept on `digital-campus-upgrade`; the live site is not changed until the pull request is reviewed, tested and merged.
+- The professional Digital Campus foundation was merged into `main` through Pull Request #4 on 18 December 2026.
+- GitHub Pages publishes the root of the `main` branch: https://hunter09090.github.io/al-haramain-campus/
+- This release includes the shared professional design system, Campus Portal gateway, responsive Admin workspace shell, public-page breadcrumbs and PWA cache v7.
+- The merge does **not** deploy Firestore Rules or change Firebase data. Teacher-specific role mapping, complete bilingual content, live Firebase end-to-end tests and full visual/device regression testing remain outstanding.
+- Do not treat the remaining items as completed merely because the website structure is now published.
 
 ## Firebase security
 
