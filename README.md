@@ -109,3 +109,6 @@ GitHub Pages does **not** publish Firestore security rules. Publish `firestore.r
 - Teacher login checks the signed-in email against exactly one active record in `teachers` and provisions a minimal `teacherAccounts/{uid}` profile through Firebase Admin SDK.
 - Student and guardian users share `student-login.html`. A linked guardian sees the Guardian Portal from the same account; there is no separate Guardian Login.
 - Firebase Functions and Firestore Rules are source files. Deploy them to `al-haramain-digital-campus` only after reviewing the allowlist and passing the Firestore Emulator test plan. GitHub Pages publication alone does not deploy Firebase services.
+
+
+See [Firebase role authentication deployment guide](FIREBASE_AUTH_DEPLOYMENT_GUIDE.md) before publishing the new login pages. Firebase Functions and Firestore Rules require separate, authorized deployment.
