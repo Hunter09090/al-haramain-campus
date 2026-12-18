@@ -31,7 +31,11 @@ function renderPublicStats(snapshot) {
   });
 
   if (updatedLabel && data.updatedAt) {
-    const date = new Date(data.updatedAt);
+    // Firestore Timestamp values expose toDate(); ISO strings and numbers
+    // are also accepted for backward compatibility with older sync records.
+    const date = typeof data.updatedAt.toDate === "function"
+      ? data.updatedAt.toDate()
+      : new Date(data.updatedAt);
     updatedLabel.textContent = Number.isNaN(date.getTime())
       ? "পরিসংখ্যান সর্বশেষ সিঙ্ক করা হয়েছে।"
       : "সর্বশেষ হালনাগাদ: " + date.toLocaleString("bn-BD");
