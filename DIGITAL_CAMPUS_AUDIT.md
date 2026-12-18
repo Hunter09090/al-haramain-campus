@@ -175,3 +175,32 @@ The priority has been explicitly shifted to establishing the professional websit
 - This is a first structural layer, not a completed page-by-page UX redesign. Existing legacy layouts remain and need gradual migration into common page templates.
 - Role-specific Teacher/Student/Guardian dashboard authorization, full bilingual content, Firebase integration tests, accessibility review and production deployment are still pending.
 - The production `main` branch remains unchanged. No existing file was deleted and no contact number was changed.
+
+
+## Production publication record — 18 December 2026
+
+The professional Digital Campus foundation was merged from `digital-campus-upgrade` to `main` using Pull Request #4. Merge commit: `b7869b11d96dfb9e1cca8190d0433e8ec2417505`.
+
+### Published in this release
+- Shared professional design system across the standalone pages.
+- Campus Portal gateway for the four user groups.
+- Responsive Admin workspace sidebar and grouped navigation.
+- Shared breadcrumbs on public pages that do not already provide their own.
+- PWA app-shell cache v7 and updated architecture validation.
+- Existing homepage navigation/notice improvements and previously added guardian/attendance source modules.
+
+### Validation
+- GitHub Actions Source validation passed on the pre-merge head: JavaScript syntax, JSON parsing and website architecture checks.
+- The change set contained 58 files: 17 added and 41 modified; no files removed.
+- No phone numbers were intentionally changed.
+- The production GitHub Pages URL is the repository's configured Pages site. Browser/device visual regression and Android offline behavior still require separate testing.
+
+### Remaining work — not included in the completion claim
+- Complete Bangla/English translations for all pages, forms, validation messages and authenticated views.
+- Verified teacher-to-Auth identity mapping and a distinct Teacher workspace.
+- Role-specific account provisioning and guardian/student identity verification.
+- Firebase Rules emulator/staging tests and separate Rules deployment.
+- Real-account end-to-end tests for admissions, notices, results, attendance, guardian links and Admin modules.
+- Full accessibility, responsive browser and Android/PWA offline regression testing.
+
+This publication is a professional structural foundation, not the finished full Digital Campus.
