@@ -26,10 +26,13 @@ for (const page of standalonePages) {
 }
 
 if (!exists("professional-design-system.css")) failures.push("Shared design system stylesheet is missing");
+if (!exists("admin-workspace.css")) failures.push("Admin workspace stylesheet is missing");
+const adminPage = fs.readFileSync(path.join(root, "admin.html"), "utf8");
+if (!adminPage.includes("admin-sidebar") || !adminPage.includes("admin-workspace.css")) failures.push("Admin workspace shell is incomplete");
 const home = fs.readFileSync(path.join(root, "index.html"), "utf8");
 if (!home.includes('href="campus-portal.html"')) failures.push("Homepage does not link to the Campus Portal gateway");
 const serviceWorker = fs.readFileSync(path.join(root, "sw.js"), "utf8");
-if (!serviceWorker.includes('const CACHE_NAME = "al-haramain-campus-v6"')) {
+if (!serviceWorker.includes('const CACHE_NAME = "al-haramain-campus-v7"')) {
   failures.push("Service worker cache version is not v6");
 }
 if (!serviceWorker.includes('"./professional-design-system.css"')) {
