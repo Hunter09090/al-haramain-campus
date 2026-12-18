@@ -37,7 +37,7 @@ Non-negotiable constraints:
 | Class timetable viewing and Admin management | `routine.html/js`, `admin-routine.html/js` | Implemented in source; live test pending |
 | Teacher directory and private/public profile separation | `teachers.html/js`, `teacher-management.html/js` | Implemented in source; publication and privacy test pending |
 | Limited public student ID cards | `admin-students.html/js`, Firestore Rules | Implemented in source; public disclosure test pending |
-| Aggregate public statistics | `stats.js`, Firestore Rules | Implemented in source; timestamp/data validation test pending |
+| Aggregate public statistics | `stats.js`, Firestore Rules | Implemented in source; Firestore Timestamp rendering corrected on this branch; live data validation pending |
 | PWA metadata and offline shell | `manifest.json`, `sw.js` | Present; install/update/offline tests pending |
 | Firestore access controls | `firestore.rules` | Rules source present; deployment status must be verified separately |
 
@@ -64,7 +64,7 @@ Non-negotiable constraints:
 
 ### P2 — Maintainability and quality
 - Firebase project configuration is repeated across multiple modular JavaScript files, while legacy pages also use Firebase Compat SDK. This is maintainable only with strict version/configuration discipline; consolidate gradually without breaking legacy pages.
-- Homepage statistics read Firestore aggregate values. Verify the timestamp rendering and provide a clear fallback when no aggregate document exists.
+- Homepage statistics read Firestore aggregate values. The timestamp renderer now supports Firestore Timestamp objects as well as legacy date strings/numbers; verify this against live records and retain the missing-document fallback.
 - The homepage has a separate inline Service Worker registration while shared page utilities also register the worker. Consolidate only after confirming every page's offline behavior.
 - Google Drive-hosted image thumbnails depend on sharing and delivery behavior. Audit every image URL and add safe fallbacks; do not replace or remove institutional photos without approval.
 - Check page titles, headings, canonical URLs, keyboard focus, contrast, mobile overflow, loading states and broken links across every public and Admin page.
