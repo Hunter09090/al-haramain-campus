@@ -15,7 +15,7 @@ function requirePasswordSignIn(request) {
   if (request.auth.token.firebase?.sign_in_provider !== "password") {
     throw new HttpsError("permission-denied", "Email/password sign-in is required.");
   }
-  if (!request.auth.token.email) {
+  if (!request.auth.token.email || request.auth.token.email_verified !== true) {
     throw new HttpsError("failed-precondition", "An email account is required.");
   }
 }
