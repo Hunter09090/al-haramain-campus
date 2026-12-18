@@ -1,0 +1,64 @@
+/* Al-Haramain Professional Design System — shared visual foundation */
+:root{
+  --campus-brand:#0b4938;--campus-brand-strong:#07382c;--campus-brand-soft:#e8f2ed;
+  --campus-accent:#c49a52;--campus-accent-soft:#f8f1e4;--campus-ink:#172b24;
+  --campus-muted:#66766f;--campus-page:#f5f7f5;--campus-surface:#fff;
+  --campus-border:#e2e9e4;--campus-danger:#a33232;--campus-radius:18px;
+  --campus-shadow:0 12px 34px rgba(15,48,35,.075);--campus-shadow-hover:0 18px 42px rgba(15,48,35,.12);
+  --campus-content:1180px;--campus-font:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;
+}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{font-family:var(--campus-font);color:var(--campus-ink);background:var(--campus-page);-webkit-font-smoothing:antialiased}
+img{max-width:100%}
+a{transition:color .18s ease,background-color .18s ease,border-color .18s ease,transform .18s ease}
+button,input,select,textarea{font:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(196,154,82,.65);outline-offset:3px}
+.container,.dashboard-main,.portal-main{max-width:var(--campus-content)}
+.site-header,.portal-header,.admin-header{background:rgba(255,255,255,.96);border-bottom:1px solid var(--campus-border);box-shadow:0 4px 18px rgba(15,48,35,.045);backdrop-filter:blur(14px)}
+.site-header{position:sticky;top:0;z-index:100}
+.header-inner{min-height:82px;gap:22px}
+.brand,.portal-brand{color:var(--campus-brand-strong)}
+.brand-logo img{object-fit:contain}
+.brand-text strong,.brand-text span{color:var(--campus-brand-strong)}
+.main-nav{gap:clamp(10px,1.4vw,22px)}
+.nav-link{font-weight:650;color:#40564b}
+.nav-link:hover,.nav-link.active{color:var(--campus-brand)}
+.header-whatsapp,.website-btn,.portal-user button,.login-btn,.ops-form button{background:var(--campus-brand);border-radius:999px;box-shadow:0 5px 14px rgba(11,73,56,.13)}
+.header-whatsapp:hover,.website-btn:hover,.portal-user button:hover,.login-btn:hover{background:var(--campus-brand-strong);transform:translateY(-1px)}
+.theme-toggle{border:1px solid var(--campus-border);border-radius:999px;background:#fff}
+.mobile-menu-btn{border-radius:12px}
+.hero-section{isolation:isolate}
+.hero-section h1,.hero-section h2{letter-spacing:-.025em}
+section[id]{scroll-margin-top:100px}
+.section-title,.section-heading{color:var(--campus-brand-strong)}
+.section-subtitle,.section-description{color:var(--campus-muted)}
+.card,.stat-card,.manage-card,.portal-card,.form-card,.login-box,.ops-card,.child-card,.notice-card,.achievement-card,.department-card{
+  border-color:var(--campus-border);border-radius:var(--campus-radius);box-shadow:var(--campus-shadow)
+}
+.manage-card,.portal-card{background:var(--campus-surface)}
+.manage-card:hover,.portal-card:hover{box-shadow:var(--campus-shadow-hover);border-color:#c7d9cd}
+.stat-card{background:linear-gradient(145deg,#fff,#f8fbf8)}
+.stat-card strong{color:var(--campus-brand)}
+input:not([type=checkbox]):not([type=radio]),select,textarea{border-radius:12px}
+input:focus,select:focus,textarea:focus{border-color:var(--campus-brand)}
+.site-footer{background:var(--campus-brand-strong);color:#edf5ef}
+.site-footer a{color:#e1eee6}
+.site-footer a:hover{color:#e4c58f}
+.admin-header{padding-inline:max(18px,calc((100vw - var(--campus-content))/2))}
+.dashboard-main,.portal-main{width:min(var(--campus-content),calc(100% - 36px));margin-inline:auto}
+.welcome h1,.portal-welcome h1{color:var(--campus-brand-strong);letter-spacing:-.03em}
+.management h2{font-size:1.35rem;color:var(--campus-brand-strong)}
+.manage-card{min-height:112px;padding:20px}
+.manage-icon,.portal-card>span{background:var(--campus-brand-soft);border-radius:15px}
+.login-page{background:radial-gradient(ellipse at 15% 10%,#dcece2 0,transparent 42%),linear-gradient(145deg,#f6f8f5,#eaf1eb)}
+.login-box{border:1px solid var(--campus-border);box-shadow:0 24px 70px rgba(8,48,34,.12)}
+.login-box h1{color:var(--campus-brand-strong)}
+.portal-card{min-height:205px}
+.portal-card b,.admin-shortcut{color:var(--campus-brand)}
+.ops-header{background:var(--campus-brand-strong)}
+.ops-card{box-shadow:var(--campus-shadow)}
+.ops-warning{border-radius:14px}
+@media(max-width:900px){.header-inner{gap:12px}.main-nav{gap:10px}.main-nav .nav-link{font-size:.9rem}}
+@media(max-width:720px){.site-header .header-inner{min-height:68px}.brand-text{max-width:190px}.brand-text h3{font-size:.9rem}.main-nav{box-shadow:var(--campus-shadow)}.dashboard-main,.portal-main{width:calc(100% - 28px)}}
+@media(max-width:480px){.header-whatsapp span,.theme-toggle span{display:none}.manage-card{min-height:unset}.login-box{border-radius:20px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
