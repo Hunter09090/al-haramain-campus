@@ -98,17 +98,9 @@ GitHub Pages does **not** publish Firestore security rules. Publish `firestore.r
 
 
 ## Role-based authentication
-- Admin: `admin.html` — email/password only. The trusted callable provisions the one allowlisted Admin UID after successful password sign-in.
-- Teacher: `teacher-login.html` — email/password; the trusted callable matches the email to one active `teachers` record and creates a minimal `teacherAccounts/{uid}` mapping.
-- Student and guardian: `student-login.html` — one shared login; linked guardians see the guardian portal from the same dashboard.
-- Firebase Functions source lives in `functions/`. Deploy it separately with Firebase CLI after reviewing the allowlisted UID and target project. Firestore Rules are a separate deployment and must pass emulator tests first.
 
-
-## Authentication and role-based access
-- Admin login is email/password only. A trusted callable provisions the explicitly allowlisted bootstrap Admin UID; the client cannot write to `admins`.
-- Teacher login checks the signed-in email against exactly one active record in `teachers` and provisions a minimal `teacherAccounts/{uid}` profile through Firebase Admin SDK.
-- Student and guardian users share `student-login.html`. A linked guardian sees the Guardian Portal from the same account; there is no separate Guardian Login.
-- Firebase Functions and Firestore Rules are source files. Deploy them to `al-haramain-digital-campus` only after reviewing the allowlist and passing the Firestore Emulator test plan. GitHub Pages publication alone does not deploy Firebase services.
-
-
-See [Firebase role authentication deployment guide](FIREBASE_AUTH_DEPLOYMENT_GUIDE.md) before publishing the new login pages. Firebase Functions and Firestore Rules require separate, authorized deployment.
+- Admin: `admin.html` — email/password only; access requires a manually created `admins/{uid}` document with `role: "admin"` and `status: "active"`.
+- Teacher: `teacher-login.html` — email/password only; access requires a manually created `teacherAccounts/{uid}` document with matching email and `status: "Active"`.
+- Student and guardian: `student-login.html` — one shared login; linked guardians see the Guardian Portal from the same account.
+- Google Login is not offered on Admin or Teacher login pages. No Cloud Functions are required for role provisioning.
+- Follow [Firebase role access setup](FIREBASE_AUTH_DEPLOYMENT_GUIDE.md) to create the role documents and publish the reviewed Firestore Rules. GitHub Pages does not deploy Firebase Rules or create Firebase Authentication accounts.
