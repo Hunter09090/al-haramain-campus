@@ -30,7 +30,7 @@ async function loadAttendance(){
 $("guardianForm").addEventListener("submit",async e=>{e.preventDefault();const guardianUid=clean("guardianUid"),studentUid=clean("studentUidForLink"),studentName=clean("linkedStudentName"),className=clean("linkedClassName");
  if(guardianUid===studentUid){message("guardianMessage","অভিভাবক UID ও শিক্ষার্থী UID আলাদা হতে হবে।",true);return;}
  const button=$("saveGuardian");button.disabled=true;
- try{const guardian=await getDoc(doc(db,"admins",guardianUid));if(guardian.exists()){message("guardianMessage","এই UID Admin অ্যাকাউন্টের। আলাদা Guardian অ্যাকাউন্ট ব্যবহার করুন।",true);return;}
+ try{if(guardianUid===auth.currentUser.uid){message("guardianMessage","নিজের Admin UID-কে অভিভাবক হিসেবে যুক্ত করা যাবে না।",true);return;}
  const id=guardianUid+"_"+studentUid;await setDoc(doc(db,"guardianLinks",id),{guardianUid,studentUid,studentName,className,status:"active",createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
  message("guardianMessage","অভিভাবক সংযোগ সংরক্ষিত হয়েছে।");$("guardianForm").reset();await loadGuardians();
  }catch(e){console.error(e);message("guardianMessage","সংরক্ষণ হয়নি। UID যাচাই করুন এবং নতুন Firestore Rules Deploy হয়েছে কি না নিশ্চিত করুন।",true);}
