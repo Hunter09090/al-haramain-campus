@@ -19,6 +19,7 @@ const APP_SHELL = [
   "./app.js",
   "./home-notice.js",
   "./stats.js",
+  "./campus-portal.html",
   "./admin-campus-operations.html",
   "./admin-campus-operations.js",
   "./admin-campus-operations.css",
