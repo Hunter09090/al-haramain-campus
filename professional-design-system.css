@@ -71,3 +71,10 @@ body.bg-emerald-900>main{border:1px solid var(--campus-border);border-radius:24p
 body.bg-emerald-900 h1{color:var(--campus-brand-strong)}
 body.bg-emerald-900 input{border-color:var(--campus-border)!important;border-radius:12px!important}
 body.bg-emerald-900 button{border-radius:12px!important;background:var(--campus-brand)!important}
+
+
+/* Shared page breadcrumb */
+.campus-breadcrumb{width:min(var(--campus-content),calc(100% - 36px));margin:18px auto 0;display:flex;align-items:center;gap:10px;color:var(--campus-muted);font-size:.9rem}
+.campus-breadcrumb a{color:var(--campus-brand);font-weight:700;text-decoration:none}
+.campus-breadcrumb [aria-current=page]{color:var(--campus-ink)}
+@media(max-width:720px){.campus-breadcrumb{width:calc(100% - 28px);margin-top:12px;font-size:.82rem}}
