@@ -6,7 +6,7 @@
 
 document.addEventListener("DOMContentLoaded", () => {
   ensureThemeAssets();
-  loadSharedComponent("header.html", "#header").then(bindMobileNavigation);
+  loadSharedComponent("header.html", "#header").then(() => { bindMobileNavigation(); injectPageBreadcrumb(); });
   loadSharedComponent("footer.html", "#footer").then(updateFooterYear);
   initBackToTop();
   initPageLoader();
@@ -124,4 +124,30 @@ function ensureThemeAssets() {
     script.defer = true;
     document.body.appendChild(script);
   }
+}
+
+
+/* Add a consistent breadcrumb to shared-shell content pages that do not
+   already provide their own breadcrumb. The homepage and portal pages keep
+   their purpose-built navigation. */
+function injectPageBreadcrumb() {
+  if (!document.querySelector("#header") || location.pathname.endsWith("/index.html") || location.pathname === "/") return;
+  if (document.querySelector('nav[aria-label="Breadcrumb"], .page-content p a')) return;
+  const main = document.querySelector("main");
+  if (!main) return;
+  const title = (document.title || "পৃষ্ঠা").split("|")[0].trim();
+  const nav = document.createElement("nav");
+  nav.className = "campus-breadcrumb";
+  nav.setAttribute("aria-label", "Breadcrumb");
+  const home = document.createElement("a");
+  home.href = "index.html";
+  home.textContent = "হোম";
+  const separator = document.createElement("span");
+  separator.setAttribute("aria-hidden", "true");
+  separator.textContent = "›";
+  const current = document.createElement("span");
+  current.setAttribute("aria-current", "page");
+  current.textContent = title;
+  nav.append(home, separator, current);
+  main.before(nav);
 }
