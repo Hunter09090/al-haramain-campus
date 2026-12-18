@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="responsive.css">
   <link rel="stylesheet" href="professional-design-system.css">
   <link rel="stylesheet" href="admin-workspace.css">
+  <link rel="stylesheet" href="auth-pages.css">
 </head>
 
 
@@ -55,20 +56,11 @@
     </p>
 
 
-    <!-- Google Login -->
-
-    <button
-      id="googleLogin"
-      class="google-btn"
-    >
-      🔵 Login with Google
-    </button>
-
-
-    <div class="divider">
-      অথবা
+    <div class="auth-intro">
+      <span class="auth-kicker">SECURE ADMIN ACCESS</span>
+      <h1>Admin Login</h1>
+      <p>আল-হারামাইন মডেল মাদ্রাসার প্রশাসনিক ব্যবস্থাপনা</p>
     </div>
-
 
     <!-- Email Login -->
 
@@ -77,7 +69,7 @@
       <input
         type="email"
         id="adminEmail"
-        placeholder="Admin Email"
+        placeholder="অনুমোদিত ইমেইল লিখুন" autocomplete="username"
         required
       >
 
@@ -85,7 +77,7 @@
       <input
         type="password"
         id="adminPassword"
-        placeholder="Password"
+        placeholder="আপনার পাসওয়ার্ড লিখুন" autocomplete="current-password"
         required
       >
 
@@ -94,7 +86,7 @@
         type="submit"
         class="login-btn"
       >
-        Login
+        নিরাপদে প্রবেশ করুন
       </button>
 
     </form>
@@ -106,6 +98,7 @@
     ></p>
 
     <p id="adminUid" class="login-message" hidden></p>
+    <a class="auth-back-link" href="index.html">← মূল ওয়েবসাইটে ফিরে যান</a>
 
   </div>
 
@@ -136,7 +129,7 @@
       <div>
 
         <strong>
-          Al-Haramain
+          আল-হারামাইন মডেল মাদ্রাসা
         </strong>
 
         <small>
