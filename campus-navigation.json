@@ -93,7 +93,6 @@
     "student": {
       "home": "dashboard.html",
       "modules": [
-        "student-profile.html",
         "routine.html",
         "student-attendance.html",
         "result.html",
@@ -126,5 +125,6 @@
     "delete_existing_files": false,
     "change_contact_numbers": false,
     "change_existing_data_schema_without_migration": false
-  }
+  },
+  "portalGateway": "campus-portal.html"
 }
