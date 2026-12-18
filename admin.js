@@ -108,13 +108,13 @@ onAuthStateChanged(auth, async (user) => {
       return;
     }
     showMessage("আপনার Admin অনুমোদন যাচাই করা হচ্ছে…");
-    const record = await getDoc(doc(db, "admins", user.uid));
-    if (!record.exists()) {
+    const adminAccess = await getDoc(doc(db, "admins", user.uid));
+    if (!adminAccess.exists()) {
       adminUid.hidden = false;
       adminUid.textContent = "আপনার Firebase UID: " + user.uid;
       throw new Error("ADMIN_NOT_APPROVED");
     }
-    const data = record.data();
+    const data = adminAccess.data();
     if (data.role !== "admin" || String(data.status || "active").toLowerCase() !== "active") {
       throw new Error("ADMIN_NOT_APPROVED");
     }
