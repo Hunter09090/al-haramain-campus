@@ -126,3 +126,27 @@ The upgrade is complete only when:
 ## Current completion statement
 
 The notice relocation and supporting cache/style changes are committed to the isolated working branch. This is not a claim that the full Digital Campus upgrade is complete. The remaining phases require a complete file inventory, live Firebase verification, role/account decisions and end-to-end testing.
+
+
+## Additional implementation on the working branch (18 December 2026)
+
+### Guardian access and attendance — source implementation added
+- Added `guardianLinks/{guardianUid}_{studentUid}` as an Admin-managed relationship record. Guardian reads are scoped to records whose `guardianUid` matches the signed-in UID.
+- Added `attendance/{studentUid}_{YYYY-MM-DD}` with Admin-only writes and reads limited to Admin, the matching student UID, or a guardian with an active explicit link.
+- Added `admin-campus-operations.html/js/css` and an Admin Dashboard entry for creating/revoking guardian links and recording/deleting attendance.
+- Added `guardian-portal.html/js` to show only linked children and their attendance.
+- Added `student-attendance.html/js` for a student to view their own attendance.
+- Added the new pages and assets to the service-worker app shell; cache version is now v5.
+- No old file was deleted and no contact number was changed.
+
+### Important operational limits
+- Guardian and student Firebase Authentication accounts must already exist. This branch does not create accounts, verify identity documents, or send invitations.
+- Admin must obtain and verify the guardian UID and student's Firebase Auth UID before creating a link. A wrong UID can disclose attendance to the wrong account; the UI warns about this.
+- Teacher attendance marking is not enabled. Existing teacher records do not establish a verified Firebase UID-to-teacher relationship, so granting write access to all signed-in users would be unsafe.
+- New Firestore Rules are only source code in this repository. They must be reviewed, tested and deployed separately in Firebase Console/CLI. GitHub Pages does not deploy Firestore Rules.
+- The full bilingual experience, verified teacher role, self-service account recovery/provisioning, fees, complete student master records and production end-to-end tests remain outstanding.
+
+### Verification status
+- Source changes are committed to the isolated branch.
+- No live Firebase write/read test, emulator Rules test, browser visual test, Android install/offline test or production deployment has been performed in this session.
+- Treat these new modules as implementation-ready source pending Rules deployment and role-account verification, not as a confirmed live service.
