@@ -21,6 +21,8 @@
   >
 
 <link rel="stylesheet" href="responsive.css">
+  <link rel="stylesheet" href="professional-design-system.css">
+  <link rel="stylesheet" href="admin-workspace.css">
 </head>
 
 
@@ -169,8 +171,29 @@
 
 
 
-  <!-- MAIN -->
-
+  <!-- ADMIN WORKSPACE NAVIGATION -->
+  <div class="admin-workspace">
+    <aside class="admin-sidebar" aria-label="প্রশাসনিক নেভিগেশন">
+      <div class="sidebar-heading"><span>WORKSPACE</span><strong>প্রশাসনিক মেনু</strong></div>
+      <a class="sidebar-link active" href="admin.html"><span>▦</span> ড্যাশবোর্ড</a>
+      <div class="sidebar-group">ওয়েবসাইট</div>
+      <a class="sidebar-link" href="admin-notices.html">📢 <span>নোটিশ</span></a>
+      <a class="sidebar-link" href="admin-achievements.html">🏆 <span>অর্জনসমূহ</span></a>
+      <a class="sidebar-link" href="admin-departments.html">🏫 <span>বিভাগসমূহ</span></a>
+      <a class="sidebar-link" href="admin-gallery.html">🖼️ <span>গ্যালারি</span></a>
+      <a class="sidebar-link" href="teachers.html">👩‍🏫 <span>শিক্ষকমণ্ডলী</span></a>
+      <div class="sidebar-group">একাডেমিক</div>
+      <a class="sidebar-link" href="admin-admissions.html">📝 <span>ভর্তি আবেদন</span></a>
+      <a class="sidebar-link" href="admin-students.html">🎓 <span>শিক্ষার্থী তথ্য</span></a>
+      <a class="sidebar-link" href="admin-results.html">📊 <span>ফলাফল</span></a>
+      <a class="sidebar-link" href="admin-routine.html">📅 <span>ক্লাস রুটিন</span></a>
+      <a class="sidebar-link" href="admin-calendar.html">🗓️ <span>একাডেমিক ক্যালেন্ডার</span></a>
+      <div class="sidebar-group">ক্যাম্পাস পরিচালনা</div>
+      <a class="sidebar-link" href="admin-campus-operations.html">🗂️ <span>অভিভাবক ও উপস্থিতি</span></a>
+      <a class="sidebar-link" href="students.html">📚 <span>শিক্ষার্থী তালিকা</span></a>
+      <a class="sidebar-link" href="campus-portal.html">↗ <span>ক্যাম্পাস পোর্টাল</span></a>
+    </aside>
+    <div class="admin-workspace-content">
   <main class="dashboard-main">
 
 
@@ -276,6 +299,7 @@
 
 
       <div class="management-grid">
+        <h3 class="management-group-title">ওয়েবসাইট ও যোগাযোগ ব্যবস্থাপনা</h3>
 
 
         <!-- NOTICE -->
@@ -402,6 +426,8 @@
 
 
 
+        <h3 class="management-group-title">শিক্ষার্থী ও একাডেমিক ব্যবস্থাপনা</h3>
+
         <!-- STUDENTS -->
 
         <a
@@ -432,6 +458,12 @@
         </a>
 
 
+
+        <a href="admin-campus-operations.html" class="manage-card">
+          <div class="manage-icon">🗂️</div>
+          <div><h3>অভিভাবক ও উপস্থিতি</h3><p>যাচাইকৃত অভিভাবক সংযোগ এবং দৈনিক উপস্থিতি পরিচালনা করুন।</p></div>
+          <span class="arrow">→</span>
+        </a>
 
         <a href="students.html" class="manage-card">
           <div class="manage-icon">📚</div>
@@ -510,6 +542,8 @@
 
 
   </main>
+    </div>
+  </div>
 
 </div>
 

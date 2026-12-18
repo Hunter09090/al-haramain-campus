@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b3b2e">
+<title>শিক্ষার্থী ও অভিভাবক ব্যবস্থাপনা | Al-Haramain</title>
+<link rel="stylesheet" href="variables.css">
+<link rel="stylesheet" href="admin-campus-operations.css">
+  <link rel="stylesheet" href="professional-design-system.css">
+</head>
+<body>
+<header class="ops-header"><a href="admin.html">← Admin Dashboard</a><div><strong>একাডেমিক ব্যবস্থাপনা</strong><span>অভিভাবক সংযোগ ও উপস্থিতি</span></div><button id="logoutBtn" type="button">লগআউট</button></header>
+<main class="ops-main">
+<section class="ops-intro"><h1>অভিভাবক ও উপস্থিতি</h1><p>শুধুমাত্র যাচাইকৃত অ্যাকাউন্টকে শিক্ষার্থীর সঙ্গে যুক্ত করুন। উপস্থিতির তথ্য ব্যক্তিগত থাকবে।</p></section>
+<section class="ops-card">
+<h2>১. অভিভাবক–শিক্ষার্থী সংযোগ</h2>
+<p class="hint">অভিভাবককে Firebase Authentication-এ আগে অ্যাকাউন্ট দিতে হবে। Guardian UID ও Student UID Firebase Authentication থেকে যাচাই করে নিন। এখানে পাসওয়ার্ড নেওয়া হয় না।</p>
+<form id="guardianForm" class="ops-form">
+<label>অভিভাবকের Firebase UID<input id="guardianUid" required maxlength="128" autocomplete="off"></label>
+<label>শিক্ষার্থীর Firebase UID<input id="studentUidForLink" required maxlength="128" autocomplete="off"></label>
+<label>শিক্ষার্থীর নাম<input id="linkedStudentName" required maxlength="100"></label>
+<label>শ্রেণি<input id="linkedClassName" required maxlength="50"></label>
+<button id="saveGuardian" type="submit">সংযোগ সংরক্ষণ</button>
+</form><p id="guardianMessage" class="message" role="status"></p>
+<div class="list-wrap"><h3>সংযুক্ত অ্যাকাউন্টসমূহ</h3><div id="guardianList" class="record-list">লোড হচ্ছে…</div></div>
+</section>
+<section class="ops-card">
+<h2>২. দৈনিক উপস্থিতি</h2>
+<p class="hint">Student UID অবশ্যই শিক্ষার্থীর নিজস্ব Firebase Authentication UID হতে হবে। একই শিক্ষার্থীর একই তারিখে একটি রেকর্ড থাকবে।</p>
+<form id="attendanceForm" class="ops-form">
+<label>শিক্ষার্থীর Firebase UID<input id="attendanceStudentUid" required maxlength="128" autocomplete="off"></label>
+<label>শিক্ষার্থীর নাম<input id="attendanceStudentName" required maxlength="100"></label>
+<label>শ্রেণি<input id="attendanceClassName" required maxlength="50"></label>
+<label>তারিখ<input id="attendanceDate" type="date" required></label>
+<label>অবস্থা<select id="attendanceStatus" required><option value="present">উপস্থিত</option><option value="absent">অনুপস্থিত</option><option value="late">বিলম্বে উপস্থিত</option><option value="leave">ছুটি</option></select></label>
+<label>মন্তব্য (ঐচ্ছিক)<input id="attendanceNote" maxlength="300"></label>
+<button id="saveAttendance" type="submit">উপস্থিতি সংরক্ষণ</button>
+</form><p id="attendanceMessage" class="message" role="status"></p>
+<div class="list-wrap"><h3>সাম্প্রতিক উপস্থিতি</h3><div id="attendanceList" class="record-list">লোড হচ্ছে…</div></div>
+</section>
+<section class="ops-warning"><strong>নিরাপত্তা নির্দেশনা</strong><p>Guardian link যোগ করার আগে অভিভাবকের পরিচয় ও শিক্ষার্থীর সঙ্গে সম্পর্ক যাচাই করুন। Firebase Authentication-এর UID ভুল হলে তথ্য ভুল ব্যক্তির কাছে যেতে পারে। এই পৃষ্ঠায় কোনো অ্যাকাউন্ট তৈরি বা UID যাচাই করা হয় না।</p><p>নতুন Firestore Rules আলাদাভাবে Firebase-এ Deploy না করা পর্যন্ত নতুন সুবিধাগুলো কাজ করবে না।</p></section>
+</main>
+<script type="module" src="admin-campus-operations.js"></script>
+</body></html>
