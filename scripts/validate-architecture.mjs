@@ -9,7 +9,7 @@ const routes=[...new Set(collect(routeMap))];
 for(const route of routes)if(!exists(route))failures.push("Missing navigation route: "+route);
 const pages=fs.readdirSync(root).filter(f=>f.endsWith(".html")&&!["header.html","footer.html","modals.html"].includes(f));
 for(const page of pages){if(!read(page).includes('href="professional-design-system.css"'))failures.push("Missing shared design system link: "+page);}
-for(const file of ["professional-design-system.css","admin-workspace.css","auth-pages.css","functions/index.js","functions/package.json"])if(!exists(file))failures.push("Required file missing: "+file);
+for(const file of ["professional-design-system.css","admin-workspace.css","auth-pages.css","functions/index.js","functions/package.json","FIREBASE_AUTH_DEPLOYMENT_GUIDE.md"])if(!exists(file))failures.push("Required file missing: "+file);
 const admin=read("admin.html"),adminJs=read("admin.js"),portal=read("campus-portal.html"),rules=read("firestore.rules"),sw=read("sw.js"),home=read("index.html");
 if(!admin.includes("admin-sidebar")||!admin.includes("admin-workspace.css"))failures.push("Admin workspace shell is incomplete");
 if(admin.includes("googleLogin")||admin.includes("Login with Google"))failures.push("Admin page must not offer Google sign-in");
