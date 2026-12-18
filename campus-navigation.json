@@ -1,0 +1,130 @@
+{
+  "brand": {
+    "name_bn": "আল-হারামাইন মডেল মাদ্রাসা",
+    "name_en": "Al Haramain Model Madrasa",
+    "primary": "#0b4938",
+    "accent": "#c49a52"
+  },
+  "public": [
+    {
+      "label_bn": "হোম",
+      "label_en": "Home",
+      "href": "index.html"
+    },
+    {
+      "label_bn": "আমাদের সম্পর্কে",
+      "label_en": "About",
+      "href": "about.html"
+    },
+    {
+      "label_bn": "বিভাগসমূহ",
+      "label_en": "Departments",
+      "href": "departments.html"
+    },
+    {
+      "label_bn": "শিক্ষকমণ্ডলী",
+      "label_en": "Teachers",
+      "href": "teachers.html"
+    },
+    {
+      "label_bn": "অর্জনসমূহ",
+      "label_en": "Achievements",
+      "href": "achievements.html"
+    },
+    {
+      "label_bn": "নোটিশ",
+      "label_en": "Notices",
+      "href": "notice.html"
+    },
+    {
+      "label_bn": "অনলাইন ভর্তি",
+      "label_en": "Admission",
+      "href": "admission.html"
+    },
+    {
+      "label_bn": "গ্যালারি",
+      "label_en": "Gallery",
+      "href": "gallery.html"
+    },
+    {
+      "label_bn": "একাডেমিক ক্যালেন্ডার",
+      "label_en": "Academic calendar",
+      "href": "academic-calendar.html"
+    },
+    {
+      "label_bn": "যোগাযোগ",
+      "label_en": "Contact",
+      "href": "contact.html"
+    }
+  ],
+  "portals": {
+    "admin": {
+      "home": "admin.html",
+      "modules": [
+        {
+          "label": "Website content",
+          "items": [
+            "admin-notices.html",
+            "admin-achievements.html",
+            "admin-departments.html",
+            "teacher-management.html",
+            "admin-gallery.html"
+          ]
+        },
+        {
+          "label": "Academic management",
+          "items": [
+            "admin-admissions.html",
+            "admin-students.html",
+            "students.html",
+            "admin-results.html",
+            "admin-routine.html",
+            "admin-calendar.html"
+          ]
+        },
+        {
+          "label": "Campus operations",
+          "items": [
+            "admin-campus-operations.html"
+          ]
+        }
+      ]
+    },
+    "student": {
+      "home": "dashboard.html",
+      "modules": [
+        "student-profile.html",
+        "routine.html",
+        "student-attendance.html",
+        "result.html",
+        "notice.html",
+        "academic-calendar.html"
+      ]
+    },
+    "teacher": {
+      "entry": "login.html",
+      "legacyEntry": "teacher-login.html",
+      "status": "role-specific workspace requires verified teacher identity and class assignments"
+    },
+    "guardian": {
+      "home": "guardian-portal.html",
+      "modules": [
+        "guardian-portal.html",
+        "notice.html",
+        "academic-calendar.html"
+      ]
+    }
+  },
+  "design_system": {
+    "stylesheet": "professional-design-system.css",
+    "font": "Hind Siliguri",
+    "responsive": true,
+    "reduced_motion": true,
+    "keyboard_focus": true
+  },
+  "preservation": {
+    "delete_existing_files": false,
+    "change_contact_numbers": false,
+    "change_existing_data_schema_without_migration": false
+  }
+}
