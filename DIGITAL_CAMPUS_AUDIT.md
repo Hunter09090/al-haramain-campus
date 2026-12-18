@@ -153,3 +153,25 @@ The notice relocation and supporting cache/style changes are committed to the is
 - GitHub Actions source-validation workflow completed successfully on commit `b412525b70effcbef9b27d5719bf92951e67e09b`: all repository JavaScript files passed `node --check`, and all JSON files parsed successfully. This does not validate Firestore Rules semantics or live Firebase behavior.
 
 - Treat these new modules as implementation-ready source pending Rules deployment and role-account verification, not as a confirmed live service.
+
+
+## Professional website structure — current work (18 December 2026)
+
+The priority has been explicitly shifted to establishing the professional website structure before completing every workflow integration.
+
+### Architecture and visual foundation added
+- Added `WEBSITE_ARCHITECTURE.md` defining the public site, Admin workspace, Teacher workspace, Student workspace and Guardian workspace, including route/access expectations and implementation order.
+- Added `campus-navigation.json` as a central route and role map.
+- Added `professional-design-system.css` with shared institutional colors, typography, layout widths, cards, buttons, forms, focus states, responsive behavior and reduced-motion support.
+- Applied the shared stylesheet to all 37 standalone HTML routes, including the new campus gateway; shared HTML partials are excluded because they are not standalone pages.
+- Updated the homepage navigation to include key institutional routes and route the portal link to the new Campus Portal gateway.
+- Added `campus-portal.html`, a professional entry page with separate Admin, Teacher, Student and Guardian entry cards. It transparently states that Teacher/Student/Guardian currently share the approved login entry and that separate role dashboards remain future work.
+- Grouped Admin dashboard modules into Website/Communications and Student/Academic management areas.
+- Updated the PWA cache to v6 and included the shared design system and central navigation map.
+- Updated README documentation to reflect the active development branch and architecture.
+
+### What this establishes — and what it does not
+- The site now has a documented information architecture, shared visual tokens and a clear portal gateway structure on the development branch.
+- This is a first structural layer, not a completed page-by-page UX redesign. Existing legacy layouts remain and need gradual migration into common page templates.
+- Role-specific Teacher/Student/Guardian dashboard authorization, full bilingual content, Firebase integration tests, accessibility review and production deployment are still pending.
+- The production `main` branch remains unchanged. No existing file was deleted and no contact number was changed.
