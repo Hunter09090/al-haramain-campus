@@ -19,6 +19,16 @@ Official website and campus portal for Al-Haramain Model Madrasa.
 - Authenticated Campus Portal for students and teachers.
 - Responsive design foundation, custom 404 page, SEO sitemap, manifest and service worker.
 
+## Professional website architecture
+
+The professional information architecture and shared visual foundation are documented in [WEBSITE_ARCHITECTURE.md](WEBSITE_ARCHITECTURE.md).
+
+- Public website navigation is organized around institutional information, academics, notices, admission, gallery and contact.
+- The [Campus Portal](campus-portal.html) provides a clear entry gateway for Admin, teachers, students and guardians.
+- Admin modules are grouped into website/content and academic/campus operations.
+- A shared design system is applied across the public pages and portal entry points using `professional-design-system.css`.
+- `campus-navigation.json` is the central route and role map for future role-based dashboard work.
+
 ## Technology
 
 - GitHub Pages (root-level static hosting)
@@ -29,11 +39,11 @@ Official website and campus portal for Al-Haramain Model Madrasa.
 
 ## Deploy website changes
 
-1. Review the `design-refresh` branch and its pull request.
+1. Review the `digital-campus-upgrade` branch and its draft pull request.
 2. Merge the pull request into `main` only after visual testing on desktop and mobile.
 3. GitHub Pages publishes the root of the `main` branch.
 
-The current design work is kept on `design-refresh`; the live site is not changed until the pull request is merged.
+The current professional architecture work is kept on `digital-campus-upgrade`; the live site is not changed until the pull request is reviewed, tested and merged.
 
 ## Firebase security
 
@@ -53,7 +63,11 @@ GitHub Pages does **not** publish Firestore security rules. Publish `firestore.r
 |---|---|
 | `index.html` | Main homepage |
 | `style.css` | Existing site stylesheet |
-| `design-refresh.css` | Additive homepage visual refresh |
+| `design-refresh.css` | Existing additive homepage visual refresh |
+| `professional-design-system.css` | Shared professional visual foundation |
+| `WEBSITE_ARCHITECTURE.md` | Professional site and role architecture |
+| `campus-navigation.json` | Central route and role map |
+| `campus-portal.html` | Role-based campus portal entry gateway |
 | `variables.css` | Shared design tokens |
 | `responsive.css` | Shared responsive and accessibility layer |
 | `header.html`, `footer.html`, `app.js` | Reusable public layout and page utilities |
