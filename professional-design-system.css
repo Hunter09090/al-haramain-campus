@@ -64,3 +64,10 @@ input:focus,select:focus,textarea:focus{border-color:var(--campus-brand)}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
 
 .management-group-title{grid-column:1/-1;margin:22px 0 0;padding:0 0 10px;border-bottom:1px solid var(--campus-border);font-size:1rem;color:var(--campus-brand);font-weight:800}.management-group-title:first-child{margin-top:0}
+
+/* Authentication and login-page refinements */
+body.bg-emerald-900{background:radial-gradient(ellipse at 12% 8%,#dcece2 0,transparent 42%),linear-gradient(145deg,#f6f8f5,#eaf1eb)!important;color:var(--campus-ink)}
+body.bg-emerald-900>main{border:1px solid var(--campus-border);border-radius:24px!important;box-shadow:0 24px 70px rgba(8,48,34,.12)!important}
+body.bg-emerald-900 h1{color:var(--campus-brand-strong)}
+body.bg-emerald-900 input{border-color:var(--campus-border)!important;border-radius:12px!important}
+body.bg-emerald-900 button{border-radius:12px!important;background:var(--campus-brand)!important}
