@@ -288,3 +288,25 @@ body[data-theme="dark"] .site-footer { background: #07140f; color: #dbe8df; }
 .privacy-consent label { display: flex; align-items: flex-start; gap: 10px; line-height: 1.7; }
 .privacy-consent input[type="checkbox"] { width: auto; min-width: 18px; margin-top: 5px; flex: 0 0 auto; }
 .privacy-consent a { color: var(--primary); font-weight: 700; text-decoration: underline; }
+
+
+/* Homepage dynamic notice: placed in the mid-page updates section. */
+.notice-section .home-notice-alert {
+  width: 100%;
+  margin: 0 auto 24px;
+  padding: 20px 24px;
+  border-radius: 18px;
+  box-shadow: 0 12px 30px rgba(20, 40, 30, .09);
+}
+.notice-section .home-notice-alert h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.12rem;
+}
+.notice-section .home-notice-alert p {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  .notice-section .home-notice-alert { padding: 16px; margin-bottom: 18px; }
+}
