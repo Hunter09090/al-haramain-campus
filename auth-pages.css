@@ -1,0 +1,30 @@
+/* Shared premium authentication pages */
+.auth-page{min-height:100vh;display:grid;place-items:center;padding:28px 16px;background:radial-gradient(ellipse at 15% 10%,#dcece2 0,transparent 42%),linear-gradient(145deg,#f6f8f5,#eaf1eb)}
+.auth-card{width:min(100%,460px);padding:clamp(24px,5vw,42px);background:#fff;border:1px solid var(--campus-border);border-radius:26px;box-shadow:0 24px 70px rgba(8,48,34,.13)}
+.auth-brand{display:flex;align-items:center;gap:12px;min-width:0;text-decoration:none;color:var(--campus-brand-strong)}
+.auth-mark{width:48px;height:48px;display:grid;place-items:center;flex:0 0 48px;border-radius:15px;background:var(--campus-brand-soft);font-size:25px}
+.auth-brand>span:last-child{display:flex;flex-direction:column;min-width:0}
+.auth-brand strong{font-size:clamp(.82rem,3.5vw,1rem);white-space:nowrap;line-height:1.5}
+.auth-brand small{color:var(--campus-muted);font-size:.72rem}
+.auth-heading{margin:30px 0 22px}.auth-kicker{color:#a47a37;font-size:.7rem;font-weight:850;letter-spacing:.14em}
+.auth-heading h1{margin:8px 0;color:var(--campus-brand-strong);font-size:1.8rem}
+.auth-heading p,.auth-footnote{margin:0;color:var(--campus-muted);line-height:1.7;font-size:.9rem}
+.auth-form{display:grid;gap:16px}.auth-field{display:grid;gap:7px;text-align:left}
+.auth-field span{font-size:.88rem;font-weight:750;color:#33483d}
+.auth-field input{width:100%;min-height:50px;padding:12px 14px;border:1px solid var(--campus-border);border-radius:12px;background:#fbfcfb;color:var(--campus-ink)}
+.auth-field input:focus{outline:3px solid rgba(11,73,56,.12);border-color:var(--campus-brand)}
+.auth-submit{min-height:50px;padding:12px 18px;border:0;border-radius:12px;background:var(--campus-brand);color:#fff;font-weight:800;cursor:pointer}
+.auth-submit:hover{background:var(--campus-brand-strong)}.auth-submit:disabled{opacity:.6;cursor:wait}
+.auth-text-button{justify-self:center;border:0;background:transparent;color:var(--campus-brand);font-weight:700;cursor:pointer}
+.auth-message{min-height:22px;margin:0;text-align:center;font-size:.88rem;color:var(--campus-muted)}
+.auth-message.error,.login-message.error{color:#a33232}.auth-message.success,.login-message.success{color:#17643f}
+.auth-footnote{margin:20px 0 0;padding:14px;border-radius:12px;background:#f5f8f5;font-size:.82rem}
+.auth-back-link{display:block;margin-top:22px;text-align:center;color:var(--campus-brand);font-size:.88rem;font-weight:750;text-decoration:none}
+.login-page .login-box{max-width:460px;padding:clamp(24px,5vw,42px)}
+.login-page .auth-intro{text-align:left;margin:12px 0 24px}
+.login-page .auth-intro h1{margin:8px 0;color:var(--campus-brand-strong)}
+.login-page .auth-intro p{margin:0;color:var(--campus-muted);opacity:1;line-height:1.6}
+#emailLogin{gap:16px}#emailLogin .login-btn{min-height:50px;border-radius:12px;font-weight:800}
+.admin-header .brand{min-width:0;max-width:min(62vw,520px)}
+.admin-header .brand strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(.78rem,2.6vw,1rem)}
+@media(max-width:420px){.auth-card{padding:24px 19px;border-radius:20px}.auth-brand strong{font-size:.79rem}.login-page .login-box{padding:25px 19px}}
