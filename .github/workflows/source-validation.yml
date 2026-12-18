@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - digital-campus-upgrade
+      - auth-login-refresh
   pull_request:
     branches:
       - main
