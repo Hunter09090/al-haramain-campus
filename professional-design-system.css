@@ -78,3 +78,10 @@ body.bg-emerald-900 button{border-radius:12px!important;background:var(--campus-
 .campus-breadcrumb a{color:var(--campus-brand);font-weight:700;text-decoration:none}
 .campus-breadcrumb [aria-current=page]{color:var(--campus-ink)}
 @media(max-width:720px){.campus-breadcrumb{width:calc(100% - 28px);margin-top:12px;font-size:.82rem}}
+
+.site-header .brand{min-width:0;flex:0 1 auto;gap:10px}
+.site-header .brand-text{min-width:0;max-width:none;flex:0 1 auto}
+.site-header .brand-text strong{display:block;white-space:nowrap;line-height:1.4;font-size:clamp(.76rem,1.25vw,1rem);letter-spacing:-.015em}
+.site-header .brand-text span{display:block;white-space:nowrap;font-size:.68rem}
+@media(max-width:720px){.site-header .brand-text{max-width:none}.site-header .brand-text strong{font-size:clamp(.75rem,3.4vw,.9rem)}.site-header .brand-text span{display:none}}
+@media(max-width:370px){.site-header .brand{gap:6px}.site-header .brand-text strong{font-size:.72rem}.site-header .brand-logo{flex:0 0 34px;width:34px;height:34px}}
