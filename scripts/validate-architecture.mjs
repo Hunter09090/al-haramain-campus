@@ -1,47 +1,32 @@
 import fs from "node:fs";
 import path from "node:path";
-
-const root = process.cwd();
-const failures = [];
-const exists = (file) => fs.existsSync(path.join(root, file));
-const routeMap = JSON.parse(fs.readFileSync(path.join(root, "campus-navigation.json"), "utf8"));
-
-function collectHtmlRoutes(value, output = []) {
-  if (typeof value === "string" && value.endsWith(".html")) output.push(value);
-  else if (Array.isArray(value)) value.forEach((item) => collectHtmlRoutes(item, output));
-  else if (value && typeof value === "object") Object.values(value).forEach((item) => collectHtmlRoutes(item, output));
-  return output;
-}
-
-const routes = [...new Set(collectHtmlRoutes(routeMap))];
-for (const route of routes) if (!exists(route)) failures.push(`Navigation route does not exist: ${route}`);
-
-const standalonePages = fs.readdirSync(root)
-  .filter((file) => file.endsWith(".html") && !["header.html", "footer.html", "modals.html"].includes(file));
-for (const page of standalonePages) {
-  const source = fs.readFileSync(path.join(root, page), "utf8");
-  if (!source.includes('href="professional-design-system.css"')) {
-    failures.push(`Shared design system is not linked: ${page}`);
-  }
-}
-
-if (!exists("professional-design-system.css")) failures.push("Shared design system stylesheet is missing");
-if (!exists("admin-workspace.css")) failures.push("Admin workspace stylesheet is missing");
-const adminPage = fs.readFileSync(path.join(root, "admin.html"), "utf8");
-if (!adminPage.includes("admin-sidebar") || !adminPage.includes("admin-workspace.css")) failures.push("Admin workspace shell is incomplete");
-const home = fs.readFileSync(path.join(root, "index.html"), "utf8");
-if (!home.includes('href="campus-portal.html"')) failures.push("Homepage does not link to the Campus Portal gateway");
-const serviceWorker = fs.readFileSync(path.join(root, "sw.js"), "utf8");
-if (!serviceWorker.includes('const CACHE_NAME = "al-haramain-campus-v7"')) {
-  failures.push("Service worker cache version is not v6");
-}
-if (!serviceWorker.includes('"./professional-design-system.css"')) {
-  failures.push("Shared design system stylesheet is not included in the PWA app shell");
-}
-
-if (failures.length) {
-  console.error("Architecture validation failed:");
-  failures.forEach((failure) => console.error(`- ${failure}`));
-  process.exit(1);
-}
-console.log(`Architecture validation passed: ${standalonePages.length} standalone pages, ${routes.length} mapped routes, shared design system and PWA cache verified.`);
+const root=process.cwd(),failures=[];
+const exists=file=>fs.existsSync(path.join(root,file));
+const read=file=>fs.readFileSync(path.join(root,file),"utf8");
+const routeMap=JSON.parse(read("campus-navigation.json"));
+function collect(value,out=[]){if(typeof value==="string"&&value.endsWith(".html"))out.push(value);else if(Array.isArray(value))value.forEach(x=>collect(x,out));else if(value&&typeof value==="object")Object.values(value).forEach(x=>collect(x,out));return out;}
+const routes=[...new Set(collect(routeMap))];
+for(const route of routes)if(!exists(route))failures.push("Missing navigation route: "+route);
+const pages=fs.readdirSync(root).filter(f=>f.endsWith(".html")&&!["header.html","footer.html","modals.html"].includes(f));
+for(const page of pages)if(!read(page).includes('href="professional-design-system.css"'))failures.push("Missing shared design system link: "+page);
+for(const file of ["professional-design-system.css","admin-workspace.css","auth-pages.css","FIREBASE_AUTH_DEPLOYMENT_GUIDE.md"])if(!exists(file))failures.push("Required file missing: "+file);
+const admin=read("admin.html"),adminJs=read("admin.js"),teacherJs=read("teacher-login.js"),teacherDash=read("teacher-dashboard.js"),portal=read("campus-portal.html"),rules=read("firestore.rules"),sw=read("sw.js"),home=read("index.html"),firebase=JSON.parse(read("firebase.json"));
+if(!admin.includes("admin-sidebar")||!admin.includes("admin-workspace.css"))failures.push("Admin workspace shell is incomplete");
+if(admin.includes("googleLogin")||admin.includes("Login with Google")||adminJs.includes("GoogleAuthProvider")||adminJs.includes("signInWithPopup"))failures.push("Admin must not offer Google sign-in");
+if(adminJs.includes("getFunctions")||adminJs.includes("ensureAdminProfile"))failures.push("Admin login must not depend on Cloud Functions");
+if(!adminJs.includes('doc(db, "admins", user.uid)')||!adminJs.includes('data.role !== "admin"'))failures.push("Manual Admin role verification is missing");
+if(teacherJs.includes("getFunctions")||teacherJs.includes("ensureTeacherProfile")||teacherDash.includes("getFunctions"))failures.push("Teacher login/dashboard must not depend on Cloud Functions");
+if(!teacherJs.includes('doc(db,"teacherAccounts",credential.user.uid)')||!teacherJs.includes("TEACHER_NOT_APPROVED"))failures.push("Manual teacher account verification is missing");
+if((portal.match(/class="gateway-card"/g)||[]).length!==3)failures.push("Campus Portal must contain exactly three login cards");
+for(const route of ["admin.html","teacher-login.html","student-login.html"])if(!portal.includes(route))failures.push("Campus Portal is missing "+route);
+if(portal.includes("guardian-login.html"))failures.push("Guardian must not have a separate login route");
+if(!rules.includes("date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')"))failures.push("Attendance date validation is malformed");
+if(!rules.includes("match /teacherAccounts/{uid}"))failures.push("Teacher account privacy rule is missing");
+if(!home.includes('href="campus-portal.html"'))failures.push("Homepage does not link to Campus Portal");
+if(!sw.includes('const CACHE_NAME = "al-haramain-campus-v9"'))failures.push("PWA cache version is not v9");
+for(const asset of ["./auth-pages.css","./admin.html","./admin.js","./student-login.html","./student-login.js","./teacher-login.html","./teacher-login.js","./teacher-dashboard.html","./teacher-dashboard.js"])if(!sw.includes('"'+asset+'"'))failures.push("PWA shell is missing "+asset);
+if(firebase.functions)failures.push("Unused Firebase Functions configuration remains");
+if(exists("functions/index.js")||exists("functions/package.json"))failures.push("Unused Cloud Functions source remains");
+if(!read("professional-design-system.css").includes(".site-header .brand-text strong"))failures.push("Responsive full-name header styling is missing");
+if(failures.length){console.error("Architecture validation failed:");failures.forEach(x=>console.error("- "+x));process.exit(1);}
+console.log("Architecture validation passed: "+pages.length+" pages, "+routes.length+" routes, manual Admin/Teacher role provisioning, email/password login, and PWA v9.");

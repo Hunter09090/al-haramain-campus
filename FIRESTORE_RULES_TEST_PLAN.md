@@ -3,7 +3,8 @@
 Run these checks against the Firebase Emulator Suite or a dedicated staging project before deploying the new rules. Use separate Auth users for Admin, Student A, Student B, Guardian A and an unrelated signed-in user. Never use real student personal data in staging.
 
 ## Setup
-- Provision Admin A with `admins/{adminUid}`.
+- Sign in using the allowlisted Admin email/password account; the trusted `ensureAdminProfile` callable must provision `admins/{adminUid}` automatically.
+- Create one active `teachers` record with an email matching a Firebase Auth teacher account; `ensureTeacherProfile` must provision only that user's minimal `teacherAccounts/{uid}` profile.
 - Create an active `guardianLinks/{guardianUid}_{studentUid}` document through the Admin workflow.
 - Create attendance records for Student A and Student B.
 - Ensure Guardian B has no link to either student.

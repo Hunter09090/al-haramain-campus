@@ -95,3 +95,12 @@ GitHub Pages does **not** publish Firestore security rules. Publish `firestore.r
 - Student records (including optional guardian information) sync to the admin-only `students` collection.
 - Public student cards are opt-in only (`PublishPublicCard=TRUE)); public teacher profiles require `Publish=TRUE` and an active status.
 - The spreadsheet is not published publicly. The Apps Script sync uses Firestore REST API and the trigger owner's Google Cloud IAM permission.
+
+
+## Role-based authentication
+
+- Admin: `admin.html` — email/password only; access requires a manually created `admins/{uid}` document with `role: "admin"` and `status: "active"`.
+- Teacher: `teacher-login.html` — email/password only; access requires a manually created `teacherAccounts/{uid}` document with matching email and `status: "Active"`.
+- Student and guardian: `student-login.html` — one shared login; linked guardians see the Guardian Portal from the same account.
+- Google Login is not offered on Admin or Teacher login pages. No Cloud Functions are required for role provisioning.
+- Follow [Firebase role access setup](FIREBASE_AUTH_DEPLOYMENT_GUIDE.md) to create the role documents and publish the reviewed Firestore Rules. GitHub Pages does not deploy Firebase Rules or create Firebase Authentication accounts.
