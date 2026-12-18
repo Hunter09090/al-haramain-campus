@@ -149,4 +149,7 @@ The notice relocation and supporting cache/style changes are committed to the is
 ### Verification status
 - Source changes are committed to the isolated branch.
 - No live Firebase write/read test, emulator Rules test, browser visual test, Android install/offline test or production deployment has been performed in this session.
+
+- GitHub Actions source-validation workflow completed successfully on commit `b412525b70effcbef9b27d5719bf92951e67e09b`: all repository JavaScript files passed `node --check`, and all JSON files parsed successfully. This does not validate Firestore Rules semantics or live Firebase behavior.
+
 - Treat these new modules as implementation-ready source pending Rules deployment and role-account verification, not as a confirmed live service.
