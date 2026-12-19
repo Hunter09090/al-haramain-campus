@@ -30,7 +30,7 @@ If an email already has an Auth account, enter that account's UID rather than cr
 
 ## Role and data security
 
-- The first Admin document is created manually by the project owner.
+- The first Admin document is created by the restricted one-time bootstrap button after the project owner verifies the designated Auth account and publishes Firestore Rules.
 - Only an already active, email-verified Admin can create or change other Admin, Teacher and Student role records.
 - Users cannot grant themselves Admin or Teacher permissions from their browser.
 - Teachers can read students in assigned classes and submit attendance/results only for those students.
