@@ -1,7 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-import { getAuth, onAuthStateChanged, sendPasswordResetEmail, signOut } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
-import { getFirestore, collection, doc, getDoc, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
-import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-functions.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+import { getFirestore, collection, doc, getDoc, getDocs, query, orderBy, setDoc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
 const config = {
   apiKey: "AIzaSyDYKfabHaqiUrX7__NT-M1IwOREXl9XIBA",
@@ -14,7 +13,6 @@ const config = {
 const app = initializeApp(config);
 const auth = getAuth(app);
 const db = getFirestore(app);
-const functions = getFunctions(app, "us-central1");
 const form = document.getElementById("teacherAccountForm");
 const createButton = document.getElementById("createButton");
 const formMessage = document.getElementById("formMessage");
@@ -51,13 +49,14 @@ function makeTeacherRow(teacher) {
   toggle.addEventListener("click", async () => {
     toggle.disabled = true;
     try {
-      const next = active ? "Inactive" : "Active";
-      await httpsCallable(functions, "setTeacherAccountStatus")({ uid: teacher.uid, status: next });
+      const next = active ? "inactive" : "active";
+      await updateDoc(doc(db, "teacherAccounts", teacher.uid), { status: next, updatedAt: serverTimestamp() });
+      await setDoc(doc(db, "publicTeachers", teacher.uid), { name: teacher.name || "শিক্ষক", designation: teacher.designation || "শিক্ষক", department: teacher.department || "সাধারণ", status: next, updatedAt: serverTimestamp() }, { merge: true });
       message(listMessage, "অ্যাকাউন্টের অবস্থা হালনাগাদ হয়েছে।");
       await loadTeachers();
     } catch (error) {
       console.error("Teacher status update failed:", error);
-      message(listMessage, "অ্যাকাউন্টের অবস্থা পরিবর্তন করা যায়নি। অনুমতি ও Functions deployment পরীক্ষা করুন।", true);
+      message(listMessage, "অ্যাকাউন্টের অবস্থা পরিবর্তন করা যায়নি। Firestore Rules প্রকাশ এবং Admin অনুমতি পরীক্ষা করুন।", true);
       toggle.disabled = false;
     }
   });
@@ -96,65 +95,67 @@ async function loadTeachers() {
 
 document.getElementById("adminAccountForm").addEventListener("submit", async (event) => {
   event.preventDefault();
+  const uid = document.getElementById("adminUidInput").value.trim();
   const name = document.getElementById("adminNameInput").value.trim();
-  const email = document.getElementById("adminEmailInput").value.trim();
+  const email = document.getElementById("adminEmailInput").value.trim().toLowerCase();
+  const target = document.getElementById("adminFormMessage");
   const button = document.getElementById("createAdminButton");
   button.disabled = true;
   try {
-    await httpsCallable(functions, "createAdminAccount")({ name, email });
-    try {
-      await sendPasswordResetEmail(auth, email);
-      message(document.getElementById("adminFormMessage"), "নতুন Admin অ্যাকাউন্ট তৈরি হয়েছে এবং পাসওয়ার্ড সেট করার ইমেইল পাঠানো হয়েছে।");
-    } catch (emailError) {
-      console.error("Admin setup email failed:", emailError);
-      message(document.getElementById("adminFormMessage"), "Admin অ্যাকাউন্ট তৈরি হয়েছে, কিন্তু ইমেইল পাঠানো যায়নি। Firebase Authentication ইমেইল সেটিং পরীক্ষা করুন।", true);
-    }
+    if (!uid || uid.length > 128) throw new Error("INVALID_UID");
+    const ref = doc(db, "admins", uid);
+    const existing = await getDoc(ref);
+    if (existing.exists()) throw new Error("ROLE_EXISTS");
+    await setDoc(ref, { uid, name, email, role: "admin", status: "active", createdAt: serverTimestamp() });
+    message(target, "Admin অনুমতি সফলভাবে সংরক্ষণ হয়েছে। ব্যবহারকারীকে এখন ইমেইল যাচাই করে Admin Login করতে বলুন।");
     event.target.reset();
   } catch (error) {
-    console.error("Admin account creation failed:", error);
-    const text = error.code === "functions/already-exists"
-      ? "এই ইমেইলে আগে থেকেই Firebase অ্যাকাউন্ট রয়েছে।"
-      : error.code === "functions/permission-denied"
-        ? "শুধু সক্রিয় Admin নতুন Admin তৈরি করতে পারবেন।"
-        : "Admin অ্যাকাউন্ট তৈরি করা যায়নি। Firebase Functions deployment ও billing যাচাই করুন।";
-    message(document.getElementById("adminFormMessage"), text, true);
-  } finally {
-    button.disabled = false;
-  }
+    console.error("Admin role provisioning failed:", error);
+    const text = error.message === "ROLE_EXISTS" ? "এই UID-তে আগে থেকেই Admin অনুমতি আছে।"
+      : error.message === "INVALID_UID" ? "সঠিক Firebase Auth UID দিন।"
+      : "Admin অনুমতি সংরক্ষণ করা যায়নি। Firestore Rules প্রকাশ ও Admin access পরীক্ষা করুন।";
+    message(target, text, true);
+  } finally { button.disabled = false; }
 });
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
+  const uid = document.getElementById("teacherUid").value.trim();
   const payload = {
+    uid,
     name: document.getElementById("teacherName").value.trim(),
-    email: document.getElementById("teacherEmail").value.trim(),
+    email: document.getElementById("teacherEmail").value.trim().toLowerCase(),
     designation: document.getElementById("teacherDesignation").value.trim(),
-    department: document.getElementById("teacherDepartment").value.trim()
+    department: document.getElementById("teacherDepartment").value.trim(),
+    allowedClasses: document.getElementById("teacherClasses").value.split(",").map(v => v.trim()).filter(Boolean),
+    subjects: document.getElementById("teacherSubjects").value.split(",").map(v => v.trim()).filter(Boolean),
+    status: "active"
   };
   createButton.disabled = true;
-  createButton.textContent = "অ্যাকাউন্ট তৈরি হচ্ছে…";
+  createButton.textContent = "অনুমতি সংরক্ষণ হচ্ছে…";
   try {
-    const result = await httpsCallable(functions, "createTeacherAccount")(payload);
-    try {
-      await sendPasswordResetEmail(auth, payload.email);
-      message(formMessage, "শিক্ষক অ্যাকাউন্ট তৈরি হয়েছে এবং পাসওয়ার্ড সেট করার ইমেইল পাঠানো হয়েছে।");
-    } catch (emailError) {
-      console.error("Teacher setup email failed:", emailError);
-      message(formMessage, "অ্যাকাউন্ট তৈরি হয়েছে, কিন্তু ইমেইল পাঠানো যায়নি। Firebase Authentication-এর Email/Password ও ইমেইল টেমপ্লেট পরীক্ষা করুন।", true);
-    }
+    if (!uid || uid.length > 128) throw new Error("INVALID_UID");
+    const ref = doc(db, "teacherAccounts", uid);
+    const existing = await getDoc(ref);
+    if (existing.exists()) throw new Error("ROLE_EXISTS");
+    await setDoc(ref, { ...payload, createdAt: serverTimestamp() });
+    await setDoc(doc(db, "publicTeachers", uid), {
+      name: payload.name, designation: payload.designation,
+      department: payload.department, status: "active",
+      createdAt: serverTimestamp(), source: "admin-workspace"
+    });
+    message(formMessage, "শিক্ষক পোর্টাল অনুমতি সংরক্ষণ হয়েছে। শিক্ষক এখন যাচাইকৃত ইমেইল ও পাসওয়ার্ড দিয়ে প্রবেশ করতে পারবেন।");
     form.reset();
     await loadTeachers();
   } catch (error) {
-    console.error("Teacher account creation failed:", error);
-    const text = error.code === "functions/already-exists"
-      ? "এই ইমেইলে আগে থেকেই Firebase অ্যাকাউন্ট রয়েছে।"
-      : error.code === "functions/permission-denied"
-        ? "শুধু সক্রিয় Admin শিক্ষক অ্যাকাউন্ট তৈরি করতে পারবেন।"
-        : "শিক্ষক অ্যাকাউন্ট তৈরি করা যায়নি। Firebase Functions deploy ও বিলিং সেটআপ পরীক্ষা করুন।";
+    console.error("Teacher role provisioning failed:", error);
+    const text = error.message === "ROLE_EXISTS" ? "এই UID-তে আগে থেকেই শিক্ষক অনুমতি আছে।"
+      : error.message === "INVALID_UID" ? "সঠিক Firebase Auth UID দিন।"
+      : "শিক্ষক অনুমতি সংরক্ষণ করা যায়নি। Firestore Rules প্রকাশ এবং UID পরীক্ষা করুন।";
     message(formMessage, text, true);
   } finally {
     createButton.disabled = false;
-    createButton.textContent = "অ্যাকাউন্ট তৈরি ও ইমেইল পাঠান";
+    createButton.textContent = "শিক্ষক অনুমতি সংরক্ষণ করুন";
   }
 });
 
