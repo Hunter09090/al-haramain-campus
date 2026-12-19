@@ -1,62 +1,59 @@
-# Firebase authentication and role provisioning (automated)
+# Firebase setup — free-tier Admin, Teacher and Student roles
 
-The website uses Firebase Authentication, Firestore, and Firebase Cloud Functions v2. Admin and Teacher role documents are created by trusted server code; browser code cannot grant itself a role.
+This project intentionally uses **no Cloud Functions, no paid backend, and no Blaze billing plan**. It uses GitHub Pages, Firebase Authentication (Email/Password), and Cloud Firestore.
 
-## Prerequisites
+## One-time Firebase setup
 
-- Firebase project: `al-haramain-digital-campus`
-- Enable Email/Password in Firebase Authentication.
-- Install Firebase CLI and sign in with a project owner account.
-- Cloud Functions deployment requires the Firebase project to be on the **Blaze (pay-as-you-go) plan**. Function usage may fall within no-cost quotas, but a billing account must be linked. Review the Firebase pricing page and billing budget before enabling it.
-- The existing first Admin Firebase Authentication user must already exist, use the approved UID below, and have a verified email.
-
-## First Admin (one-time secure bootstrap)
-
-1. The approved first Admin UID is allowlisted in `functions/index.js`: `xvTlGfmI22Zn4V3P7pxXEln4hFl1`.
-2. Deploy Functions and Firestore Rules:
+1. In Firebase Console, enable **Authentication → Sign-in method → Email/Password**.
+2. Create the first Admin user under Authentication → Users. Verify that email.
+3. Copy that user's UID and create a Firestore document at `admins/{UID}` with:
+   - `uid`: the exact Auth UID
+   - `email`: the verified email address
+   - `role`: `admin`
+   - `status`: `active`
+   - `name`: optional display name
+4. Publish the rules from this repository:
    ```bash
-   firebase deploy --only functions,firestore:rules
+   firebase deploy --only firestore:rules
    ```
-3. Sign in at `admin.html` using that existing email/password account and verify the email.
-4. The page will show **প্রথম Admin অনুমোদন চালু করুন** only for the allowlisted UID. Press it once.
-5. The callable function verifies the UID and verified email, refuses to overwrite another Admin, and creates `admins/{uid}` on the server. No manual Firestore document creation is required.
+   Firestore Rules deployment does not require Cloud Functions or Blaze billing.
 
-If that Auth user does not exist yet, create that one initial Authentication user through Firebase Authentication first. The bootstrap does not create a password or guess an email address.
+The first Admin role must be seeded once by the project owner. A browser-only website cannot safely create its own first administrator role.
 
-## Add Admin accounts
+## Add other Admins, Teachers and Students
 
-1. Sign in as an active Admin and open **শিক্ষক অ্যাকাউন্ট**.
-2. Use **নতুন Admin অ্যাকাউন্ট** to enter the new Admin name and email.
-3. The server creates the Firebase Authentication user and `admins/{uid}` role document. A password setup email is requested by the page.
-4. The new Admin must set a password and verify the email before signing in.
+1. Create each person's Email/Password Authentication user in Firebase Console. Do not share passwords or enter them in the website.
+2. Copy the new user's Firebase Auth UID.
+3. Sign in to the website as an active Admin and open **অ্যাকাউন্ট ও ভূমিকা**.
+4. Add the UID and required profile information to the matching Admin, Teacher or Student form.
+5. Teachers must also receive their assigned classes and subjects. Teacher academic permissions are limited to those classes.
+6. The user signs in with their own email and password. Inactive role records are denied portal access.
 
-Only an already active Admin can create another Admin. There is no public Admin registration route.
+Admin role creation from the Admin workspace grants an existing Auth UID the Admin role. It does not create an Authentication account or send a password.
 
-## Add and manage teachers
+## Role and data security
 
-1. Sign in as Admin and open **শিক্ষক অ্যাকাউন্ট** from the Admin workspace.
-2. Enter the teacher's name, email, designation and department.
-3. The callable function creates the Firebase Authentication account and matching `teacherAccounts/{uid}` record. It also creates a safe public teacher profile containing only name, designation, department and publication status.
-4. The page requests Firebase Authentication to send a password-reset/setup email. The teacher sets a password, signs in, and verifies their email before accessing the Teacher Portal.
-5. Admin can deactivate/reactivate an account from the same screen. Deactivation also disables the Firebase Auth account. Records are retained; accounts are not silently deleted.
+- The first Admin document is created manually by the project owner.
+- Only an already active Admin can create or change other Admin, Teacher and Student role records.
+- Users cannot grant themselves Admin or Teacher permissions from their browser.
+- Teachers can read students in assigned classes and submit attendance/results only for those classes.
+- Students can read only their own student profile, attendance and results.
+- Guardians can read only the children linked to their verified guardian UID.
+- Public teacher cards contain only name, designation, department and status; private account details remain protected.
+- Do not store passwords, service-account JSON, private keys or tokens in the repository.
 
-## Security model
+## Publishing
 
-- Only an authenticated, email-verified active Admin can call teacher provisioning or status-management functions.
-- The first Admin bootstrap is restricted to the single allowlisted UID and only works while no other Admin role exists (or idempotently for that same Admin).
-- Role documents are written by Cloud Functions using the Firebase Admin SDK, never by browser code.
-- Firestore Rules restrict Admin role reads to the user's own document, Teacher role reads to the user's own document, and Admin listing to active Admins.
-- Teacher private contact details are not copied into public teacher profiles.
-- Do not add service-account JSON, private keys, passwords or deployment tokens to the Git repository.
+- Merge the website pull request into `main` to publish static files through GitHub Pages.
+- Publish Firestore Rules separately with `firebase deploy --only firestore:rules`.
+- GitHub Pages does not deploy Firebase Rules automatically.
+- No Firebase Functions deployment is required or configured.
 
-## Deploy separately from GitHub Pages
+## Production test checklist
 
-GitHub Pages publishes static website files only. Firebase Functions and Firestore Rules must be deployed separately using the Firebase CLI. After deploying, test:
-- first Admin bootstrap with the allowlisted UID;
-- teacher creation with a new test email;
-- password setup and email verification;
-- teacher login;
-- deactivate/reactivate;
-- rejection of unauthenticated and non-Admin callable requests.
-
-See `FIRESTORE_RULES_TEST_PLAN.md` for Firestore access tests.
+- First Admin can sign in; an unapproved Auth user cannot enter Admin.
+- Admin can assign and deactivate Admin/Teacher/Student roles.
+- Teacher can access only assigned classes and save attendance/results for them.
+- Student can see only their own profile, attendance and results.
+- Guardian can see only explicitly linked children.
+- Public pages remain readable without authentication.
