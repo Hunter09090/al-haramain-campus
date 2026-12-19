@@ -255,7 +255,7 @@ service cloud.firestore {
 
     // Full student records are always private.
     match /students/{documentId} {
-      allow get: if isAdmin() || (isActiveStudent() && request.auth.uid == documentId);
+      allow get: if isAdmin() || (signedIn() && request.auth.uid == documentId);
       // Teachers must query by an assigned class; student private records are not public.
       allow list: if isAdmin() || teacherCanManageClass(resource.data.className);
       allow create, update, delete: if isAdmin();
