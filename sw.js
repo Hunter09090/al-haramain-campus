@@ -19,8 +19,6 @@ const APP_SHELL = [
   "./admin.js",
   "./admin-users.html",
   "./admin-users.js",
-  "./admin-users.html",
-  "./admin-users.js",
   "./student-login.html",
   "./student-login.js",
   "./teacher-login.html",
