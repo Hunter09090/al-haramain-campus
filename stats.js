@@ -1,6 +1,4 @@
-/* Stable public institution statistics.
-   These are confirmed minimum figures supplied by the institution.
-   Do not replace them with an unverified/empty Firestore aggregate. */
+/* Confirmed public institution statistics; do not replace with stale zero aggregates. */
 const PUBLIC_STATISTICS = Object.freeze({
   departmentCount: 5,
   teacherCount: 13,
