@@ -234,7 +234,7 @@ service cloud.firestore {
     // Students may read only results linked to their own Firebase Auth UID.
     match /results/{documentId} {
       allow read: if isAdmin()
-        || (signedIn() && resource.data.studentUid == request.auth.uid)
+        || (isActiveStudent() && resource.data.studentUid == request.auth.uid)
         || teacherCanManageClass(resource.data.className);
       allow create: if isAdmin() || teacherCanManageClass(request.resource.data.className);
       allow update: if isAdmin() || (
