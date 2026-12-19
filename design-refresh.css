@@ -297,3 +297,23 @@ body { background: var(--cream); color: var(--text); }
   .footer-main { gap: 30px; }
   .footer-bottom { gap: 12px; flex-direction: column; text-align: center; }
 }
+
+
+/* Keep the director's message readable even if an animation observer fails. */
+.director-section .director-content,
+.director-section .director-content.alh-scroll-reveal,
+.director-section .director-content.alh-force-reveal,
+.director-section .director-card,
+.director-section .director-card.reveal {
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: none !important;
+}
+.director-section #directorMessage {
+  display: block;
+  white-space: normal;
+  line-height: 1.95;
+}
+.director-section #directorMessage p + p {
+  margin-top: 14px;
+}
