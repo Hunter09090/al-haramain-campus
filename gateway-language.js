@@ -20,6 +20,7 @@ while(walker.nextNode()){
  if(node.parentElement.closest("script,style,button")) continue;
  const raw=node.textContent.trim();
  const pair=labels.find(([bn])=>bn===raw);
+ if(node.parentElement.classList.contains("gateway-note")){ const note=node.parentElement; if(!note.dataset.originalNote) note.dataset.originalNote=node.textContent; nodes.push({node,pair:["", " Admin, Teacher and Student are the three logins. Guardians should use Student login."],original:node.textContent}); continue; }
  if(pair) nodes.push({node,pair,original:node.textContent});
 }
 const button=document.getElementById("gatewayLanguage");
