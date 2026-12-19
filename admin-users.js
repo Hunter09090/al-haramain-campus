@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
-import { getFirestore, collection, doc, getDoc, getDocs, query, orderBy, setDoc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+import { getAuth, onAuthStateChanged, signOut, createUserWithEmailAndPassword, sendPasswordResetEmail, deleteUser, updateProfile } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+import { getFirestore, collection, doc, getDoc, getDocs, query, orderBy, setDoc, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
 const config = {
   apiKey: "AIzaSyDYKfabHaqiUrX7__NT-M1IwOREXl9XIBA",
@@ -12,6 +12,8 @@ const config = {
 };
 const app = initializeApp(config);
 const auth = getAuth(app);
+const provisioningApp = initializeApp(config, "alharamain-role-provisioning");
+const provisioningAuth = getAuth(provisioningApp);
 const db = getFirestore(app);
 const form = document.getElementById("teacherAccountForm");
 const createButton = document.getElementById("createButton");
@@ -23,6 +25,45 @@ const count = document.getElementById("teacherCount");
 function message(target, value, isError = false) {
   target.textContent = value;
   target.className = "message" + (isError ? " error" : " success");
+}
+
+function temporaryPassword() {
+  const bytes = new Uint8Array(32);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, value => value.toString(16).padStart(2, "0")).join("") + "aA1!";
+}
+
+async function createAuthAccount(email, name) {
+  const credential = await createUserWithEmailAndPassword(provisioningAuth, email, temporaryPassword());
+  if (name) await updateProfile(credential.user, { displayName: name });
+  return credential.user;
+}
+
+async function sendSetupEmail(email) {
+  try {
+    await sendPasswordResetEmail(auth, email);
+    return true;
+  } catch (error) {
+    console.error("Password setup email failed:", error);
+    return false;
+  }
+}
+
+async function cleanupProvisionedUser(user) {
+  if (user) {
+    try { await deleteUser(user); } catch (error) { console.error("Auth rollback failed:", error); }
+  }
+  try { await signOut(provisioningAuth); } catch {}
+}
+
+async function requireActiveAdmin() {
+  const user = auth.currentUser;
+  if (!user || !user.emailVerified) throw new Error("ADMIN_SESSION_REQUIRED");
+  const role = await getDoc(doc(db, "admins", user.uid));
+  if (!role.exists() || role.data().role !== "admin" || role.data().status !== "active") {
+    throw new Error("ADMIN_SESSION_REQUIRED");
+  }
+  return user;
 }
 
 function makeTeacherRow(teacher) {
@@ -97,35 +138,48 @@ async function loadTeachers() {
 
 document.getElementById("adminAccountForm").addEventListener("submit", async (event) => {
   event.preventDefault();
-  const uid = document.getElementById("adminUidInput").value.trim();
+  const requestedUid = document.getElementById("adminUidInput").value.trim();
   const name = document.getElementById("adminNameInput").value.trim();
   const email = document.getElementById("adminEmailInput").value.trim().toLowerCase();
   const target = document.getElementById("adminFormMessage");
   const button = document.getElementById("createAdminButton");
+  let createdUser = null;
   button.disabled = true;
   try {
-    if (!uid || uid.length > 128) throw new Error("INVALID_UID");
+    await requireActiveAdmin();
+    if (requestedUid.length > 128) throw new Error("INVALID_UID");
+    const uid = requestedUid || (createdUser = await createAuthAccount(email, name)).uid;
     const ref = doc(db, "admins", uid);
     const existing = await getDoc(ref);
     if (existing.exists()) throw new Error("ROLE_EXISTS");
     await setDoc(ref, { uid, name, email, role: "admin", status: "active", createdAt: serverTimestamp() });
-    message(target, "Admin অনুমতি সফলভাবে সংরক্ষণ হয়েছে। ব্যবহারকারীকে এখন ইমেইল যাচাই করে Admin Login করতে বলুন।");
+    if (createdUser) {
+      const sent = await sendSetupEmail(email);
+      await signOut(provisioningAuth);
+      message(target, sent
+        ? "নতুন Admin account ও অনুমতি তৈরি হয়েছে। পাসওয়ার্ড সেট করার ইমেইল পাঠানো হয়েছে; ইমেইল যাচাই করে লগইন করুন।"
+        : "Admin account ও অনুমতি তৈরি হয়েছে, তবে পাসওয়ার্ড সেটের ইমেইল পাঠানো যায়নি। Login পেজ থেকে পাসওয়ার্ড রিসেট চেষ্টা করুন।", !sent);
+    } else {
+      message(target, "বিদ্যমান Auth UID-তে Admin অনুমতি সংরক্ষণ হয়েছে।");
+    }
     event.target.reset();
     await loadAdmins();
   } catch (error) {
     console.error("Admin role provisioning failed:", error);
+    if (createdUser) await cleanupProvisionedUser(createdUser);
     const text = error.message === "ROLE_EXISTS" ? "এই UID-তে আগে থেকেই Admin অনুমতি আছে।"
       : error.message === "INVALID_UID" ? "সঠিক Firebase Auth UID দিন।"
-      : "Admin অনুমতি সংরক্ষণ করা যায়নি। Firestore Rules প্রকাশ ও Admin access পরীক্ষা করুন।";
+      : error.code === "auth/email-already-in-use" ? "এই ইমেইলে Auth account আগে থেকেই আছে। বিদ্যমান UID ব্যবহার করুন।"
+      : error.message === "ADMIN_SESSION_REQUIRED" ? "সক্রিয় Admin হিসেবে আবার লগইন করুন।"
+      : "Admin account/অনুমতি তৈরি করা যায়নি। Firebase Authentication ও Firestore Rules পরীক্ষা করুন।";
     message(target, text, true);
   } finally { button.disabled = false; }
 });
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
-  const uid = document.getElementById("teacherUid").value.trim();
+  const requestedUid = document.getElementById("teacherUid").value.trim();
   const payload = {
-    uid,
     name: document.getElementById("teacherName").value.trim(),
     email: document.getElementById("teacherEmail").value.trim().toLowerCase(),
     designation: document.getElementById("teacherDesignation").value.trim(),
@@ -134,95 +188,91 @@ form.addEventListener("submit", async (event) => {
     subjects: document.getElementById("teacherSubjects").value.split(",").map(v => v.trim()).filter(Boolean),
     status: "active"
   };
+  const target = formMessage;
+  let createdUser = null, roleRef = null, publicRef = null;
   createButton.disabled = true;
   createButton.textContent = "অনুমতি সংরক্ষণ হচ্ছে…";
   try {
-    if (!uid || uid.length > 128) throw new Error("INVALID_UID");
-    const ref = doc(db, "teacherAccounts", uid);
-    const existing = await getDoc(ref);
+    await requireActiveAdmin();
+    if (requestedUid.length > 128) throw new Error("INVALID_UID");
+    const uid = requestedUid || (createdUser = await createAuthAccount(payload.email, payload.name)).uid;
+    payload.uid = uid;
+    roleRef = doc(db, "teacherAccounts", uid);
+    publicRef = doc(db, "publicTeachers", uid);
+    const existing = await getDoc(roleRef);
     const record = { ...payload, updatedAt: serverTimestamp() };
     if (!existing.exists()) record.createdAt = serverTimestamp();
-    await setDoc(ref, record, { merge: true });
-    await setDoc(doc(db, "publicTeachers", uid), {
+    await setDoc(roleRef, record, { merge: true });
+    const publicProfile = {
       name: payload.name, designation: payload.designation,
-      department: payload.department, status: "active",
-      createdAt: serverTimestamp(), source: "admin-workspace"
-    });
-    message(formMessage, "শিক্ষক পোর্টাল অনুমতি সংরক্ষণ হয়েছে। নতুন অনুমতি বা শ্রেণি/বিষয় পরিবর্তন কার্যকর হয়েছে।");
+      department: payload.department, status: "active", updatedAt: serverTimestamp()
+    };
+    if (!existing.exists()) { publicProfile.createdAt = serverTimestamp(); publicProfile.source = "admin-workspace"; }
+    await setDoc(publicRef, publicProfile, { merge: true });
+    let sent = true;
+    if (createdUser) { sent = await sendSetupEmail(payload.email); await signOut(provisioningAuth); }
+    message(target, createdUser
+      ? (sent ? "নতুন শিক্ষক Auth account ও পোর্টাল অনুমতি তৈরি হয়েছে। পাসওয়ার্ড সেটের ইমেইল পাঠানো হয়েছে।" : "শিক্ষক account ও অনুমতি তৈরি হয়েছে, তবে সেটআপ ইমেইল পাঠানো যায়নি।")
+      : "শিক্ষকের অনুমতি, শ্রেণি ও বিষয় হালনাগাদ হয়েছে।", !sent);
     form.reset();
     await loadTeachers();
   } catch (error) {
     console.error("Teacher role provisioning failed:", error);
-    const text = error.message === "ROLE_EXISTS" ? "এই UID-তে অনুমতি আপডেট করা যায়নি। তথ্য ও Firestore Rules পরীক্ষা করুন।"
-      : error.message === "INVALID_UID" ? "সঠিক Firebase Auth UID দিন।"
-      : "শিক্ষক অনুমতি সংরক্ষণ করা যায়নি। Firestore Rules প্রকাশ এবং UID পরীক্ষা করুন।";
-    message(formMessage, text, true);
+    if (createdUser) {
+      if (roleRef) { try { await deleteDoc(roleRef); } catch {} }
+      if (publicRef) { try { await deleteDoc(publicRef); } catch {} }
+      await cleanupProvisionedUser(createdUser);
+    }
+    const text = error.message === "INVALID_UID" ? "সঠিক Firebase Auth UID দিন।"
+      : error.code === "auth/email-already-in-use" ? "এই ইমেইলে Auth account আগে থেকেই আছে। বিদ্যমান UID ব্যবহার করুন।"
+      : error.message === "ADMIN_SESSION_REQUIRED" ? "সক্রিয় Admin হিসেবে আবার লগইন করুন।"
+      : "শিক্ষক account/অনুমতি সংরক্ষণ করা যায়নি। Firestore Rules পরীক্ষা করুন।";
+    message(target, text, true);
   } finally {
     createButton.disabled = false;
     createButton.textContent = "শিক্ষক অনুমতি সংরক্ষণ করুন";
   }
 });
 
-function makeSimpleRoleRow(item, roleType) {
-  const row=document.createElement("article");row.className="teacher";
-  const avatar=document.createElement("span");avatar.className="avatar";avatar.textContent=roleType==="admin"?"🛡️":"🎓";
-  const details=document.createElement("div");details.className="details";
-  const name=document.createElement("strong");name.textContent=item.name||item.email||item.uid;
-  const meta=document.createElement("small");meta.textContent=roleType==="student"?["রোল: "+(item.roll||"—"),item.className,item.email].filter(Boolean).join(" · "):(item.email||item.uid);
-  const status=document.createElement("span");const active=String(item.status||"").toLowerCase()==="active";status.className="status "+(active?"active":"inactive");status.textContent=active?"সক্রিয়":"নিষ্ক্রিয়";
-  details.append(name,meta,status);row.append(avatar,details);
-  if(!(roleType==="admin"&&item.uid===auth.currentUser?.uid)){
-   const toggle=document.createElement("button");toggle.type="button";toggle.className="secondary";toggle.textContent=active?"নিষ্ক্রিয় করুন":"সক্রিয় করুন";
-   toggle.addEventListener("click",async()=>{toggle.disabled=true;try{await updateDoc(doc(db,roleType==="admin"?"admins":"students",item.uid),{status:active?"inactive":"active"});message(document.getElementById("roleListMessage"),"অনুমতি হালনাগাদ হয়েছে।");await (roleType==="admin"?loadAdmins():loadStudents());}catch(error){console.error(error);message(document.getElementById("roleListMessage"),"অনুমতি পরিবর্তন করা যায়নি।",true);toggle.disabled=false;}});
-   row.append(toggle);
-  }
-  return row;
-}
-async function loadAdmins(){
- const list=document.getElementById("adminList");list.replaceChildren();
- try{const snap=await getDocs(collection(db,"admins"));document.getElementById("adminCount").textContent=snap.size.toLocaleString("bn-BD")+" জন";
-  if(snap.empty){list.textContent="কোনো Admin role পাওয়া যায়নি।";return;}
-  snap.forEach(d=>list.append(makeSimpleRoleRow({uid:d.id,...d.data()},"admin")));
- }catch(error){console.error(error);list.textContent="Admin তালিকা লোড করা যায়নি।";document.getElementById("adminCount").textContent="—";}
-}
-async function loadStudents(){
- const list=document.getElementById("studentList");list.replaceChildren();
- try{const snap=await getDocs(collection(db,"students"));document.getElementById("studentCount").textContent=snap.size.toLocaleString("bn-BD")+" জন";
-  if(snap.empty){list.textContent="কোনো শিক্ষার্থী অ্যাকাউন্ট পাওয়া যায়নি।";return;}
-  snap.forEach(d=>list.append(makeSimpleRoleRow({uid:d.id,...d.data()},"student")));
- }catch(error){console.error(error);list.textContent="শিক্ষার্থী তালিকা লোড করা যায়নি।";document.getElementById("studentCount").textContent="—";}
-}
-
 document.getElementById("studentAccessForm").addEventListener("submit", async (event) => {
   event.preventDefault();
-  const uid = document.getElementById("studentUidInput").value.trim();
+  const requestedUid = document.getElementById("studentUidInput").value.trim();
+  const name = document.getElementById("studentNameInput").value.trim();
   const payload = {
-    uid,
-    name: document.getElementById("studentNameInput").value.trim(),
+    name,
     roll: document.getElementById("studentRollInput").value.trim(),
     className: document.getElementById("studentClassInput").value.trim(),
     academicYear: document.getElementById("studentYearInput").value.trim(),
-    status: "active",
-    createdAt: serverTimestamp()
+    status: "active"
   };
   const button = document.getElementById("saveStudentAccess");
   const target = document.getElementById("studentAccessMessage");
+  let createdUser = null;
   button.disabled = true;
   try {
-    if (!uid || uid.length > 128) throw new Error("INVALID_UID");
+    await requireActiveAdmin();
+    if (requestedUid.length > 128) throw new Error("INVALID_UID");
+    const email = document.getElementById("studentEmailInput")?.value?.trim()?.toLowerCase() || "";
+    const uid = requestedUid || (createdUser = await createAuthAccount(email, name)).uid;
     const ref = doc(db, "students", uid);
     const existing = await getDoc(ref);
-    const record = { ...payload, updatedAt: serverTimestamp() };
+    const record = { uid, ...payload, updatedAt: serverTimestamp() };
     if (!existing.exists()) record.createdAt = serverTimestamp();
     await setDoc(ref, record, { merge: true });
-    message(target, "শিক্ষার্থী পোর্টাল তথ্য সংরক্ষণ হয়েছে। নতুন অনুমতি বা শ্রেণি/রোল পরিবর্তন কার্যকর হয়েছে।");
+    let sent = true;
+    if (createdUser) { sent = await sendSetupEmail(email); await signOut(provisioningAuth); }
+    message(target, createdUser
+      ? (sent ? "নতুন শিক্ষার্থী Auth account ও পোর্টাল অনুমতি তৈরি হয়েছে। পাসওয়ার্ড সেটের ইমেইল পাঠানো হয়েছে।" : "শিক্ষার্থী account ও অনুমতি তৈরি হয়েছে, তবে সেটআপ ইমেইল পাঠানো যায়নি।")
+      : "শিক্ষার্থীর পোর্টাল তথ্য হালনাগাদ হয়েছে।", !sent);
     event.target.reset();
     await loadStudents();
   } catch (error) {
     console.error("Student role provisioning failed:", error);
-    const text = error.message === "ROLE_EXISTS" ? "এই UID-তে শিক্ষার্থী তথ্য আপডেট করা যায়নি। তথ্য ও Firestore Rules পরীক্ষা করুন।"
-      : error.message === "INVALID_UID" ? "সঠিক Firebase Auth UID দিন।"
-      : "শিক্ষার্থী অনুমতি সংরক্ষণ করা যায়নি। Firestore Rules প্রকাশ ও UID পরীক্ষা করুন।";
+    if (createdUser) await cleanupProvisionedUser(createdUser);
+    const text = error.message === "INVALID_UID" ? "সঠিক Firebase Auth UID দিন।"
+      : error.code === "auth/email-already-in-use" ? "এই ইমেইলে Auth account আগে থেকেই আছে। বিদ্যমান UID ব্যবহার করুন।"
+      : error.message === "ADMIN_SESSION_REQUIRED" ? "সক্রিয় Admin হিসেবে আবার লগইন করুন।"
+      : "শিক্ষার্থী account/অনুমতি সংরক্ষণ করা যায়নি। Firestore Rules পরীক্ষা করুন।";
     message(target, text, true);
   } finally { button.disabled = false; }
 });
