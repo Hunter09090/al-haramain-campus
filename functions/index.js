@@ -78,7 +78,8 @@ exports.bootstrapFirstAdmin = onCall(async (request) => {
     });
   }
 
-  await auth.setCustomUserClaims(user.uid, { ...(user.token || {}), admin: true });
+  const adminUser = await auth.getUser(user.uid);
+  await auth.setCustomUserClaims(user.uid, { ...(adminUser.customClaims || {}), admin: true });
   return { success: true, role: "admin" };
 });
 
