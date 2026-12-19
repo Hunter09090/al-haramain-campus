@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b4938">
+<title>শিক্ষক অ্যাকাউন্ট ব্যবস্থাপনা | আল-হারামাইন</title>
+<link rel="stylesheet" href="variables.css">
+<link rel="stylesheet" href="professional-design-system.css">
+<link rel="stylesheet" href="responsive.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7f4;color:#173b2e;font-family:"Hind Siliguri","Noto Sans Bengali",Arial,sans-serif}.topbar{display:flex;align-items:center;gap:16px;padding:14px max(16px,calc((100vw - 1120px)/2));background:#fff;border-bottom:1px solid #dce7df;position:sticky;top:0;z-index:2}.topbar a{color:#075b45;text-decoration:none;font-weight:700}.topbar strong{flex:1}.topbar button,.primary,.secondary{border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer}.topbar button,.secondary{background:#edf3ee;color:#075b45}.wrap{width:min(1120px,calc(100% - 30px));margin:34px auto 70px}.intro{margin-bottom:22px}.intro h1{margin:5px 0;color:#064331;font-size:clamp(1.7rem,4vw,2.4rem)}.intro p{color:#607267;line-height:1.7}.grid{display:grid;grid-template-columns:minmax(270px,.8fr) minmax(0,1.2fr);gap:18px;align-items:start}.panel{background:#fff;border:1px solid #dce7df;border-radius:18px;padding:22px;box-shadow:0 8px 28px #153d2810}.panel h2{margin:0 0 16px;font-size:1.2rem}.field{display:grid;gap:6px;margin:12px 0}.field label{font-weight:650;font-size:.92rem}.field input{width:100%;min-height:44px;border:1px solid #d5e1d8;border-radius:10px;padding:10px 12px;font:inherit}.primary{width:100%;background:#075b45;color:#fff;margin-top:10px}.primary:disabled,.secondary:disabled{opacity:.55;cursor:wait}.note,.message{font-size:.88rem;line-height:1.65;color:#64766a}.message{min-height:28px;margin:12px 0 0}.message.error{color:#a12e2e}.message.success{color:#176b48}.toolbar{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:14px}.toolbar span{font-size:.9rem;color:#64766a}.list{display:grid;gap:10px}.teacher{display:flex;align-items:center;gap:12px;border:1px solid #e1e9e3;border-radius:13px;padding:13px}.avatar{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:#eaf3ec;font-size:1.4rem}.details{min-width:0;flex:1}.details strong{display:block;overflow-wrap:anywhere}.details small{display:block;color:#6a7b70;line-height:1.6}.status{display:inline-block;margin-top:4px;font-size:.78rem;font-weight:700}.active{color:#167047}.inactive{color:#a15b22}.empty{padding:22px;text-align:center;color:#718075;border:1px dashed #ccd9cf;border-radius:12px}@media(max-width:760px){.grid{grid-template-columns:1fr}.topbar{padding:12px 14px}.teacher{align-items:flex-start;flex-wrap:wrap}.teacher .secondary{margin-left:56px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+<a href="admin.html">← ড্যাশবোর্ড</a>
+<strong>শিক্ষক অ্যাকাউন্ট ব্যবস্থাপনা</strong>
+<button id="logoutBtn" type="button">লগআউট</button>
+</header>
+<main class="wrap">
+<section class="intro"><span>ADMIN WORKSPACE</span><h1>শিক্ষক অ্যাকাউন্ট</h1><p>এখান থেকে শিক্ষক/শিক্ষিকাদের লগইন অ্যাকাউন্ট তৈরি, পাসওয়ার্ড সেটআপ ইমেইল পাঠানো এবং অ্যাকাউন্ট চালু/বন্ধ করতে পারবেন।</p></section>
+<div class="grid">
+<section class="panel">
+<h2>নতুন শিক্ষক অ্যাকাউন্ট</h2>
+<form id="teacherAccountForm">
+<div class="field"><label for="teacherName">শিক্ষক/শিক্ষিকার নাম *</label><input id="teacherName" maxlength="100" required></div>
+<div class="field"><label for="teacherEmail">ইমেইল *</label><input id="teacherEmail" type="email" maxlength="254" autocomplete="off" required></div>
+<div class="field"><label for="teacherDesignation">পদবি *</label><input id="teacherDesignation" maxlength="80" placeholder="সহকারী শিক্ষক" required></div>
+<div class="field"><label for="teacherDepartment">বিভাগ *</label><input id="teacherDepartment" maxlength="80" placeholder="সাধারণ / বিজ্ঞান / ..." required></div>
+<button id="createButton" class="primary" type="submit">অ্যাকাউন্ট তৈরি ও ইমেইল পাঠান</button>
+</form>
+<p class="note">অ্যাকাউন্ট তৈরি হলে শিক্ষককে পাসওয়ার্ড সেট করার ইমেইল পাঠানো হবে। শিক্ষক ইমেইল যাচাই না করা পর্যন্ত পোর্টালে প্রবেশ করতে পারবেন না।</p>
+<p id="formMessage" class="message" role="status" aria-live="polite"></p>
+</section>
+<section class="panel">
+<div class="toolbar"><h2>শিক্ষক অ্যাকাউন্টের তালিকা</h2><span id="teacherCount">লোড হচ্ছে…</span></div>
+<div id="teacherList" class="list"><div class="empty">তথ্য লোড হচ্ছে…</div></div>
+<p id="listMessage" class="message" role="status"></p>
+</section>
+</div>
+</main>
+<script type="module" src="admin-users.js"></script>
+</body>
+</html>
