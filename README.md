@@ -50,7 +50,7 @@ The professional information architecture and shared visual foundation are docum
 This project intentionally uses Firebase Authentication and Cloud Firestore only. No Cloud Functions, paid backend, or Blaze billing plan is required.
 
 - The first Admin role is seeded once by the project owner in Firestore.
-- An active Admin can assign Admin, Teacher and Student roles to existing Firebase Auth UIDs from the Admin workspace.
+- An active Admin can create Firebase Authentication accounts and assign Admin, Teacher and Student roles from the Admin workspace using a secondary Auth instance; existing UIDs can also be assigned.
 - Teacher permissions are limited to assigned classes; students and guardians can access only their own linked records.
 - Publish Firestore Rules separately with `firebase deploy --only firestore:rules`. GitHub Pages publishes static files only.
 
