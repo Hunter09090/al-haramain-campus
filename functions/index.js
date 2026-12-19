@@ -83,6 +83,54 @@ exports.bootstrapFirstAdmin = onCall(async (request) => {
   return { success: true, role: "admin" };
 });
 
+exports.createAdminAccount = onCall(async (request) => {
+  const creator = await requireActiveAdmin(request);
+  const name = cleanString(request.data?.name, "Admin-এর নাম", 100);
+  const email = cleanString(request.data?.email, "ইমেইল", 254).toLowerCase();
+  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+    throw new HttpsError("invalid-argument", "সঠিক ইমেইল ঠিকানা দিন।");
+  }
+
+  let createdUser;
+  try {
+    createdUser = await auth.createUser({
+      email,
+      emailVerified: false,
+      displayName: name,
+      password: crypto.randomBytes(32).toString("base64url")
+    });
+  } catch (error) {
+    if (error.code === "auth/email-already-exists") {
+      throw new HttpsError("already-exists", "এই ইমেইলে Firebase অ্যাকাউন্ট আগে থেকেই আছে।");
+    }
+    console.error("Admin Auth account creation failed:", error);
+    throw new HttpsError("internal", "নতুন Admin অ্যাকাউন্ট তৈরি করা যায়নি।");
+  }
+
+  try {
+    await db.collection("admins").doc(createdUser.uid).create({
+      uid: createdUser.uid,
+      name,
+      email,
+      role: "admin",
+      status: "active",
+      createdAt: FieldValue.serverTimestamp(),
+      createdBy: creator.uid,
+      source: "admin-workspace"
+    });
+    const adminUser = await auth.getUser(createdUser.uid);
+    await auth.setCustomUserClaims(createdUser.uid, { ...(adminUser.customClaims || {}), admin: true });
+  } catch (error) {
+    await auth.deleteUser(createdUser.uid).catch((cleanupError) => {
+      console.error("Admin account rollback failed:", cleanupError);
+    });
+    console.error("Admin role provisioning failed:", error);
+    throw new HttpsError("internal", "Admin role তৈরি করা যায়নি; অ্যাকাউন্ট তৈরির চেষ্টা বাতিল করা হয়েছে।");
+  }
+
+  return { uid: createdUser.uid, email, role: "admin" };
+});
+
 exports.createTeacherAccount = onCall(async (request) => {
   const admin = await requireActiveAdmin(request);
   const name = cleanString(request.data?.name, "শিক্ষকের নাম", 100);
