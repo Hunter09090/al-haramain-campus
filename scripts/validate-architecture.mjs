@@ -27,9 +27,10 @@ if(!rules.includes("teacherCanManageClass")||!rules.includes("match /teacherAcco
 if(!studentDash.includes('doc(db,"students",user.uid)')||!studentDash.includes("NO_STUDENT_ROLE"))failures.push("Student portal does not enforce student/guardian access");
 if(!theme.includes("body:not([data-theme=\"dark\"]) .director-section"))failures.push("Director message Light theme contrast fix is missing");
 if(!home.includes('href="campus-portal.html"'))failures.push("Homepage does not link to Campus Portal");
-if(!sw.includes('const CACHE_NAME = "al-haramain-campus-v13"'))failures.push("PWA cache version is not v13");
-for(const asset of ["./auth-pages.css","./admin.html","./admin.js","./admin-users.html","./admin-users.js","./student-login.html","./student-login.js","./teacher-login.html","./teacher-login.js","./teacher-dashboard.html","./teacher-dashboard.js","./teacher-academics.html","./teacher-academics.js"])if(!sw.includes('"'+asset+'"'))failures.push("PWA shell is missing "+asset);
+if(!home.includes('src="site-settings.js"')||!admin.includes("admin-site-settings.html"))failures.push("Admin-managed director message integration is missing");
+if(!sw.includes('const CACHE_NAME = "al-haramain-campus-v14"'))failures.push("PWA cache version is not v14");
+for(const asset of ["./auth-pages.css","./admin.html","./admin.js","./admin-users.html","./admin-users.js","./student-login.html","./student-login.js","./teacher-login.html","./teacher-login.js","./teacher-dashboard.html","./teacher-dashboard.js","./teacher-academics.html","./teacher-academics.js","./admin-site-settings.html","./admin-site-settings.js","./site-settings.js"])if(!sw.includes('"'+asset+'"'))failures.push("PWA shell is missing "+asset);
 if(firebase.functions)failures.push("Paid Firebase Functions configuration must be removed");
 if(!read("professional-design-system.css").includes(".site-header .brand-text strong"))failures.push("Responsive full-name header styling is missing");
 if(failures.length){console.error("Architecture validation failed:");failures.forEach(x=>console.error("- "+x));process.exit(1);}
-console.log("Architecture validation passed: "+pages.length+" pages, "+routes.length+" routes, free-tier role management, teacher academic desk, student authorization, statistics, Light/Dark director contrast and PWA v13.");
+console.log("Architecture validation passed: "+pages.length+" pages, "+routes.length+" routes, free-tier role management, teacher academic desk, student authorization, statistics, Light/Dark director contrast and PWA v14.");
