@@ -86,7 +86,7 @@ onAuthStateChanged(auth,async user=>{
   if(!user)return;
   document.getElementById("resultUser").textContent=user.email||"সাইন ইন করা শিক্ষার্থী";
   try{
-    const resultsSnapshot=await getDocs(query(collection(db,"results"),where("studentUid","==",user.uid)));
+    const resultsSnapshot=await getDocs(query(collection(db,"results"),where("studentUid","==",currentUser.uid)));
     ownResults=resultsSnapshot.docs.map(item=>item.data());
     const examSelect=document.getElementById("resultExam");
     const availableExams=[...new Set(ownResults.map(item=>String(item.examType||"").trim()).filter(Boolean))];
