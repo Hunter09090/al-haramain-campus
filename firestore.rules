@@ -15,6 +15,15 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.status == 'active';
     }
 
+    // One-time bootstrap is restricted to the already-created, verified owner account.
+    function isFirstAdminBootstrap(uid) {
+      return signedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.uid == 'xvTlGfmI22Zn4V3P7pxXEln4hFl1'
+        && request.auth.uid == uid
+        && !exists(/databases/$(database)/documents/admins/$(uid));
+    }
+
     function isActiveTeacher() {
       return signedIn()
         && request.auth.token.email_verified == true
@@ -98,9 +107,8 @@ service cloud.firestore {
     match /admins/{uid} {
       allow get: if signedIn() && request.auth.token.email_verified == true && (request.auth.uid == uid || isAdmin());
       allow list: if isAdmin();
-      // Existing Admins may grant/revoke another already-created Auth UID.
-      // The first Admin must be seeded once by the project owner in Firebase Console.
-      allow create: if isAdmin()
+      // Existing Admins may grant/revoke another Auth UID; only the fixed owner UID may bootstrap the first role.
+      allow create: if (isAdmin() || isFirstAdminBootstrap(uid))
         && request.resource.data.keys().hasOnly(['uid', 'name', 'email', 'role', 'status', 'createdAt'])
         && request.resource.data.keys().hasAll(['uid', 'email', 'role', 'status'])
         && request.resource.data.uid == uid
