@@ -11,11 +11,12 @@
 <style>
 .portal-gateway{max-width:1120px;margin:auto;padding:54px 20px 72px}.gateway-heading{text-align:center;max-width:720px;margin:0 auto 34px}.gateway-heading .eyebrow{color:var(--campus-accent);font-weight:800;letter-spacing:.12em}.gateway-heading h1{margin:10px 0;color:var(--campus-brand-strong);font-size:clamp(2rem,5vw,3rem)}.gateway-heading p{color:var(--campus-muted);line-height:1.8}.gateway-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.gateway-card{display:flex;align-items:flex-start;gap:18px;padding:24px;background:#fff;border:1px solid var(--campus-border);border-radius:20px;box-shadow:var(--campus-shadow);text-decoration:none;color:inherit;min-height:170px}.gateway-card:hover{transform:translateY(-3px);box-shadow:var(--campus-shadow-hover);border-color:#bfd3c5}.gateway-icon{display:grid;place-items:center;flex:0 0 54px;height:54px;border-radius:16px;background:var(--campus-brand-soft);font-size:1.55rem}.gateway-copy h2{margin:2px 0 6px;color:var(--campus-brand-strong);font-size:1.2rem}.gateway-copy p{margin:0 0 12px;color:var(--campus-muted);line-height:1.65;font-size:.94rem}.gateway-copy strong{color:var(--campus-brand);font-size:.88rem}.gateway-note{max-width:760px;margin:24px auto 0;padding:16px 18px;background:var(--campus-accent-soft);border-radius:14px;color:#68532f;line-height:1.7;font-size:.9rem}.gateway-footer{text-align:center;padding:20px;border-top:1px solid var(--campus-border);color:var(--campus-muted);font-size:.86rem}@media(max-width:640px){.portal-gateway{padding:34px 14px 50px}.gateway-grid{grid-template-columns:1fr;gap:12px}.gateway-card{min-height:unset;padding:18px}.gateway-icon{flex-basis:48px;height:48px}}
 </style>
+<link rel="stylesheet" href="campus-portal-polish.css">
 </head>
 <body>
 <header class="portal-header">
 <a class="portal-brand" href="index.html"><span class="brand-mark">🕌</span><span><strong>আল-হারামাইন মডেল মাদ্রাসা</strong><small>Al Haramain Model Madrasa</small></span></a>
-<a class="admin-shortcut" href="index.html">মূল ওয়েবসাইট →</a>
+<div class="gateway-actions"><button id="gatewayLanguage" type="button" aria-label="View in English">English</button><a class="admin-shortcut" href="index.html">মূল ওয়েবসাইট →</a></div>
 </header>
 <main class="portal-gateway">
 <section class="gateway-heading"><span class="eyebrow">AL-HARAMAIN DIGITAL CAMPUS</span><h1>ক্যাম্পাস পোর্টালে স্বাগতম</h1><p>আপনার ভূমিকা অনুযায়ী সঠিক প্রবেশপথ নির্বাচন করুন। নিরাপত্তার জন্য কেবল অনুমোদিত অ্যাকাউন্ট ব্যবহার করে প্রবেশ করুন।</p></section>
@@ -28,5 +29,6 @@
 </main>
 <footer class="gateway-footer">© <span id="year"></span> Al-Haramain Model Madrasa · শিক্ষা • নৈতিকতা • আদর্শ</footer>
 <script>document.getElementById("year").textContent=new Date().getFullYear();</script>
+<script src="gateway-language.js"></script>
 </body>
 </html>

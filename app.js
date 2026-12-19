@@ -6,7 +6,7 @@
 
 document.addEventListener("DOMContentLoaded", () => {
   ensureThemeAssets();
-  loadSharedComponent("header.html", "#header").then(() => { bindMobileNavigation(); injectPageBreadcrumb(); });
+  loadSharedComponent("header.html", "#header").then(() => { bindMobileNavigation(); injectPageBreadcrumb(); const language = document.createElement("script"); language.src = "public-language.js"; document.body.appendChild(language); });
   loadSharedComponent("footer.html", "#footer").then(updateFooterYear);
   initBackToTop();
   initPageLoader();

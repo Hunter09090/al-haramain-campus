@@ -1,0 +1,17 @@
+/* Result and ID presentation; no changes to data or account logic. */
+[hidden]{display:none!important}
+.profile-card{position:relative;overflow:hidden;border-top:5px solid #0b4938;background:linear-gradient(135deg,#fff 65%,#edf5ee);box-shadow:0 12px 30px #123b2d14}
+.profile-card:after{content:"";position:absolute;inset:auto 0 0;height:5px;background:linear-gradient(90deg,#0b4938,#c49a52)}
+.profile-photo{border:2px solid #d5e5d8}
+.profile-info{min-width:0;overflow-wrap:anywhere}
+.profile-info h2{font-size:clamp(1.25rem,3vw,1.8rem)}
+.profile-info p{line-height:1.6}
+.profile-search form{grid-template-columns:1fr 1fr;gap:10px 14px}
+.profile-search form label,.profile-search form button{grid-column:1/-1}
+.result-hero{padding:clamp(38px,7vw,72px) 0}
+.result-section{padding:clamp(22px,5vw,50px) 0}
+.result-panel{box-sizing:border-box}
+.result-fields>*{min-width:0}
+.result-card-item{border:1px solid #e1eae2}
+@media(max-width:560px){.profile-card{flex-direction:column;align-items:flex-start}.profile-search form{grid-template-columns:1fr}.result-panel-heading{gap:8px}}
+@media print{.profile-header,.profile-search{display:none!important}.profile-main{width:100%;margin:0}.profile-card{box-shadow:none;break-inside:avoid}}
