@@ -349,7 +349,7 @@ service cloud.firestore {
 
     // A teacher can read only their own minimal, server-provisioned profile.
     match /teacherAccounts/{uid} {
-      allow get: if isActiveTeacher() && request.auth.uid == uid;
+      allow get: if isAdmin() || (isActiveTeacher() && request.auth.uid == uid);
       allow list: if isAdmin();
       allow create: if isAdmin()
         && request.resource.data.keys().hasOnly([
