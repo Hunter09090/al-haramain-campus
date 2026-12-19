@@ -114,6 +114,7 @@ service cloud.firestore {
         && request.resource.data.uid == uid
         && request.resource.data.email is string
         && request.resource.data.email.size() <= 254
+        && (isAdmin() || request.resource.data.email == request.auth.token.email)
         && request.resource.data.role == 'admin'
         && request.resource.data.status in ['active', 'inactive'];
       allow update: if isAdmin()
