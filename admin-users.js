@@ -35,8 +35,14 @@ function temporaryPassword() {
 
 async function createAuthAccount(email, name) {
   const credential = await createUserWithEmailAndPassword(provisioningAuth, email, temporaryPassword());
-  if (name) await updateProfile(credential.user, { displayName: name });
-  return credential.user;
+  try {
+    if (name) await updateProfile(credential.user, { displayName: name });
+    return credential.user;
+  } catch (error) {
+    try { await deleteUser(credential.user); } catch {}
+    try { await signOut(provisioningAuth); } catch {}
+    throw error;
+  }
 }
 
 async function sendSetupEmail(email) {
