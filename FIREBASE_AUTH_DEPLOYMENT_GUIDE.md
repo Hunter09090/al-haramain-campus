@@ -23,6 +23,15 @@ The website uses Firebase Authentication, Firestore, and Firebase Cloud Function
 
 If that Auth user does not exist yet, create that one initial Authentication user through Firebase Authentication first. The bootstrap does not create a password or guess an email address.
 
+## Add Admin accounts
+
+1. Sign in as an active Admin and open **শিক্ষক অ্যাকাউন্ট**.
+2. Use **নতুন Admin অ্যাকাউন্ট** to enter the new Admin name and email.
+3. The server creates the Firebase Authentication user and `admins/{uid}` role document. A password setup email is requested by the page.
+4. The new Admin must set a password and verify the email before signing in.
+
+Only an already active Admin can create another Admin. There is no public Admin registration route.
+
 ## Add and manage teachers
 
 1. Sign in as Admin and open **শিক্ষক অ্যাকাউন্ট** from the Admin workspace.
