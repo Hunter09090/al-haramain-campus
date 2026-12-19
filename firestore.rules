@@ -290,13 +290,13 @@ service cloud.firestore {
     }
 
     // Attendance entries are private: Admin, the student, or that student's
-    // explicitly linked guardian may read. Only Admin can create/change them.
+    // explicitly linked guardian may read. Admins and assigned teachers may record them.
     match /attendance/{recordId} {
       allow read: if isAdmin()
         || (signedIn() && resource.data.studentUid == request.auth.uid)
         || isLinkedGuardian(resource.data.studentUid)
         || teacherCanManageClass(resource.data.className);
-      allow create, update: if isAdmin() || teacherCanManageClass(request.resource.data.className)
+      allow create, update: if (isAdmin() || teacherCanManageClass(request.resource.data.className))
         && request.resource.data.keys().hasOnly([
           'studentUid', 'studentName', 'className', 'date',
           'status', 'note', 'createdAt', 'updatedAt'
