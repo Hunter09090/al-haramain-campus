@@ -355,6 +355,25 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // One public institution message; only active Admins may edit it.
+    match /siteSettings/{documentId} {
+      allow get: if documentId == 'current';
+      allow list: if false;
+      allow create, update: if isAdmin()
+        && documentId == 'current'
+        && request.resource.data.keys().hasOnly(['directorName', 'directorDesignation', 'directorMessage', 'updatedAt'])
+        && request.resource.data.keys().hasAll(['directorName', 'directorDesignation', 'directorMessage', 'updatedAt'])
+        && request.resource.data.directorName is string
+        && request.resource.data.directorName.size() <= 100
+        && request.resource.data.directorDesignation is string
+        && request.resource.data.directorDesignation.size() <= 150
+        && request.resource.data.directorMessage is string
+        && request.resource.data.directorMessage.size() > 0
+        && request.resource.data.directorMessage.size() <= 6000
+        && request.resource.data.updatedAt is timestamp;
+      allow delete: if isAdmin() && documentId == 'current';
+    }
+
     // Deny every collection not explicitly listed above.
     match /{document=**} {
       allow read, write: if false;
