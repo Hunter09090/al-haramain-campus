@@ -20,7 +20,7 @@ function apply(root){
 }
 function init(){
  const b=document.createElement("button");b.type="button";b.className="public-language-toggle";
- const header=document.querySelector(".header-inner");if(!header)return;
+ const header=document.querySelector(".header-inner");if(!header||header.querySelector(".public-language-toggle"))return;
  function update(){b.textContent=lang==="en"?"বাংলা":"English";b.setAttribute("aria-label",lang==="en"?"বাংলায় দেখুন":"View English labels");apply(document.body);}
  b.addEventListener("click",()=>{lang=lang==="en"?"bn":"en";try{localStorage.setItem(key,lang);}catch{}update();});
  const menu=header.querySelector(".mobile-menu-btn");header.insertBefore(b,menu||null);update();
