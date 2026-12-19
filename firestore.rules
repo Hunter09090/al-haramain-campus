@@ -49,7 +49,8 @@ service cloud.firestore {
       return studentUid is string
         && className is string
         && exists(/databases/$(database)/documents/students/$(studentUid))
-        && get(/databases/$(database)/documents/students/$(studentUid)).data.className == className;
+        && get(/databases/$(database)/documents/students/$(studentUid)).data.className == className
+        && get(/databases/$(database)/documents/students/$(studentUid)).data.status == 'active';
     }
 
     function validPublicTeacher(data) {
@@ -277,7 +278,7 @@ service cloud.firestore {
     match /students/{documentId} {
       allow get: if isAdmin() || (signedIn() && request.auth.uid == documentId);
       // Teachers must query by an assigned class; student private records are not public.
-      allow list: if isAdmin() || teacherCanManageClass(resource.data.className);
+      allow list: if isAdmin() || (teacherCanManageClass(resource.data.className) && resource.data.status == 'active');
       allow create, update, delete: if isAdmin();
     }
 
