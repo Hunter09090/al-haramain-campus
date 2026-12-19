@@ -1439,36 +1439,27 @@ function setupMobileMenu() {
      ======================================================= */
 
   function setupStatistics() {
-    // The visible number is the nested .counter span, not its .stat-number wrapper.
-    // The old selector replaced the entire wrapper and parsed Bengali digits as zero.
+    // Animate only the nested value span; never replace its wrapper or the plus sign.
     const counters = $$(".stat-card[data-count] .counter[data-stat]");
     if (!counters.length) return;
 
     const formatNumber = (value) => Number(value).toLocaleString("bn-BD");
-
     const animateCounter = (element) => {
       if (element.dataset.counted === "true") return;
-
       const card = element.closest(".stat-card");
       const target = Number(card?.dataset.count || element.dataset.count);
       if (!Number.isFinite(target) || target < 0) return;
-
       element.dataset.counted = "true";
-      const duration = 1100;
       const startTime = performance.now();
+      const duration = 1100;
 
-      const update = (currentTime) => {
-        const progress = Math.min((currentTime - startTime) / duration, 1);
+      const update = (now) => {
+        const progress = Math.min((now - startTime) / duration, 1);
         const eased = 1 - Math.pow(1 - progress, 3);
         element.textContent = formatNumber(Math.round(target * eased));
-
-        if (progress < 1) {
-          requestAnimationFrame(update);
-        } else {
-          element.textContent = formatNumber(target);
-        }
+        if (progress < 1) requestAnimationFrame(update);
+        else element.textContent = formatNumber(target);
       };
-
       requestAnimationFrame(update);
     };
 
@@ -1480,9 +1471,7 @@ function setupMobileMenu() {
           observer.unobserve(entry.target);
         });
       }, { threshold: 0.2 });
-
       counters.forEach((counter) => observer.observe(counter));
-      // Keep counters usable if the observer is unavailable or misses a card.
       window.setTimeout(() => counters.forEach(animateCounter), 2200);
     } else {
       counters.forEach(animateCounter);
