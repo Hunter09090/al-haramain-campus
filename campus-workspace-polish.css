@@ -1,0 +1,23 @@
+/* Workspace presentation: scoped to campus portal pages. */
+:root{--workspace-ink:#123b2d;--workspace-muted:#52695e;--workspace-line:#d9e5dd;--workspace-surface:#fff;--workspace-accent:#08734e;--workspace-soft:#edf6ef}
+.teacher-shell,.portal-main,.family-main,.wrap{max-width:1120px}
+.teacher-top{padding:14px max(16px,calc((100vw - 1120px)/2));border-radius:0;box-shadow:0 2px 12px #123b2d0b}
+.teacher-welcome,.portal-welcome,.intro,.family-main>h1{color:var(--workspace-ink)}
+.teacher-welcome,.portal-welcome,.intro{padding:24px;border-radius:20px;background:linear-gradient(120deg,#e8f4ec,#f9f6e9);border:1px solid var(--workspace-line)}
+.teacher-welcome h1,.portal-welcome h1,.intro h1{margin:8px 0;font-size:clamp(1.65rem,4vw,2.5rem);line-height:1.3;color:var(--workspace-ink)}
+.teacher-welcome p,.portal-welcome p,.intro p{color:var(--workspace-muted);line-height:1.7}
+.teacher-grid,.portal-grid{gap:16px;align-items:stretch}
+.teacher-tile,.portal-card{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;padding:20px;border:1px solid var(--workspace-line);border-radius:18px;background:var(--workspace-surface);color:var(--workspace-ink);text-decoration:none;box-shadow:0 5px 18px #123b2d0b;transition:transform .18s,box-shadow .18s}
+.teacher-tile:hover,.portal-card:hover{transform:translateY(-2px);box-shadow:0 8px 22px #123b2d18}
+.teacher-tile span,.portal-card span{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--workspace-soft);font-size:1.45rem}
+.teacher-tile h2,.portal-card h2{font-size:1.15rem;margin:6px 0 0;color:var(--workspace-ink)}
+.teacher-tile p,.portal-card p{color:var(--workspace-muted);line-height:1.65;margin:0}
+.portal-card b{margin-top:auto;padding-top:10px;color:var(--workspace-accent)}
+.teacher-tile:focus-visible,.portal-card:focus-visible,.family-header a:focus-visible,.action:focus-visible{outline:3px solid #b18a32;outline-offset:3px}
+.family-header{flex-wrap:wrap;box-shadow:0 2px 10px #123b2d18}
+.family-main .child-card,.panel{border:1px solid var(--workspace-line);border-radius:18px;box-shadow:0 5px 18px #123b2d0b}
+.attendance-row{align-items:center}
+.field input,.field select,.student select{min-width:0}
+[hidden]{display:none!important}
+@media(max-width:700px){.teacher-shell,.portal-main,.family-main,.wrap{width:calc(100% - 24px);margin:16px auto 36px}.teacher-welcome,.portal-welcome,.intro{padding:16px}.teacher-grid,.portal-grid{grid-template-columns:1fr;gap:10px}.teacher-tile,.portal-card{padding:15px}.teacher-top{flex-direction:row;align-items:center;flex-wrap:wrap}.family-main{padding:0 0 24px}.panel{padding:14px}.student{grid-template-columns:minmax(0,1fr) 108px}}
+@media(prefers-reduced-motion:reduce){.teacher-tile,.portal-card{transition:none}}
