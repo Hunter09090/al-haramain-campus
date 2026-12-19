@@ -12,7 +12,8 @@ Run these checks against the Firebase Emulator Suite or a dedicated staging proj
 ## Expected allowed operations
 - Admin reads and manages role documents and all campus modules.
 - Teacher A reads their own teacher role and student records only in Class 5.
-- Teacher A creates/updates attendance and results only for Class 5.
+- Teacher A creates/updates attendance and results only for students whose student record belongs to Class 5.
+- Teacher A cannot attach an attendance/result record to a Student B UID from Class 6, even if the browser request is modified.
 - Teacher B reads and writes academic records only for Class 6.
 - Student A reads only their own student profile, attendance and results.
 - Guardian A reads only their own guardian link and linked Student A attendance.
