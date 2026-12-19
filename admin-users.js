@@ -142,6 +142,64 @@ async function loadTeachers() {
   }
 }
 
+
+async function loadAdmins() {
+  const host=document.getElementById("adminList"),total=document.getElementById("adminCount");
+  host.replaceChildren();
+  try {
+    const snapshot=await getDocs(collection(db,"admins"));
+    const rows=snapshot.docs.map(item=>({uid:item.id,...item.data()})).sort((a,b)=>String(a.name||a.email||"").localeCompare(String(b.name||b.email||""),"bn"));
+    total.textContent=rows.length.toLocaleString("bn-BD")+" জন";
+    if(!rows.length){host.textContent="কোনো Admin অনুমোদন পাওয়া যায়নি।";return;}
+    rows.forEach(record=>{
+      const row=document.createElement("article");row.className="teacher";
+      const details=document.createElement("div");details.className="details";
+      const name=document.createElement("strong");name.textContent=record.name||record.email||"Admin";
+      const meta=document.createElement("small");meta.textContent=(record.email||"ইমেইল নেই")+" · UID: "+record.uid;
+      const status=document.createElement("span");const active=record.status==="active";
+      status.className="status "+(active?"active":"inactive");status.textContent=active?"সক্রিয়":"নিষ্ক্রিয়";
+      details.append(name,meta,status);row.append(details);
+      const toggle=document.createElement("button");toggle.type="button";toggle.className="secondary";
+      toggle.textContent=active?"অনুমতি বন্ধ":"আবার চালু";
+      toggle.disabled=record.uid===auth.currentUser?.uid;
+      toggle.title=toggle.disabled?"নিজের Admin অনুমতি এই পেজ থেকে বন্ধ করা যাবে না.":"";
+      toggle.addEventListener("click",async()=>{
+        toggle.disabled=true;
+        try{await updateDoc(doc(db,"admins",record.uid),{status:active?"inactive":"active"});message(document.getElementById("roleListMessage"),"Admin অনুমতি হালনাগাদ হয়েছে।");await loadAdmins();}
+        catch(error){console.error(error);message(document.getElementById("roleListMessage"),"Admin অনুমতি পরিবর্তন করা যায়নি।",true);toggle.disabled=false;}
+      });
+      row.append(toggle);host.append(row);
+    });
+  } catch(error){console.error("Admin list failed:",error);total.textContent="—";host.textContent="Admin তালিকা লোড করা যায়নি। Firestore Rules পরীক্ষা করুন।";}
+}
+
+async function loadStudents() {
+  const host=document.getElementById("studentList"),total=document.getElementById("studentCount");
+  host.replaceChildren();
+  try {
+    const snapshot=await getDocs(collection(db,"students"));
+    const rows=snapshot.docs.map(item=>({uid:item.id,...item.data()})).sort((a,b)=>String(a.className||"").localeCompare(String(b.className||""),"bn")||String(a.roll||"").localeCompare(String(b.roll||""),"bn"));
+    total.textContent=rows.length.toLocaleString("bn-BD")+" জন";
+    if(!rows.length){host.textContent="কোনো শিক্ষার্থী পোর্টাল অ্যাকাউন্ট পাওয়া যায়নি।";return;}
+    rows.forEach(record=>{
+      const row=document.createElement("article");row.className="teacher";
+      const details=document.createElement("div");details.className="details";
+      const name=document.createElement("strong");name.textContent=record.name||"শিক্ষার্থী";
+      const meta=document.createElement("small");meta.textContent="শ্রেণি: "+(record.className||"—")+" · রোল: "+(record.roll||"—")+" · UID: "+record.uid;
+      const status=document.createElement("span");const active=record.status==="active";
+      status.className="status "+(active?"active":"inactive");status.textContent=active?"সক্রিয়":"নিষ্ক্রিয়";
+      details.append(name,meta,status);row.append(details);
+      const toggle=document.createElement("button");toggle.type="button";toggle.className="secondary";toggle.textContent=active?"অ্যাকাউন্ট বন্ধ":"আবার চালু";
+      toggle.addEventListener("click",async()=>{
+        toggle.disabled=true;
+        try{await updateDoc(doc(db,"students",record.uid),{status:active?"inactive":"active",updatedAt:serverTimestamp()});message(document.getElementById("roleListMessage"),"শিক্ষার্থী অ্যাকাউন্টের অবস্থা হালনাগাদ হয়েছে।");await loadStudents();}
+        catch(error){console.error(error);message(document.getElementById("roleListMessage"),"শিক্ষার্থী অ্যাকাউন্ট পরিবর্তন করা যায়নি।",true);toggle.disabled=false;}
+      });
+      row.append(toggle);host.append(row);
+    });
+  } catch(error){console.error("Student list failed:",error);total.textContent="—";host.textContent="শিক্ষার্থী তালিকা লোড করা যায়নি। Firestore Rules পরীক্ষা করুন।";}
+}
+
 document.getElementById("adminAccountForm").addEventListener("submit", async (event) => {
   event.preventDefault();
   const requestedUid = document.getElementById("adminUidInput").value.trim();
