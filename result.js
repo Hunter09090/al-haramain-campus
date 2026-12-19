@@ -17,7 +17,7 @@ const db=getFirestore(app);
 const form=document.getElementById("resultForm");
 const loginNotice=document.getElementById("loginNotice");
 const output=document.getElementById("resultOutput");
-let currentUser=null;
+let currentUser=null,ownResults=[];
 
 function showMessage(message,isError=false){
   const box=document.createElement("div");
@@ -65,8 +65,7 @@ form.addEventListener("submit",async event=>{
   showMessage("ফলাফল খোঁজা হচ্ছে...");
   try{
     // Query is scoped to the signed-in student's UID; other students' records remain private.
-    const snapshot=await getDocs(query(collection(db,"results"),where("studentUid","==",currentUser.uid)));
-    const match=snapshot.docs.map(item=>item.data()).find(item=>
+    const match=ownResults.find(item=>
       String(item.roll||"")===filters.roll&&
       String(item.className||"")===filters.className&&
       String(item.academicYear||"")===filters.academicYear&&
@@ -87,6 +86,15 @@ onAuthStateChanged(auth,async user=>{
   if(!user)return;
   document.getElementById("resultUser").textContent=user.email||"সাইন ইন করা শিক্ষার্থী";
   try{
+    const resultsSnapshot=await getDocs(query(collection(db,"results"),where("studentUid","==",user.uid)));
+    ownResults=resultsSnapshot.docs.map(item=>item.data());
+    const examSelect=document.getElementById("resultExam");
+    const availableExams=[...new Set(ownResults.map(item=>String(item.examType||"").trim()).filter(Boolean))];
+    if(availableExams.length){
+      examSelect.replaceChildren();
+      const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="পরীক্ষা নির্বাচন";examSelect.append(placeholder);
+      availableExams.forEach(value=>{const option=document.createElement("option");option.value=value;option.textContent=value;examSelect.append(option);});
+    }
     const profile=await getDoc(doc(db,"students",user.uid));
     if(profile.exists()&&profile.data().status==="active"){
       const data=profile.data(),classSelect=document.getElementById("resultClass");
