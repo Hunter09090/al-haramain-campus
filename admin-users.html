@@ -45,6 +45,19 @@
 </form>
 <p class="note">নতুন Admin-এর Email/Password Auth account আগে Firebase Console-এ তৈরি করতে হবে। এরপর তার UID দিয়ে এখানে অনুমতি দিন। প্রথম Admin role একবার প্রকল্প-মালিককে Firebase Console-এ নিজে তৈরি করতে হবে।</p>
 <p id="adminFormMessage" class="message" role="status" aria-live="polite"></p>
+<hr style="border:0;border-top:1px solid #e1e9e3;margin:24px 0">
+<h2>শিক্ষার্থী পোর্টাল অনুমতি</h2>
+<form id="studentAccessForm">
+<div class="field"><label for="studentUidInput">Firebase Auth UID *</label><input id="studentUidInput" maxlength="128" required></div>
+<div class="field"><label for="studentNameInput">শিক্ষার্থীর নাম *</label><input id="studentNameInput" maxlength="100" required></div>
+<div class="field"><label for="studentEmailInput">ইমেইল *</label><input id="studentEmailInput" type="email" maxlength="254" required></div>
+<div class="field"><label for="studentRollInput">রোল *</label><input id="studentRollInput" maxlength="30" required></div>
+<div class="field"><label for="studentClassInput">শ্রেণি *</label><input id="studentClassInput" maxlength="50" required></div>
+<div class="field"><label for="studentYearInput">শিক্ষাবর্ষ *</label><input id="studentYearInput" maxlength="12" value="২০২৬" required></div>
+<button id="saveStudentAccess" class="primary" type="submit">শিক্ষার্থী অনুমতি সংরক্ষণ</button>
+</form>
+<p class="note">শিক্ষার্থীর Email/Password Auth account আগে Firebase Console-এ তৈরি করুন। UID এখানে দিলে শিক্ষার্থী নিজের ফলাফল ও উপস্থিতি দেখতে পারবে।</p>
+<p id="studentAccessMessage" class="message" role="status" aria-live="polite"></p>
 </section>
 <section class="panel">
 <div class="toolbar"><h2>শিক্ষক অ্যাকাউন্টের তালিকা</h2><span id="teacherCount">লোড হচ্ছে…</span></div>
