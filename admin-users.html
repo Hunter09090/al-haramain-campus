@@ -32,6 +32,15 @@
 </form>
 <p class="note">অ্যাকাউন্ট তৈরি হলে শিক্ষককে পাসওয়ার্ড সেট করার ইমেইল পাঠানো হবে। শিক্ষক ইমেইল যাচাই না করা পর্যন্ত পোর্টালে প্রবেশ করতে পারবেন না।</p>
 <p id="formMessage" class="message" role="status" aria-live="polite"></p>
+<hr style="border:0;border-top:1px solid #e1e9e3;margin:24px 0">
+<h2>নতুন Admin অ্যাকাউন্ট</h2>
+<form id="adminAccountForm">
+<div class="field"><label for="adminNameInput">Admin-এর নাম *</label><input id="adminNameInput" maxlength="100" required></div>
+<div class="field"><label for="adminEmailInput">Admin ইমেইল *</label><input id="adminEmailInput" type="email" maxlength="254" required></div>
+<button id="createAdminButton" class="primary" type="submit">Admin অ্যাকাউন্ট তৈরি ও ইমেইল পাঠান</button>
+</form>
+<p class="note">শুধু বর্তমান সক্রিয় Admin নতুন Admin অ্যাকাউন্ট তৈরি করতে পারবেন। নতুন Admin-কে ইমেইল যাচাই করে পাসওয়ার্ড সেট করতে হবে।</p>
+<p id="adminFormMessage" class="message" role="status" aria-live="polite"></p>
 </section>
 <section class="panel">
 <div class="toolbar"><h2>শিক্ষক অ্যাকাউন্টের তালিকা</h2><span id="teacherCount">লোড হচ্ছে…</span></div>
