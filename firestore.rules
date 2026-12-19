@@ -19,7 +19,7 @@ service cloud.firestore {
     function isFirstAdminBootstrap(uid) {
       return signedIn()
         && request.auth.token.email_verified == true
-        && request.auth.uid == 'lHcCQh9fQARPAZgJVK7ozx9lChw1'
+        && request.auth.uid == '3ZlMh6d0ImRhKyZ7tQeZXo6h2jj1'
         && request.auth.uid == uid
         && !exists(/databases/$(database)/documents/admins/$(uid));
     }
