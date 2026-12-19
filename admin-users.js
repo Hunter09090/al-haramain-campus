@@ -198,7 +198,6 @@ document.getElementById("studentAccessForm").addEventListener("submit", async (e
   const payload = {
     uid,
     name: document.getElementById("studentNameInput").value.trim(),
-    email: document.getElementById("studentEmailInput").value.trim().toLowerCase(),
     roll: document.getElementById("studentRollInput").value.trim(),
     className: document.getElementById("studentClassInput").value.trim(),
     academicYear: document.getElementById("studentYearInput").value.trim(),
