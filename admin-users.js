@@ -252,7 +252,8 @@ document.getElementById("studentAccessForm").addEventListener("submit", async (e
   try {
     await requireActiveAdmin();
     if (requestedUid.length > 128) throw new Error("INVALID_UID");
-    const email = document.getElementById("studentEmailInput")?.value?.trim()?.toLowerCase() || "";
+    const email = document.getElementById("studentEmailInput").value.trim().toLowerCase();
+    if (!requestedUid && !email) throw new Error("EMAIL_REQUIRED");
     const uid = requestedUid || (createdUser = await createAuthAccount(email, name)).uid;
     const ref = doc(db, "students", uid);
     const existing = await getDoc(ref);
@@ -272,6 +273,7 @@ document.getElementById("studentAccessForm").addEventListener("submit", async (e
     const text = error.message === "INVALID_UID" ? "সঠিক Firebase Auth UID দিন।"
       : error.code === "auth/email-already-in-use" ? "এই ইমেইলে Auth account আগে থেকেই আছে। বিদ্যমান UID ব্যবহার করুন।"
       : error.message === "ADMIN_SESSION_REQUIRED" ? "সক্রিয় Admin হিসেবে আবার লগইন করুন।"
+      : error.message === "EMAIL_REQUIRED" ? "নতুন শিক্ষার্থী account তৈরির জন্য ইমেইল দিন।"
       : "শিক্ষার্থী account/অনুমতি সংরক্ষণ করা যায়নি। Firestore Rules পরীক্ষা করুন।";
     message(target, text, true);
   } finally { button.disabled = false; }
