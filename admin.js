@@ -110,10 +110,18 @@ form.addEventListener("submit", async (event) => {
     }
   } catch (error) {
     console.error("Admin sign-in failed:", error);
+    const authMessages = {
+      "auth/invalid-email": "ইমেইল ঠিকানার ফরম্যাট সঠিক নয়।",
+      "auth/user-not-found": "এই ইমেইল দিয়ে Firebase Authentication-এ কোনো User পাওয়া যায়নি।",
+      "auth/wrong-password": "পাসওয়ার্ড সঠিক নয়। Password Reset করে আবার চেষ্টা করুন।",
+      "auth/invalid-credential": "ইমেইল অথবা পাসওয়ার্ড সঠিক নয়। Firebase Users তালিকায় Email ও Password provider আছে কি না যাচাই করুন।",
+      "auth/too-many-requests": "অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।",
+      "auth/network-request-failed": "ইন্টারনেট সংযোগ বা Firebase নেটওয়ার্কে সমস্যা হয়েছে।",
+      "auth/operation-not-allowed": "Firebase Authentication-এ Email/Password sign-in চালু নেই।",
+      "auth/user-disabled": "এই Firebase User অ্যাকাউন্টটি নিষ্ক্রিয় করা আছে।"
+    };
     showMessage(
-      error.code === "auth/too-many-requests"
-        ? "অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।"
-        : "লগইন করা যায়নি। অনুমোদিত ইমেইল ও পাসওয়ার্ড যাচাই করুন।",
+      authMessages[error.code] || `লগইন ব্যর্থ: ${error.code || error.message || "অজানা সমস্যা"}। Firebase Console-এর Authentication সেটিংস পরীক্ষা করুন।`,
       true
     );
   } finally {
