@@ -5,20 +5,15 @@ This project intentionally uses **no Cloud Functions, no paid backend, and no Bl
 ## One-time Firebase setup
 
 1. In Firebase Console, enable **Authentication → Sign-in method → Email/Password**.
-2. Create the first Admin user under Authentication → Users and verify that email.
-3. Copy that user's UID and create a Firestore document at `admins/{UID}` with:
-   - `uid`: the exact Auth UID
-   - `email`: the verified email address
-   - `role`: `admin`
-   - `status`: `active`
-   - `name`: optional display name
-4. Publish the rules from this repository:
+2. Ensure the designated first Admin Email/Password user already exists under Authentication → Users and verify that email.
+3. Publish the rules from this repository:
    ```bash
    firebase deploy --only firestore:rules
    ```
    Firestore Rules deployment does not require Cloud Functions or Blaze billing.
+4. Sign in at `admin.html` with the designated first Admin account. The page will show **প্রথম Admin অনুমোদন চালু করুন** only for that fixed, verified UID. Press it once to create the first `admins/{UID}` role document.
 
-The first Admin role must be seeded once by the project owner. A browser-only website cannot safely create its own first administrator role.
+The first Admin bootstrap is restricted to one preselected Auth UID in Firestore Rules. No public user can self-promote or bootstrap another UID.
 
 ## Create and manage other accounts from Admin
 
