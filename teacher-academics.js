@@ -6,22 +6,21 @@ const app=initializeApp(config),auth=getAuth(app),db=getFirestore(app);
 const $=id=>document.getElementById(id);let teacher=null,students=[];
 function msg(id,text,error=false){$(id).textContent=text;$(id).classList.toggle("error",error)}
 function fillClasses(){["attendanceClass","resultClass"].forEach(id=>{$(id).replaceChildren(...teacher.allowedClasses.map(name=>{const o=document.createElement("option");o.value=name;o.textContent=name;return o;}));});}
-async function loadStudents(className){
+async function loadStudents(className, updateAttendance=true, updateResults=true){
  const snap=await getDocs(query(collection(db,"students"),where("className","==",className)));
- students=snap.docs.map(d=>({uid:d.id,...d.data()})).filter(s=>s.status!=="inactive");
- $("attendanceStudents").replaceChildren();$("resultStudent").replaceChildren();
- const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="শিক্ষার্থী নির্বাচন করুন";$("resultStudent").append(placeholder);
+ const loaded=snap.docs.map(d=>({uid:d.id,...d.data()})).filter(s=>s.status!=="inactive");
+ if(updateAttendance){students=loaded;$("attendanceStudents").replaceChildren();}
+ if(updateResults){students=loaded;$("resultStudent").replaceChildren();const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="শিক্ষার্থী নির্বাচন করুন";$("resultStudent").append(placeholder);}
  students.forEach(s=>{
-  const row=document.createElement("label");row.className="student";
+  if(updateAttendance){const row=document.createElement("label");row.className="student";
   const info=document.createElement("span");info.textContent=s.name||"শিক্ষার্থী";const small=document.createElement("small");small.textContent="রোল: "+(s.roll||"—");info.append(small);
   const select=document.createElement("select");select.dataset.uid=s.uid;select.setAttribute("aria-label",(s.name||"শিক্ষার্থী")+" উপস্থিতি");
   [["present","উপস্থিত"],["absent","অনুপস্থিত"],["late","বিলম্ব"],["leave","ছুটি"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;select.append(o);});
-  row.append(info,select);$("attendanceStudents").append(row);
-  const option=document.createElement("option");option.value=s.uid;option.textContent=(s.name||"শিক্ষার্থী")+" — "+(s.roll||"");$("resultStudent").append(option);
+  row.append(info,select);$("attendanceStudents").append(row);}
+  if(updateResults){const option=document.createElement("option");option.value=s.uid;option.textContent=(s.name||"শিক্ষার্থী")+" — "+(s.roll||"");$("resultStudent").append(option);}
  });
- if(!students.length)$("attendanceStudents").textContent="এই শ্রেণিতে কোনো সক্রিয় শিক্ষার্থীর তথ্য পাওয়া যায়নি।";
- const subjects=teacher.subjects||[];$("resultSubject").replaceChildren();
- (subjects.length?subjects:["সাধারণ"]).forEach(s=>{const o=document.createElement("option");o.value=s;o.textContent=s;$("resultSubject").append(o);});
+ if(updateAttendance&&!loaded.length)$("attendanceStudents").textContent="এই শ্রেণিতে কোনো সক্রিয় শিক্ষার্থীর তথ্য পাওয়া যায়নি।";
+ if(updateResults){const subjects=teacher.subjects||[];$("resultSubject").replaceChildren();(subjects.length?subjects:["সাধারণ"]).forEach(s=>{const o=document.createElement("option");o.value=s;o.textContent=s;$("resultSubject").append(o);});}
 }
 onAuthStateChanged(auth,async user=>{
  if(!user){location.replace("teacher-login.html");return;}
@@ -34,8 +33,8 @@ onAuthStateChanged(auth,async user=>{
   await loadStudents(teacher.allowedClasses[0]);
  }catch(e){console.error(e);await signOut(auth);location.replace("teacher-login.html?access=1");}
 });
-$("attendanceClass").addEventListener("change",e=>loadStudents(e.target.value).catch(err=>{console.error(err);msg("attendanceMessage","শিক্ষার্থী তালিকা লোড হয়নি। Firestore Rules পরীক্ষা করুন।",true)}));
-$("resultClass").addEventListener("change",e=>loadStudents(e.target.value).catch(err=>{console.error(err);msg("resultMessage","শিক্ষার্থী তালিকা লোড হয়নি।",true)}));
+$("attendanceClass").addEventListener("change",e=>loadStudents(e.target.value,true,false).catch(err=>{console.error(err);msg("attendanceMessage","শিক্ষার্থী তালিকা লোড হয়নি। Firestore Rules পরীক্ষা করুন।",true)}));
+$("resultClass").addEventListener("change",e=>loadStudents(e.target.value,false,true).catch(err=>{console.error(err);msg("resultMessage","শিক্ষার্থী তালিকা লোড হয়নি।",true)}));
 $("saveAttendance").addEventListener("click",async()=>{
  const date=$("attendanceDate").value;if(!date){msg("attendanceMessage","তারিখ নির্বাচন করুন।",true);return;}
  const selects=[...$("attendanceStudents").querySelectorAll("select[data-uid]")];if(!selects.length){msg("attendanceMessage","সংরক্ষণের মতো শিক্ষার্থী নেই।",true);return;}
