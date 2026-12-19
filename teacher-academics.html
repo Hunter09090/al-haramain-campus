@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b4938">
+<title>শিক্ষক একাডেমিক ডেস্ক | আল-হারামাইন</title>
+<link rel="stylesheet" href="variables.css"><link rel="stylesheet" href="professional-design-system.css"><link rel="stylesheet" href="auth-pages.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f7f4;color:#173b2e;font-family:"Hind Siliguri","Noto Sans Bengali",Arial,sans-serif}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px max(16px,calc((100vw - 1100px)/2));background:#fff;border-bottom:1px solid #dce7df}.top a{color:#075b45;text-decoration:none;font-weight:700}.top button,.action{border:0;border-radius:10px;padding:10px 15px;background:#075b45;color:#fff;font:inherit;font-weight:700;cursor:pointer}.wrap{width:min(1100px,calc(100% - 28px));margin:30px auto 60px}.intro h1{margin:6px 0;color:#064331}.intro p{color:#607267;line-height:1.7}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px}.panel{background:#fff;border:1px solid #dce7df;border-radius:18px;padding:20px;box-shadow:0 8px 28px #153d2810}.panel h2{margin:0 0 15px}.field{display:grid;gap:6px;margin:12px 0}.field label{font-weight:700}.field input,.field select{width:100%;min-height:44px;padding:9px 11px;border:1px solid #d5e1d8;border-radius:10px;background:#fff;color:#173b2e;font:inherit}.students{display:grid;gap:8px;margin:14px 0}.student{display:grid;grid-template-columns:1fr 130px;align-items:center;gap:10px;padding:10px;border:1px solid #e3ebe5;border-radius:11px}.student small{display:block;color:#6b7c72}.student select{min-height:38px;border:1px solid #d5e1d8;border-radius:8px;padding:5px}.msg{min-height:25px;color:#176b48;font-size:.9rem}.msg.error{color:#a12e2e}.hint{color:#6a7b70;font-size:.88rem;line-height:1.6}@media(max-width:760px){.grid{grid-template-columns:1fr}.student{grid-template-columns:1fr 112px}.top{padding:12px 14px}}
+</style>
+</head>
+<body>
+<header class="top"><a href="teacher-dashboard.html">← শিক্ষক ড্যাশবোর্ড</a><strong>একাডেমিক ডেস্ক</strong><button id="logoutBtn" type="button">লগআউট</button></header>
+<main class="wrap">
+<section class="intro"><span>TEACHER WORKSPACE</span><h1>উপস্থিতি ও ফলাফল ব্যবস্থাপনা</h1><p id="teacherMeta">আপনার অনুমোদিত শ্রেণির তথ্য লোড হচ্ছে…</p></section>
+<div class="grid">
+<section class="panel">
+<h2>দৈনিক উপস্থিতি</h2>
+<div class="field"><label for="attendanceClass">শ্রেণি</label><select id="attendanceClass"></select></div>
+<div class="field"><label for="attendanceDate">তারিখ</label><input id="attendanceDate" type="date"></div>
+<div id="attendanceStudents" class="students"><p class="hint">শিক্ষার্থী তালিকা লোড হচ্ছে…</p></div>
+<button id="saveAttendance" class="action" type="button">উপস্থিতি সংরক্ষণ</button>
+<p id="attendanceMessage" class="msg" role="status"></p>
+</section>
+<section class="panel">
+<h2>পরীক্ষার নম্বর / ফলাফল</h2>
+<div class="field"><label for="resultClass">শ্রেণি</label><select id="resultClass"></select></div>
+<div class="field"><label for="resultStudent">শিক্ষার্থী</label><select id="resultStudent"><option value="">শ্রেণি নির্বাচন করুন</option></select></div>
+<div class="field"><label for="resultSubject">বিষয়</label><select id="resultSubject"></select></div>
+<div class="field"><label for="examType">পরীক্ষার নাম</label><input id="examType" maxlength="80" placeholder="যেমন: মাসিক পরীক্ষা"></div>
+<div class="field"><label for="resultValue">প্রাপ্ত নম্বর / গ্রেড</label><input id="resultValue" maxlength="40" placeholder="যেমন: ৮৫ / A+"></div>
+<button id="saveResult" class="action" type="button">ফলাফল সংরক্ষণ</button>
+<p id="resultMessage" class="msg" role="status"></p>
+<p class="hint">শিক্ষক শুধু নিজের জন্য অনুমোদিত শ্রেণির শিক্ষার্থীদের উপস্থিতি ও ফলাফল সংরক্ষণ করতে পারবেন। প্রকাশিত ফলাফল শিক্ষার্থীর নিজস্ব লগইনে দেখা যাবে।</p>
+</section>
+</div>
+</main>
+<script type="module" src="teacher-academics.js"></script>
+</body></html>
