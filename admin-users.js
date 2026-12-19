@@ -94,6 +94,35 @@ async function loadTeachers() {
   }
 }
 
+document.getElementById("adminAccountForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const name = document.getElementById("adminNameInput").value.trim();
+  const email = document.getElementById("adminEmailInput").value.trim();
+  const button = document.getElementById("createAdminButton");
+  button.disabled = true;
+  try {
+    await httpsCallable(functions, "createAdminAccount")({ name, email });
+    try {
+      await sendPasswordResetEmail(auth, email);
+      message(document.getElementById("adminFormMessage"), "নতুন Admin অ্যাকাউন্ট তৈরি হয়েছে এবং পাসওয়ার্ড সেট করার ইমেইল পাঠানো হয়েছে।");
+    } catch (emailError) {
+      console.error("Admin setup email failed:", emailError);
+      message(document.getElementById("adminFormMessage"), "Admin অ্যাকাউন্ট তৈরি হয়েছে, কিন্তু ইমেইল পাঠানো যায়নি। Firebase Authentication ইমেইল সেটিং পরীক্ষা করুন।", true);
+    }
+    event.target.reset();
+  } catch (error) {
+    console.error("Admin account creation failed:", error);
+    const text = error.code === "functions/already-exists"
+      ? "এই ইমেইলে আগে থেকেই Firebase অ্যাকাউন্ট রয়েছে।"
+      : error.code === "functions/permission-denied"
+        ? "শুধু সক্রিয় Admin নতুন Admin তৈরি করতে পারবেন।"
+        : "Admin অ্যাকাউন্ট তৈরি করা যায়নি। Firebase Functions deployment ও billing যাচাই করুন।";
+    message(document.getElementById("adminFormMessage"), text, true);
+  } finally {
+    button.disabled = false;
+  }
+});
+
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   const payload = {
