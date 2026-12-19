@@ -107,8 +107,9 @@ exports.createAdminAccount = onCall(async (request) => {
     throw new HttpsError("internal", "নতুন Admin অ্যাকাউন্ট তৈরি করা যায়নি।");
   }
 
+  const adminRef = db.collection("admins").doc(createdUser.uid);
   try {
-    await db.collection("admins").doc(createdUser.uid).create({
+    await adminRef.create({
       uid: createdUser.uid,
       name,
       email,
@@ -121,6 +122,9 @@ exports.createAdminAccount = onCall(async (request) => {
     const adminUser = await auth.getUser(createdUser.uid);
     await auth.setCustomUserClaims(createdUser.uid, { ...(adminUser.customClaims || {}), admin: true });
   } catch (error) {
+    await adminRef.delete().catch((cleanupError) => {
+      console.error("Admin role rollback failed:", cleanupError);
+    });
     await auth.deleteUser(createdUser.uid).catch((cleanupError) => {
       console.error("Admin account rollback failed:", cleanupError);
     });
