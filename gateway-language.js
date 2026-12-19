@@ -26,7 +26,7 @@ while(walker.nextNode()){
 const button=document.getElementById("gatewayLanguage");
 function setLanguage(lang){
  document.documentElement.lang=lang;
- nodes.forEach(({node,pair,original})=>{node.textContent=lang==="en"?original.replace(pair[0],pair[1]):original;});
+ nodes.forEach(({node,pair,original})=>{node.textContent=lang==="en"?(pair[0]===""?pair[1]:original.replace(pair[0],pair[1])):original;});
  button.textContent=lang==="en"?"বাংলা":"English";
  button.setAttribute("aria-label",lang==="en"?"বাংলায় দেখুন":"View in English");
  try{localStorage.setItem("campusGatewayLanguage",lang);}catch{}
