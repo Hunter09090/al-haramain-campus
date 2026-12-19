@@ -1,77 +1,38 @@
 /* =========================================================
    PUBLIC TEACHER DIRECTORY
-   Reads the existing Firestore "teachers" collection.
+   The verified register is the primary source. Firestore is
+   optional and may add records, but can never hide the register.
 ========================================================= */
 "use strict";
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", initTeacherDirectory);
+
+async function initTeacherDirectory() {
   const list = document.getElementById("teacherList");
   const emptyState = document.getElementById("teacherEmpty");
   const count = document.getElementById("teacherCount");
   const search = document.getElementById("teacherSearch");
   const filterButtons = document.querySelectorAll(".teacher-filter-btn");
 
-  if (!list || typeof db === "undefined") {
-    if (list) list.textContent = "শিক্ষকদের তথ্য লোড করা যাচ্ছে না। পরে আবার চেষ্টা করুন।";
-    return;
-  }
+  if (!list) return;
 
   let teachers = [];
   let activeFilter = "all";
 
-  /* Only active teachers should appear on the public directory. */
-  function isActiveTeacher(data) {
-    const status = String(data.status || "active").trim().toLowerCase();
-    return ["active", "অ্যাক্টিভ", "সক্রিয়", "সক্রিয়"].includes(status);
+  function normalize(value) {
+    return String(value || "").trim().toLocaleLowerCase("bn");
   }
 
   function safeImageUrl(value) {
     try {
-      const url = new URL(String(value || ""));
+      const url = new URL(String(value || ""), window.location.href);
       return url.protocol === "https:" ? url.href : "";
     } catch {
       return "";
     }
   }
 
-  function createTeacherCard(data) {
-    const card = document.createElement("article");
-    card.className = "teacher-card";
-
-    const photoWrap = document.createElement("div");
-    photoWrap.className = "teacher-card-photo";
-
-    const imageUrl = safeImageUrl(data.image);
-    if (imageUrl) {
-      const image = document.createElement("img");
-      image.src = imageUrl;
-      image.alt = data.name ? `${data.name} - শিক্ষক` : "শিক্ষকের ছবি";
-      image.loading = "lazy";
-      image.referrerPolicy = "no-referrer";
-      image.addEventListener("error", () => {
-        photoWrap.replaceChildren(createTeacherPlaceholder());
-      }, { once: true });
-      photoWrap.appendChild(image);
-    } else {
-      photoWrap.appendChild(createTeacherPlaceholder());
-    }
-
-    const content = document.createElement("div");
-    content.className = "teacher-card-content";
-
-    const name = document.createElement("h3");
-    name.textContent = data.name || "শিক্ষক";
-
-    const designation = document.createElement("p");
-    designation.className = "teacher-designation";
-    designation.textContent = data.designation || "শিক্ষকমণ্ডলী";
-
-    content.append(name, designation);
-    card.append(photoWrap, content);
-    return card;
-  }
-
-  function createTeacherPlaceholder() {
+  function createPlaceholder() {
     const placeholder = document.createElement("div");
     placeholder.className = "teacher-photo-placeholder";
     placeholder.setAttribute("aria-hidden", "true");
@@ -79,31 +40,76 @@ document.addEventListener("DOMContentLoaded", () => {
     return placeholder;
   }
 
-  function renderTeachers() {
-    const keyword = (search?.value || "").trim().toLocaleLowerCase("bn");
-    const visibleTeachers = teachers.filter((teacher) => {
-      const department = String(teacher.department || "").toLocaleLowerCase("bn");
-      const designationText = String(teacher.designation || "").toLocaleLowerCase("bn");
-      const searchable = [
-        teacher.name,
-        teacher.designation,
-        teacher.department
-      ].join(" ").toLocaleLowerCase("bn");
+  function createTeacherCard(teacher) {
+    const card = document.createElement("article");
+    card.className = "teacher-card";
 
-      // Match department filters against both department and designation.
-      const filterText = department + " " + designationText;
-      const matchesFilter = activeFilter === "all" || filterText.includes(activeFilter.toLocaleLowerCase("bn"));
+    const photo = document.createElement("div");
+    photo.className = "teacher-card-photo";
+    const imageUrl = safeImageUrl(teacher.image || teacher.photoUrl);
+
+    if (imageUrl) {
+      const image = document.createElement("img");
+      image.src = imageUrl;
+      image.alt = (teacher.name || "শিক্ষক") + " - ছবি";
+      image.loading = "lazy";
+      image.addEventListener("error", () => photo.replaceChildren(createPlaceholder()), { once: true });
+      photo.appendChild(image);
+    } else {
+      photo.appendChild(createPlaceholder());
+    }
+
+    const content = document.createElement("div");
+    content.className = "teacher-card-content";
+
+    const name = document.createElement("h3");
+    name.textContent = teacher.name || "নাম উল্লেখ নেই";
+
+    const designation = document.createElement("p");
+    designation.className = "teacher-designation";
+    designation.textContent = teacher.designation || "শিক্ষকমণ্ডলী";
+
+    content.append(name, designation);
+    card.append(photo, content);
+    return card;
+  }
+
+  function renderTeachers() {
+    const keyword = normalize(search ? search.value : "");
+    const visible = teachers.filter((teacher) => {
+      const designation = normalize(teacher.designation);
+      const department = normalize(teacher.department);
+      const searchable = normalize([teacher.name, teacher.designation, teacher.department].join(" "));
+      const matchesFilter = activeFilter === "all" ||
+        (activeFilter === "নূরানী" && (designation.includes("নূরানী") || designation.includes("নুরানি"))) ||
+        designation.includes(normalize(activeFilter)) ||
+        department.includes(normalize(activeFilter));
       return matchesFilter && searchable.includes(keyword);
     });
 
     list.replaceChildren();
-    visibleTeachers.forEach((teacher) => list.appendChild(createTeacherCard(teacher)));
+    visible.forEach((teacher) => list.appendChild(createTeacherCard(teacher)));
 
-    if (emptyState) emptyState.style.display = visibleTeachers.length ? "none" : "block";
-    if (count) count.textContent = teachers.length.toLocaleString("bn-BD");
+    if (emptyState) emptyState.style.display = visible.length ? "none" : "block";
+    if (count) count.textContent = String(teachers.length);
   }
 
-  search?.addEventListener("input", renderTeachers);
+  function mergeTeachers(records) {
+    const byId = new Map();
+    records.forEach((teacher, index) => {
+      const name = String(teacher.name || "").trim();
+      if (!name) return;
+      const key = String(teacher.id || teacher.teacherId || (name + "|" + (teacher.designation || "")) || index);
+      byId.set(key, {
+        ...teacher,
+        name,
+        designation: String(teacher.designation || teacher.position || "শিক্ষকমণ্ডলী").trim()
+      });
+    });
+    return Array.from(byId.values());
+  }
+
+  if (search) search.addEventListener("input", renderTeachers);
 
   filterButtons.forEach((button) => {
     button.addEventListener("click", () => {
@@ -113,37 +119,40 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  /* Realtime updates keep the public list in sync with admin changes. */
-  // Use the live Firestore directory when it has records; otherwise load
-  // the verified starter list extracted from the supplied teacher register.
-  async function loadFallbackTeachers() {
-    try {
-      const response = await fetch("teachers-data.json", { cache: "no-store" });
-      if (!response.ok) throw new Error("Teacher data request failed.");
-      const data = await response.json();
-      teachers = data.filter(isActiveTeacher);
-      renderTeachers();
-    } catch (error) {
-      console.error("Teacher fallback load failed:", error);
-      list.textContent = "শিক্ষকদের তথ্য এখন লোড করা যাচ্ছে না।";
+  // Load the complete teacher register first. This works even if Firebase
+  // is unavailable, blocked, or its publicTeachers collection is empty.
+  try {
+    const response = await fetch("./teachers-data.json?v=2", { cache: "no-store" });
+    if (!response.ok) throw new Error("teachers-data.json HTTP " + response.status);
+    const register = await response.json();
+    if (!Array.isArray(register) || register.length === 0) {
+      throw new Error("Teacher register is empty or invalid.");
     }
+
+    teachers = mergeTeachers(register);
+    renderTeachers();
+  } catch (error) {
+    console.error("Could not load the teacher register:", error);
+    list.textContent = "শিক্ষকদের তালিকা লোড করা যায়নি। অনুগ্রহ করে পেজটি রিফ্রেশ করুন।";
+    return;
   }
 
-  db.collection("publicTeachers")
-    // Sheets-synced documents may not contain createdAt, so avoid orderBy.
-    .onSnapshot((snapshot) => {
-      const liveTeachers = snapshot.docs
-        .map((document) => document.data())
-        .filter(isActiveTeacher);
-
-      if (liveTeachers.length) {
-        teachers = liveTeachers;
-        renderTeachers();
-      } else {
-        loadFallbackTeachers();
-      }
-    }, (error) => {
-      console.error("Teacher directory load failed:", error);
-      loadFallbackTeachers();
-    });
-});
+  // Firestore is an optional live source. Merge its records into the
+  // register instead of replacing the register with an empty/partial list.
+  try {
+    if (typeof db !== "undefined" && db && db.collection) {
+      db.collection("publicTeachers").onSnapshot((snapshot) => {
+        const liveRecords = snapshot.docs.map((doc) => ({
+          id: doc.id,
+          ...doc.data()
+        }));
+        if (liveRecords.length) {
+          teachers = mergeTeachers(teachers.concat(liveRecords));
+          renderTeachers();
+        }
+      }, (error) => console.warn("Optional teacher live-sync unavailable:", error));
+    }
+  } catch (error) {
+    console.warn("Optional Firestore teacher sync unavailable:", error);
+  }
+}
