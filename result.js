@@ -46,7 +46,8 @@ function renderResult(data){
   addResultItem(grid,"শ্রেণি",data.className);
   addResultItem(grid,"শিক্ষাবর্ষ",data.academicYear);
   addResultItem(grid,"পরীক্ষা",data.examType);
-  addResultItem(grid,"ফলাফল",data.result||data.grade||data.gpa);
+  addResultItem(grid,"বিষয়",data.subject);
+  addResultItem(grid,"ফলাফল",data.resultValue||data.result||data.grade||data.gpa);
   card.append(title,grid);
   output.replaceChildren(card);
 }
