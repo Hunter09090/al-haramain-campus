@@ -9,6 +9,7 @@ service cloud.firestore {
 
     function isAdmin() {
       return signedIn()
+        && request.auth.token.email_verified == true
         && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
         && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'admin'
         && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.status == 'active';
@@ -16,12 +17,14 @@ service cloud.firestore {
 
     function isActiveTeacher() {
       return signedIn()
+        && request.auth.token.email_verified == true
         && exists(/databases/$(database)/documents/teacherAccounts/$(request.auth.uid))
         && get(/databases/$(database)/documents/teacherAccounts/$(request.auth.uid)).data.status == 'active';
     }
 
     function isActiveStudent() {
       return signedIn()
+        && request.auth.token.email_verified == true
         && exists(/databases/$(database)/documents/students/$(request.auth.uid))
         && get(/databases/$(database)/documents/students/$(request.auth.uid)).data.status == 'active';
     }
@@ -86,7 +89,7 @@ service cloud.firestore {
     }
 
     match /admins/{uid} {
-      allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow get: if signedIn() && request.auth.token.email_verified == true && (request.auth.uid == uid || isAdmin());
       allow list: if isAdmin();
       // Existing Admins may grant/revoke another already-created Auth UID.
       // The first Admin must be seeded once by the project owner in Firebase Console.
@@ -262,6 +265,7 @@ service cloud.firestore {
     // Document ID format: {guardianUid}_{studentUid}.
     match /guardianLinks/{linkId} {
       allow get, list: if signedIn()
+        && request.auth.token.email_verified == true
         && (isAdmin() || resource.data.guardianUid == request.auth.uid);
       allow create, update: if isAdmin()
         && request.resource.data.keys().hasOnly([
@@ -289,6 +293,7 @@ service cloud.firestore {
 
     function isLinkedGuardian(studentUid) {
       return signedIn()
+        && request.auth.token.email_verified == true
         && exists(/databases/$(database)/documents/guardianLinks/$(request.auth.uid + '_' + studentUid))
         && get(/databases/$(database)/documents/guardianLinks/$(request.auth.uid + '_' + studentUid)).data.guardianUid == request.auth.uid
         && get(/databases/$(database)/documents/guardianLinks/$(request.auth.uid + '_' + studentUid)).data.studentUid == studentUid
@@ -329,7 +334,7 @@ service cloud.firestore {
 
     // A teacher can read only their own minimal, server-provisioned profile.
     match /teacherAccounts/{uid} {
-      allow get: if signedIn() && request.auth.uid == uid;
+      allow get: if isActiveTeacher() && request.auth.uid == uid;
       allow list: if isAdmin();
       allow create: if isAdmin()
         && request.resource.data.keys().hasOnly([
