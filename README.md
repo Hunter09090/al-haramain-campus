@@ -47,15 +47,13 @@ The professional information architecture and shared visual foundation are docum
 
 ## Firebase security
 
-Read [FIREBASE_SECURITY_SETUP.md](FIREBASE_SECURITY_SETUP.md) before using the new Admin modules.
+Read [FIREBASE_AUTH_DEPLOYMENT_GUIDE.md](FIREBASE_AUTH_DEPLOYMENT_GUIDE.md) before enabling Admin and Teacher account management.
 
-- Admin access requires a manually provisioned `admins/{uid}` document.
-- Public content collections are readable by visitors and writable only by admins.
-- Admission forms can submit applications; only admins can read or manage them.
-- Public student ID cards use `publicStudentCards` and contain only limited display fields.
-- The private `students` collection is admin-only.
-
-GitHub Pages does **not** publish Firestore security rules. Publish `firestore.rules` separately in Firebase Console or with the Firebase CLI.
+- The first Admin role is initialized by a UID-restricted server-side bootstrap.
+- Teachers are created and activated/deactivated from the Admin workspace using Cloud Functions.
+- Role documents are never created by public browser code.
+- Public content remains readable while private student, teacher and admissions records stay Admin-only.
+- GitHub Pages publishes static website files only. Firebase Functions and Firestore Rules must be deployed separately.
 
 ## Root-level key files
 
