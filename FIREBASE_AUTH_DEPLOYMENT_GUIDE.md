@@ -6,9 +6,11 @@ This project intentionally uses **no Cloud Functions, no paid backend, and no Bl
 
 1. In Firebase Console, enable **Authentication → Sign-in method → Email/Password**.
 2. Ensure the designated first Admin Email/Password user already exists under Authentication → Users and verify that email.
-3. Publish the rules from this repository:
+3. From the repository root, publish the rules to the named Firebase project:
    ```bash
-   firebase deploy --only firestore:rules
+   npm install -g firebase-tools
+   firebase login
+   firebase deploy --only firestore:rules --project al-haramain-digital-campus
    ```
    Firestore Rules deployment does not require Cloud Functions or Blaze billing.
 4. Sign in at `admin.html` with the designated first Admin account. The page will show **প্রথম Admin অনুমোদন চালু করুন** only for that fixed, verified UID. Press it once to create the first `admins/{UID}` role document.
@@ -42,7 +44,7 @@ If an email already has an Auth account, enter that account's UID rather than cr
 ## Publishing
 
 - Merge the website pull request into `main` to publish static files through GitHub Pages.
-- Publish Firestore Rules separately with `firebase deploy --only firestore:rules`.
+- Publish Firestore Rules separately with `firebase deploy --only firestore:rules --project al-haramain-digital-campus`.
 - GitHub Pages does not deploy Firestore Rules automatically.
 - No Firebase Functions deployment is required or configured.
 
