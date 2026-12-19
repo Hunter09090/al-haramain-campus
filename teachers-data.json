@@ -1,0 +1,106 @@
+[
+  {
+    "id": "T-0001",
+    "name": "মোহাম্মদ জুনাইদ বোগদাদি",
+    "designation": "প্রতিষ্ঠাতা, পরিচালক",
+    "department": "শিক্ষকমণ্ডলী",
+    "status": "Active",
+    "image": ""
+  },
+  {
+    "id": "T-0002",
+    "name": "জামাল আহমদ রেজভী",
+    "designation": "প্রধান শিক্ষক",
+    "department": "শিক্ষকমণ্ডলী",
+    "status": "Active",
+    "image": ""
+  },
+  {
+    "id": "T-0003",
+    "name": "মোঃ নেজাম উদ্দীন",
+    "designation": "প্রধান শিক্ষক (নূরানী)",
+    "department": "শিক্ষকমণ্ডলী",
+    "status": "Active",
+    "image": ""
+  },
+  {
+    "id": "T-0004",
+    "name": "মুহাম্মদ নোমান",
+    "designation": "পরীক্ষা নিয়ন্ত্রক",
+    "department": "শিক্ষকমণ্ডলী",
+    "status": "Active",
+    "image": ""
+  },
+  {
+    "id": "T-0005",
+    "name": "নুরুল কবির",
+    "designation": "নুরানি মোয়াল্লেম",
+    "department": "শিক্ষকমণ্ডলী",
+    "status": "Active",
+    "image": ""
+  },
+  {
+    "id": "T-0006",
+    "name": "মোঃ কামাল",
+    "designation": "নুরানি মোয়াল্লেম",
+    "department": "শিক্ষকমণ্ডলী",
+    "status": "Active",
+    "image": ""
+  },
+  {
+    "id": "T-0007",
+    "name": "ফারহানা ইয়াসমিন হেনা",
+    "designation": "সহকারী শিক্ষক",
+    "department": "শিক্ষকমণ্ডলী",
+    "status": "Active",
+    "image": ""
+  },
+  {
+    "id": "T-0008",
+    "name": "তারেকুর রহমান",
+    "designation": "সহকারী শিক্ষক",
+    "department": "শিক্ষকমণ্ডলী",
+    "status": "Active",
+    "image": ""
+  },
+  {
+    "id": "T-0009",
+    "name": "মোঃ মনিরুল ইসলাম",
+    "designation": "নুরানি মোয়াল্লেম",
+    "department": "শিক্ষকমণ্ডলী",
+    "status": "Active",
+    "image": ""
+  },
+  {
+    "id": "T-0010",
+    "name": "আকতার হোসেন",
+    "designation": "সহকারী শিক্ষক",
+    "department": "শিক্ষকমণ্ডলী",
+    "status": "Active",
+    "image": ""
+  },
+  {
+    "id": "T-0011",
+    "name": "আয়েশা সিদ্দিকা তোফা",
+    "designation": "সহকারী শিক্ষক",
+    "department": "শিক্ষকমণ্ডলী",
+    "status": "Active",
+    "image": ""
+  },
+  {
+    "id": "T-0012",
+    "name": "মোঃ খাইরুল আমিন খান",
+    "designation": "নুরানি মোয়াল্লেম",
+    "department": "শিক্ষকমণ্ডলী",
+    "status": "Active",
+    "image": ""
+  },
+  {
+    "id": "T-0013",
+    "name": "নুরুল কবির",
+    "designation": "দপ্তরী",
+    "department": "শিক্ষকমণ্ডলী",
+    "status": "Active",
+    "image": ""
+  }
+]
