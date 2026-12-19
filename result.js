@@ -1,7 +1,7 @@
 /* Authenticated student result lookup */
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
-import { getFirestore, collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+import { getFirestore, collection, getDocs, query, where, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
 const firebaseConfig={
   apiKey:"AIzaSyDYKfabHaqiUrX7__NT-M1IwOREXlX9IBA",
@@ -80,9 +80,23 @@ form.addEventListener("submit",async event=>{
   }
 });
 
-onAuthStateChanged(auth,user=>{
+onAuthStateChanged(auth,async user=>{
   currentUser=user;
   loginNotice.hidden=Boolean(user);
   form.hidden=!user;
-  if(user)document.getElementById("resultUser").textContent=user.email||"সাইন ইন করা শিক্ষার্থী";
+  if(!user)return;
+  document.getElementById("resultUser").textContent=user.email||"সাইন ইন করা শিক্ষার্থী";
+  try{
+    const profile=await getDoc(doc(db,"students",user.uid));
+    if(profile.exists()&&profile.data().status==="active"){
+      const data=profile.data(),classSelect=document.getElementById("resultClass");
+      const classValue=String(data.className||"").trim();
+      if(classValue&&!Array.from(classSelect.options).some(option=>option.value===classValue)){
+        const option=document.createElement("option");option.value=classValue;option.textContent=classValue;classSelect.append(option);
+      }
+      if(classValue)classSelect.value=classValue;
+      document.getElementById("resultYear").value=data.academicYear||"";
+      document.getElementById("resultRoll").value=data.roll||"";
+    }
+  }catch(error){console.warn("Student profile could not prefill result filters:",error);}
 });
