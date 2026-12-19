@@ -159,6 +159,39 @@ form.addEventListener("submit", async (event) => {
   }
 });
 
+document.getElementById("studentAccessForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const uid = document.getElementById("studentUidInput").value.trim();
+  const payload = {
+    uid,
+    name: document.getElementById("studentNameInput").value.trim(),
+    email: document.getElementById("studentEmailInput").value.trim().toLowerCase(),
+    roll: document.getElementById("studentRollInput").value.trim(),
+    className: document.getElementById("studentClassInput").value.trim(),
+    academicYear: document.getElementById("studentYearInput").value.trim(),
+    status: "active",
+    createdAt: serverTimestamp()
+  };
+  const button = document.getElementById("saveStudentAccess");
+  const target = document.getElementById("studentAccessMessage");
+  button.disabled = true;
+  try {
+    if (!uid || uid.length > 128) throw new Error("INVALID_UID");
+    const ref = doc(db, "students", uid);
+    const existing = await getDoc(ref);
+    if (existing.exists()) throw new Error("ROLE_EXISTS");
+    await setDoc(ref, payload);
+    message(target, "শিক্ষার্থী পোর্টাল অনুমতি সংরক্ষণ হয়েছে। শিক্ষার্থী এখন নিজের অ্যাকাউন্ট দিয়ে প্রবেশ করতে পারবে।");
+    event.target.reset();
+  } catch (error) {
+    console.error("Student role provisioning failed:", error);
+    const text = error.message === "ROLE_EXISTS" ? "এই UID-তে আগে থেকেই শিক্ষার্থী রেকর্ড আছে।"
+      : error.message === "INVALID_UID" ? "সঠিক Firebase Auth UID দিন।"
+      : "শিক্ষার্থী অনুমতি সংরক্ষণ করা যায়নি। Firestore Rules প্রকাশ ও UID পরীক্ষা করুন।";
+    message(target, text, true);
+  } finally { button.disabled = false; }
+});
+
 document.getElementById("logoutBtn").addEventListener("click", async () => {
   await signOut(auth);
   location.replace("admin.html");
