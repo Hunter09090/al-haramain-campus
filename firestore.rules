@@ -80,7 +80,7 @@ service cloud.firestore {
     }
 
     match /admins/{uid} {
-      allow get: if signedIn() && request.auth.uid == uid;
+      allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
       allow list: if isAdmin();
       // Existing Admins may grant/revoke another already-created Auth UID.
       // The first Admin must be seeded once by the project owner in Firebase Console.
