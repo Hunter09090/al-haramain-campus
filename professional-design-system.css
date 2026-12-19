@@ -92,3 +92,15 @@ body.bg-emerald-900 button{border-radius:12px!important;background:var(--campus-
 .public-language-toggle{flex-shrink:0;border:1px solid var(--campus-border);border-radius:999px;padding:8px 12px;background:var(--campus-surface);color:var(--campus-brand);font-weight:700;cursor:pointer;min-height:40px}
 .public-language-toggle:hover{background:var(--campus-brand-soft)}
 @media(max-width:600px){.header-inner{gap:8px}.header-inner .brand{min-width:0;flex:1}.header-inner .brand-text{min-width:0;overflow-wrap:anywhere}.public-language-toggle{padding:6px 9px;font-size:.8rem}.header-inner .header-whatsapp span{display:none}}
+
+/* Desktop masthead: institution identity above the navigation. */
+@media (min-width: 901px){
+ .site-header .header-inner{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 16px;padding-block:12px 0;min-height:0}
+ .site-header .header-inner .brand{flex:0 0 100%;justify-content:center;gap:14px;text-align:left;order:0}
+ .site-header .brand-logo{width:64px;height:64px;flex:0 0 64px}
+ .site-header .brand-text strong{font-size:clamp(1.35rem,2.3vw,2rem);white-space:normal;line-height:1.3}
+ .site-header .brand-text span{font-size:.95rem;white-space:normal}
+ .site-header .main-nav{order:1;flex:1 1 auto;justify-content:center;flex-wrap:wrap;gap:8px 18px;position:static;box-shadow:none}
+ .site-header .header-whatsapp,.site-header .theme-toggle,.site-header .public-language-toggle{order:2}
+ .site-header .header-inner .main-nav .nav-link{white-space:nowrap}
+}
