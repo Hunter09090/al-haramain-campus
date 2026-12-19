@@ -7,7 +7,7 @@ const $=id=>document.getElementById(id);let teacher=null,attendanceStudents=[],r
 function msg(id,text,error=false){$(id).textContent=text;$(id).classList.toggle("error",error)}
 function fillClasses(){["attendanceClass","resultClass"].forEach(id=>{$(id).replaceChildren(...teacher.allowedClasses.map(name=>{const o=document.createElement("option");o.value=name;o.textContent=name;return o;}));});}
 async function loadStudents(className, updateAttendance=true, updateResults=true){
- const snap=await getDocs(query(collection(db,"students"),where("className","==",className)));
+ const snap=await getDocs(query(collection(db,"students"),where("className","==",className),where("status","==","active")));
  const loaded=snap.docs.map(d=>({uid:d.id,...d.data()})).filter(s=>s.status!=="inactive");
  if(updateAttendance){attendanceStudents=loaded;$("attendanceStudents").replaceChildren();}
  if(updateResults){resultStudents=loaded;$("resultStudent").replaceChildren();const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="শিক্ষার্থী নির্বাচন করুন";$("resultStudent").append(placeholder);}
