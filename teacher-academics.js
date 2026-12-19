@@ -11,7 +11,7 @@ async function loadStudents(className, updateAttendance=true, updateResults=true
  const loaded=snap.docs.map(d=>({uid:d.id,...d.data()})).filter(s=>s.status!=="inactive");
  if(updateAttendance){attendanceStudents=loaded;$("attendanceStudents").replaceChildren();}
  if(updateResults){resultStudents=loaded;$("resultStudent").replaceChildren();const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="শিক্ষার্থী নির্বাচন করুন";$("resultStudent").append(placeholder);}
- students.forEach(s=>{
+ loaded.forEach(s=>{
   if(updateAttendance){const row=document.createElement("label");row.className="student";
   const info=document.createElement("span");info.textContent=s.name||"শিক্ষার্থী";const small=document.createElement("small");small.textContent="রোল: "+(s.roll||"—");info.append(small);
   const select=document.createElement("select");select.dataset.uid=s.uid;select.setAttribute("aria-label",(s.name||"শিক্ষার্থী")+" উপস্থিতি");
