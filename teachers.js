@@ -66,11 +66,7 @@ document.addEventListener("DOMContentLoaded", () => {
     designation.className = "teacher-designation";
     designation.textContent = data.designation || "শিক্ষকমণ্ডলী";
 
-    const department = document.createElement("span");
-    department.className = "teacher-department";
-    department.textContent = data.department || "সাধারণ বিভাগ";
-
-    content.append(name, designation, department);
+    content.append(name, designation);
     card.append(photoWrap, content);
     return card;
   }
@@ -87,13 +83,16 @@ document.addEventListener("DOMContentLoaded", () => {
     const keyword = (search?.value || "").trim().toLocaleLowerCase("bn");
     const visibleTeachers = teachers.filter((teacher) => {
       const department = String(teacher.department || "").toLocaleLowerCase("bn");
+      const designationText = String(teacher.designation || "").toLocaleLowerCase("bn");
       const searchable = [
         teacher.name,
         teacher.designation,
         teacher.department
       ].join(" ").toLocaleLowerCase("bn");
 
-      const matchesFilter = activeFilter === "all" || department.includes(activeFilter.toLocaleLowerCase("bn"));
+      // Match department filters against both department and designation.
+      const filterText = department + " " + designationText;
+      const matchesFilter = activeFilter === "all" || filterText.includes(activeFilter.toLocaleLowerCase("bn"));
       return matchesFilter && searchable.includes(keyword);
     });
 
@@ -115,20 +114,36 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   /* Realtime updates keep the public list in sync with admin changes. */
+  // Use the live Firestore directory when it has records; otherwise load
+  // the verified starter list extracted from the supplied teacher register.
+  async function loadFallbackTeachers() {
+    try {
+      const response = await fetch("teachers-data.json", { cache: "no-store" });
+      if (!response.ok) throw new Error("Teacher data request failed.");
+      const data = await response.json();
+      teachers = data.filter(isActiveTeacher);
+      renderTeachers();
+    } catch (error) {
+      console.error("Teacher fallback load failed:", error);
+      list.textContent = "শিক্ষকদের তথ্য এখন লোড করা যাচ্ছে না।";
+    }
+  }
+
   db.collection("publicTeachers")
     // Sheets-synced documents may not contain createdAt, so avoid orderBy.
     .onSnapshot((snapshot) => {
-      teachers = snapshot.docs
+      const liveTeachers = snapshot.docs
         .map((document) => document.data())
         .filter(isActiveTeacher);
-      renderTeachers();
+
+      if (liveTeachers.length) {
+        teachers = liveTeachers;
+        renderTeachers();
+      } else {
+        loadFallbackTeachers();
+      }
     }, (error) => {
       console.error("Teacher directory load failed:", error);
-      list.replaceChildren();
-      if (emptyState) {
-        emptyState.style.display = "block";
-        const message = emptyState.querySelector("p");
-        if (message) message.textContent = "শিক্ষকদের তথ্য এখন লোড করা যাচ্ছে না।";
-      }
+      loadFallbackTeachers();
     });
 });
