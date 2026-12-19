@@ -299,7 +299,7 @@ service cloud.firestore {
     // explicitly linked guardian may read. Admins and assigned teachers may record them.
     match /attendance/{recordId} {
       allow read: if isAdmin()
-        || (signedIn() && resource.data.studentUid == request.auth.uid)
+        || (isActiveStudent() && resource.data.studentUid == request.auth.uid)
         || isLinkedGuardian(resource.data.studentUid)
         || teacherCanManageClass(resource.data.className);
       allow create, update: if (isAdmin() || teacherCanManageClass(request.resource.data.className))
