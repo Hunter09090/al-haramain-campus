@@ -228,7 +228,8 @@ service cloud.firestore {
     // Students may read only results linked to their own Firebase Auth UID.
     match /results/{documentId} {
       allow read: if isAdmin()
-        || (signedIn() && resource.data.studentUid == request.auth.uid);
+        || (signedIn() && resource.data.studentUid == request.auth.uid)
+        || teacherCanManageClass(resource.data.className);
       allow create: if isAdmin() || teacherCanManageClass(request.resource.data.className);
       allow update: if isAdmin() || (
         teacherCanManageClass(resource.data.className)
@@ -246,7 +247,8 @@ service cloud.firestore {
     // Full student records are always private.
     match /students/{documentId} {
       allow get: if isAdmin() || (signedIn() && request.auth.uid == documentId);
-      allow list: if isAdmin();
+      // Teachers must query by an assigned class; student private records are not public.
+      allow list: if isAdmin() || teacherCanManageClass(resource.data.className);
       allow create, update, delete: if isAdmin();
     }
 
