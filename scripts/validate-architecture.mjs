@@ -14,8 +14,8 @@ const admin=read("admin.html"),adminJs=read("admin.js"),users=read("admin-users.
 if(!admin.includes("admin-sidebar")||!admin.includes("admin-workspace.css"))failures.push("Admin workspace shell is incomplete");
 if(admin.includes("googleLogin")||admin.includes("Login with Google")||adminJs.includes("GoogleAuthProvider")||adminJs.includes("signInWithPopup"))failures.push("Admin must not offer Google sign-in");
 if(adminJs.includes("getFunctions")||adminJs.includes("httpsCallable")||users.includes("getFunctions")||users.includes("httpsCallable"))failures.push("Paid Cloud Functions must not be required");
-if(!adminJs.includes('doc(db, "admins", user.uid)')||!adminJs.includes('data.role !== "admin"'))failures.push("Admin role verification is missing");
-if(!exists("admin-users.html")||!exists("admin-users.js")||!users.includes('doc(db, "teacherAccounts", uid)')||!users.includes('doc(db, "students", uid)'))failures.push("Free-tier role management is incomplete");
+if(!adminJs.includes('doc(db, "admins", user.uid)')||!adminJs.includes('data.role !== "admin"')||!adminJs.includes("FIRST_ADMIN_UID")||!adminJs.includes("bootstrapAdminButton"))failures.push("Admin role verification is missing");
+if(!exists("admin-users.html")||!exists("admin-users.js")||!users.includes('doc(db, "teacherAccounts", uid)')||!users.includes('doc(db, "students", uid)')||!users.includes("createUserWithEmailAndPassword"))failures.push("Free-tier role management is incomplete");
 if(!teacherJs.includes('doc(db,"teacherAccounts",credential.user.uid)')||!teacherJs.includes("TEACHER_NOT_APPROVED")||!read("student-login.js").includes("sendEmailVerification"))failures.push("Teacher account verification is missing");
 if(!teacherDash.includes("teacher-academics.html"))failures.push("Teacher dashboard does not link to academic desk");
 if(!read("stats.js").includes("departmentCount: 5")||!read("stats.js").includes("teacherCount: 13")||!read("stats.js").includes("studentCount: 400"))failures.push("Confirmed homepage statistics fallback is missing");
