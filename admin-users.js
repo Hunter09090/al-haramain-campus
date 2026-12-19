@@ -111,6 +111,7 @@ document.getElementById("adminAccountForm").addEventListener("submit", async (ev
     await setDoc(ref, { uid, name, email, role: "admin", status: "active", createdAt: serverTimestamp() });
     message(target, "Admin অনুমতি সফলভাবে সংরক্ষণ হয়েছে। ব্যবহারকারীকে এখন ইমেইল যাচাই করে Admin Login করতে বলুন।");
     event.target.reset();
+    await loadAdmins();
   } catch (error) {
     console.error("Admin role provisioning failed:", error);
     const text = error.message === "ROLE_EXISTS" ? "এই UID-তে আগে থেকেই Admin অনুমতি আছে।"
@@ -215,6 +216,7 @@ document.getElementById("studentAccessForm").addEventListener("submit", async (e
     await setDoc(ref, payload);
     message(target, "শিক্ষার্থী পোর্টাল অনুমতি সংরক্ষণ হয়েছে। শিক্ষার্থী এখন নিজের অ্যাকাউন্ট দিয়ে প্রবেশ করতে পারবে।");
     event.target.reset();
+    await loadStudents();
   } catch (error) {
     console.error("Student role provisioning failed:", error);
     const text = error.message === "ROLE_EXISTS" ? "এই UID-তে আগে থেকেই শিক্ষার্থী রেকর্ড আছে।"
@@ -242,6 +244,8 @@ onAuthStateChanged(auth, async (user) => {
       return;
     }
     await loadTeachers();
+    await loadAdmins();
+    await loadStudents();
   } catch (error) {
     console.error("Admin role check failed:", error);
     await signOut(auth);
