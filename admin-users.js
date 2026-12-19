@@ -140,19 +140,20 @@ form.addEventListener("submit", async (event) => {
     if (!uid || uid.length > 128) throw new Error("INVALID_UID");
     const ref = doc(db, "teacherAccounts", uid);
     const existing = await getDoc(ref);
-    if (existing.exists()) throw new Error("ROLE_EXISTS");
-    await setDoc(ref, { ...payload, createdAt: serverTimestamp() });
+    const record = { ...payload, updatedAt: serverTimestamp() };
+    if (!existing.exists()) record.createdAt = serverTimestamp();
+    await setDoc(ref, record, { merge: true });
     await setDoc(doc(db, "publicTeachers", uid), {
       name: payload.name, designation: payload.designation,
       department: payload.department, status: "active",
       createdAt: serverTimestamp(), source: "admin-workspace"
     });
-    message(formMessage, "শিক্ষক পোর্টাল অনুমতি সংরক্ষণ হয়েছে। শিক্ষক এখন যাচাইকৃত ইমেইল ও পাসওয়ার্ড দিয়ে প্রবেশ করতে পারবেন।");
+    message(formMessage, "শিক্ষক পোর্টাল অনুমতি সংরক্ষণ হয়েছে। নতুন অনুমতি বা শ্রেণি/বিষয় পরিবর্তন কার্যকর হয়েছে।");
     form.reset();
     await loadTeachers();
   } catch (error) {
     console.error("Teacher role provisioning failed:", error);
-    const text = error.message === "ROLE_EXISTS" ? "এই UID-তে আগে থেকেই শিক্ষক অনুমতি আছে।"
+    const text = error.message === "ROLE_EXISTS" ? "এই UID-তে অনুমতি আপডেট করা যায়নি। তথ্য ও Firestore Rules পরীক্ষা করুন।"
       : error.message === "INVALID_UID" ? "সঠিক Firebase Auth UID দিন।"
       : "শিক্ষক অনুমতি সংরক্ষণ করা যায়নি। Firestore Rules প্রকাশ এবং UID পরীক্ষা করুন।";
     message(formMessage, text, true);
@@ -211,14 +212,15 @@ document.getElementById("studentAccessForm").addEventListener("submit", async (e
     if (!uid || uid.length > 128) throw new Error("INVALID_UID");
     const ref = doc(db, "students", uid);
     const existing = await getDoc(ref);
-    if (existing.exists()) throw new Error("ROLE_EXISTS");
-    await setDoc(ref, payload);
-    message(target, "শিক্ষার্থী পোর্টাল অনুমতি সংরক্ষণ হয়েছে। শিক্ষার্থী এখন নিজের অ্যাকাউন্ট দিয়ে প্রবেশ করতে পারবে।");
+    const record = { ...payload, updatedAt: serverTimestamp() };
+    if (!existing.exists()) record.createdAt = serverTimestamp();
+    await setDoc(ref, record, { merge: true });
+    message(target, "শিক্ষার্থী পোর্টাল তথ্য সংরক্ষণ হয়েছে। নতুন অনুমতি বা শ্রেণি/রোল পরিবর্তন কার্যকর হয়েছে।");
     event.target.reset();
     await loadStudents();
   } catch (error) {
     console.error("Student role provisioning failed:", error);
-    const text = error.message === "ROLE_EXISTS" ? "এই UID-তে আগে থেকেই শিক্ষার্থী রেকর্ড আছে।"
+    const text = error.message === "ROLE_EXISTS" ? "এই UID-তে শিক্ষার্থী তথ্য আপডেট করা যায়নি। তথ্য ও Firestore Rules পরীক্ষা করুন।"
       : error.message === "INVALID_UID" ? "সঠিক Firebase Auth UID দিন।"
       : "শিক্ষার্থী অনুমতি সংরক্ষণ করা যায়নি। Firestore Rules প্রকাশ ও UID পরীক্ষা করুন।";
     message(target, text, true);
