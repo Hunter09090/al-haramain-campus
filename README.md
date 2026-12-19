@@ -45,15 +45,16 @@ The professional information architecture and shared visual foundation are docum
 - The merge does **not** deploy Firestore Rules or change Firebase data. Teacher-specific role mapping, complete bilingual content, live Firebase end-to-end tests and full visual/device regression testing remain outstanding.
 - Do not treat the remaining items as completed merely because the website structure is now published.
 
-## Firebase security
+## Firebase security — free tier
 
-Read [FIREBASE_AUTH_DEPLOYMENT_GUIDE.md](FIREBASE_AUTH_DEPLOYMENT_GUIDE.md) before enabling Admin and Teacher account management.
+This project intentionally uses Firebase Authentication and Cloud Firestore only. No Cloud Functions, paid backend, or Blaze billing plan is required.
 
-- The first Admin role is initialized by a UID-restricted server-side bootstrap.
-- Teachers are created and activated/deactivated from the Admin workspace using Cloud Functions.
-- Role documents are never created by public browser code.
-- Public content remains readable while private student, teacher and admissions records stay Admin-only.
-- GitHub Pages publishes static website files only. Firebase Functions and Firestore Rules must be deployed separately.
+- The first Admin role is seeded once by the project owner in Firestore.
+- An active Admin can assign Admin, Teacher and Student roles to existing Firebase Auth UIDs from the Admin workspace.
+- Teacher permissions are limited to assigned classes; students and guardians can access only their own linked records.
+- Publish Firestore Rules separately with `firebase deploy --only firestore:rules`. GitHub Pages publishes static files only.
+
+Read [FIREBASE_AUTH_DEPLOYMENT_GUIDE.md](FIREBASE_AUTH_DEPLOYMENT_GUIDE.md) for the free-tier setup steps.
 
 ## Root-level key files
 
