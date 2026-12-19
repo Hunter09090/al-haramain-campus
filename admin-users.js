@@ -54,6 +54,8 @@ function makeTeacherRow(teacher) {
       await setDoc(doc(db, "publicTeachers", teacher.uid), { name: teacher.name || "শিক্ষক", designation: teacher.designation || "শিক্ষক", department: teacher.department || "সাধারণ", status: next, updatedAt: serverTimestamp() }, { merge: true });
       message(listMessage, "অ্যাকাউন্টের অবস্থা হালনাগাদ হয়েছে।");
       await loadTeachers();
+    await loadAdmins();
+    await loadStudents();
     } catch (error) {
       console.error("Teacher status update failed:", error);
       message(listMessage, "অ্যাকাউন্টের অবস্থা পরিবর্তন করা যায়নি। Firestore Rules প্রকাশ এবং Admin অনুমতি পরীক্ষা করুন।", true);
@@ -158,6 +160,36 @@ form.addEventListener("submit", async (event) => {
     createButton.textContent = "শিক্ষক অনুমতি সংরক্ষণ করুন";
   }
 });
+
+function makeSimpleRoleRow(item, roleType) {
+  const row=document.createElement("article");row.className="teacher";
+  const avatar=document.createElement("span");avatar.className="avatar";avatar.textContent=roleType==="admin"?"🛡️":"🎓";
+  const details=document.createElement("div");details.className="details";
+  const name=document.createElement("strong");name.textContent=item.name||item.email||item.uid;
+  const meta=document.createElement("small");meta.textContent=roleType==="student"?["রোল: "+(item.roll||"—"),item.className,item.email].filter(Boolean).join(" · "):(item.email||item.uid);
+  const status=document.createElement("span");const active=String(item.status||"").toLowerCase()==="active";status.className="status "+(active?"active":"inactive");status.textContent=active?"সক্রিয়":"নিষ্ক্রিয়";
+  details.append(name,meta,status);row.append(avatar,details);
+  if(!(roleType==="admin"&&item.uid===auth.currentUser?.uid)){
+   const toggle=document.createElement("button");toggle.type="button";toggle.className="secondary";toggle.textContent=active?"নিষ্ক্রিয় করুন":"সক্রিয় করুন";
+   toggle.addEventListener("click",async()=>{toggle.disabled=true;try{await updateDoc(doc(db,roleType==="admin"?"admins":"students",item.uid),{status:active?"inactive":"active"});message(document.getElementById("roleListMessage"),"অনুমতি হালনাগাদ হয়েছে।");await (roleType==="admin"?loadAdmins():loadStudents());}catch(error){console.error(error);message(document.getElementById("roleListMessage"),"অনুমতি পরিবর্তন করা যায়নি।",true);toggle.disabled=false;}});
+   row.append(toggle);
+  }
+  return row;
+}
+async function loadAdmins(){
+ const list=document.getElementById("adminList");list.replaceChildren();
+ try{const snap=await getDocs(collection(db,"admins"));document.getElementById("adminCount").textContent=snap.size.toLocaleString("bn-BD")+" জন";
+  if(snap.empty){list.textContent="কোনো Admin role পাওয়া যায়নি।";return;}
+  snap.forEach(d=>list.append(makeSimpleRoleRow({uid:d.id,...d.data()},"admin")));
+ }catch(error){console.error(error);list.textContent="Admin তালিকা লোড করা যায়নি।";document.getElementById("adminCount").textContent="—";}
+}
+async function loadStudents(){
+ const list=document.getElementById("studentList");list.replaceChildren();
+ try{const snap=await getDocs(collection(db,"students"));document.getElementById("studentCount").textContent=snap.size.toLocaleString("bn-BD")+" জন";
+  if(snap.empty){list.textContent="কোনো শিক্ষার্থী অ্যাকাউন্ট পাওয়া যায়নি।";return;}
+  snap.forEach(d=>list.append(makeSimpleRoleRow({uid:d.id,...d.data()},"student")));
+ }catch(error){console.error(error);list.textContent="শিক্ষার্থী তালিকা লোড করা যায়নি।";document.getElementById("studentCount").textContent="—";}
+}
 
 document.getElementById("studentAccessForm").addEventListener("submit", async (event) => {
   event.preventDefault();
