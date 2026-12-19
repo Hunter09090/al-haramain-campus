@@ -16,14 +16,14 @@ if(admin.includes("googleLogin")||admin.includes("Login with Google")||adminJs.i
 if(adminJs.includes("getFunctions")||adminJs.includes("httpsCallable")||users.includes("getFunctions")||users.includes("httpsCallable"))failures.push("Paid Cloud Functions must not be required");
 if(!adminJs.includes('doc(db, "admins", user.uid)')||!adminJs.includes('data.role !== "admin"'))failures.push("Admin role verification is missing");
 if(!exists("admin-users.html")||!exists("admin-users.js")||!users.includes('doc(db, "teacherAccounts", uid)')||!users.includes('doc(db, "students", uid)'))failures.push("Free-tier role management is incomplete");
-if(!teacherJs.includes('doc(db,"teacherAccounts",credential.user.uid)')||!teacherJs.includes("TEACHER_NOT_APPROVED"))failures.push("Teacher account verification is missing");
+if(!teacherJs.includes('doc(db,"teacherAccounts",credential.user.uid)')||!teacherJs.includes("TEACHER_NOT_APPROVED")||!read("student-login.js").includes("sendEmailVerification"))failures.push("Teacher account verification is missing");
 if(!teacherDash.includes("teacher-academics.html"))failures.push("Teacher dashboard does not link to academic desk");
 if(!read("stats.js").includes("departmentCount: 5")||!read("stats.js").includes("teacherCount: 13")||!read("stats.js").includes("studentCount: 400"))failures.push("Confirmed homepage statistics fallback is missing");
 if(!read("script.js").includes('.stat-card[data-count] .counter[data-stat]'))failures.push("Statistics counter must animate the inner counter span");
 if((portal.match(/class="gateway-card"/g)||[]).length!==3)failures.push("Campus Portal must contain exactly three login cards");
 for(const route of ["admin.html","teacher-login.html","student-login.html"])if(!portal.includes(route))failures.push("Campus Portal is missing "+route);
 if(portal.includes("guardian-login.html"))failures.push("Guardian must not have a separate login route");
-if(!rules.includes("teacherCanManageClass")||!rules.includes("match /teacherAccounts/{uid}")||!rules.includes("match /students/{documentId}"))failures.push("Role-scoped Firestore Rules are incomplete");
+if(!rules.includes("teacherCanManageClass")||!rules.includes("studentBelongsToClass")||!rules.includes("match /teacherAccounts/{uid}")||!rules.includes("match /students/{documentId}"))failures.push("Role-scoped Firestore Rules are incomplete");
 if(!studentDash.includes('doc(db,"students",user.uid)')||!studentDash.includes("NO_STUDENT_ROLE"))failures.push("Student portal does not enforce student/guardian access");
 if(!theme.includes("body:not([data-theme=\"dark\"]) .director-section"))failures.push("Director message Light theme contrast fix is missing");
 if(!home.includes('href="campus-portal.html"'))failures.push("Homepage does not link to Campus Portal");
