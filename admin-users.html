@@ -24,7 +24,7 @@
 <section class="panel">
 <h2>শিক্ষককে পোর্টাল অনুমতি দিন</h2>
 <form id="teacherAccountForm">
-<div class="field"><label for="teacherUid">Firebase Auth UID *</label><input id="teacherUid" maxlength="128" required></div>
+<div class="field"><label for="teacherUid">বিদ্যমান Firebase Auth UID (ঐচ্ছিক)</label><input id="teacherUid" maxlength="128" placeholder="নতুন অ্যাকাউন্ট হলে ফাঁকা রাখুন"></div>
 <div class="field"><label for="teacherName">শিক্ষক/শিক্ষিকার নাম *</label><input id="teacherName" maxlength="100" required></div>
 <div class="field"><label for="teacherEmail">ইমেইল *</label><input id="teacherEmail" type="email" maxlength="254" autocomplete="off" required></div>
 <div class="field"><label for="teacherDesignation">পদবি *</label><input id="teacherDesignation" maxlength="80" placeholder="সহকারী শিক্ষক" required></div>
@@ -33,29 +33,29 @@
 <div class="field"><label for="teacherSubjects">বিষয়সমূহ (কমা দিয়ে লিখুন)</label><input id="teacherSubjects" maxlength="300" placeholder="বাংলা, গণিত, ইংরেজি"></div>
 <button id="createButton" class="primary" type="submit">শিক্ষক অনুমতি সংরক্ষণ করুন</button>
 </form>
-<p class="note">প্রথমে Firebase Console → Authentication → Users থেকে শিক্ষকের Email/Password ব্যবহারকারী তৈরি করুন। সেখানকার UID কপি করে এখানে দিন। পাসওয়ার্ড কখনো এখানে লিখবেন না।</p>
+<p class="note">UID ফাঁকা রাখলে Admin Dashboard নিজেই নতুন Email/Password অ্যাকাউন্ট তৈরি করবে এবং পাসওয়ার্ড সেট করার ইমেইল পাঠাবে। আগে থেকে Auth account থাকলে UID দিন। পাসওয়ার্ড কখনো এখানে লিখবেন না।</p>
 <p id="formMessage" class="message" role="status" aria-live="polite"></p>
 <hr style="border:0;border-top:1px solid #e1e9e3;margin:24px 0">
 <h2>নতুন Admin অনুমোদন</h2>
 <form id="adminAccountForm">
-<div class="field"><label for="adminUidInput">Firebase Auth UID *</label><input id="adminUidInput" maxlength="128" required></div>
+<div class="field"><label for="adminUidInput">বিদ্যমান Firebase Auth UID (ঐচ্ছিক)</label><input id="adminUidInput" maxlength="128" placeholder="নতুন অ্যাকাউন্ট হলে ফাঁকা রাখুন"></div>
 <div class="field"><label for="adminNameInput">Admin-এর নাম *</label><input id="adminNameInput" maxlength="100" required></div>
 <div class="field"><label for="adminEmailInput">Admin ইমেইল *</label><input id="adminEmailInput" type="email" maxlength="254" required></div>
 <button id="createAdminButton" class="primary" type="submit">Admin অনুমতি সংরক্ষণ করুন</button>
 </form>
-<p class="note">নতুন Admin-এর Email/Password Auth account আগে Firebase Console-এ তৈরি করতে হবে। এরপর তার UID দিয়ে এখানে অনুমতি দিন। প্রথম Admin role একবার প্রকল্প-মালিককে Firebase Console-এ নিজে তৈরি করতে হবে।</p>
+<p class="note">UID ফাঁকা রাখলে নতুন Admin Auth account স্বয়ংক্রিয়ভাবে তৈরি হবে এবং পাসওয়ার্ড সেট করার ইমেইল যাবে। আগে থেকে Auth account থাকলে UID দিন। প্রথম Admin role একবার প্রকল্প-মালিককে Firebase Console-এ নিজে তৈরি করতে হবে।</p>
 <p id="adminFormMessage" class="message" role="status" aria-live="polite"></p>
 <hr style="border:0;border-top:1px solid #e1e9e3;margin:24px 0">
 <h2>শিক্ষার্থী পোর্টাল অনুমতি</h2>
 <form id="studentAccessForm">
-<div class="field"><label for="studentUidInput">Firebase Auth UID *</label><input id="studentUidInput" maxlength="128" required></div>
+<div class="field"><label for="studentUidInput">বিদ্যমান Firebase Auth UID (ঐচ্ছিক)</label><input id="studentUidInput" maxlength="128" placeholder="নতুন অ্যাকাউন্ট হলে ফাঁকা রাখুন"></div>
 <div class="field"><label for="studentNameInput">শিক্ষার্থীর নাম *</label><input id="studentNameInput" maxlength="100" required></div>
 <div class="field"><label for="studentRollInput">রোল *</label><input id="studentRollInput" maxlength="30" required></div>
 <div class="field"><label for="studentClassInput">শ্রেণি *</label><input id="studentClassInput" maxlength="50" required></div>
 <div class="field"><label for="studentYearInput">শিক্ষাবর্ষ *</label><input id="studentYearInput" maxlength="12" value="২০২৬" required></div>
 <button id="saveStudentAccess" class="primary" type="submit">শিক্ষার্থী অনুমতি সংরক্ষণ</button>
 </form>
-<p class="note">শিক্ষার্থীর Email/Password Auth account আগে Firebase Console-এ তৈরি করুন। UID এখানে দিলে শিক্ষার্থী নিজের ফলাফল ও উপস্থিতি দেখতে পারবে।</p>
+<p class="note">UID ফাঁকা রাখলে শিক্ষার্থীর নতুন Auth account স্বয়ংক্রিয়ভাবে তৈরি হবে এবং পাসওয়ার্ড সেট করার ইমেইল যাবে। আগে থেকে Auth account থাকলে UID দিন।</p>
 <p id="studentAccessMessage" class="message" role="status" aria-live="polite"></p>
 </section>
 <section class="panel">
