@@ -17,6 +17,8 @@ if(!adminJs.includes("bootstrapFirstAdmin")||!adminJs.includes("BOOTSTRAP_ADMIN_
 if(!adminJs.includes('doc(db, "admins", user.uid)')||!adminJs.includes('data.role !== "admin"'))failures.push("Admin role verification is missing");
 if(!exists("admin-users.html")||!exists("admin-users.js"))failures.push("Admin teacher-account management page is missing");
 if(!exists("functions/index.js")||!exists("functions/package.json"))failures.push("Server-side role provisioning functions are missing");
+const functionsSource=read("functions/index.js");
+for(const name of ["bootstrapFirstAdmin","createAdminAccount","createTeacherAccount","setTeacherAccountStatus"])if(!functionsSource.includes("exports."+name))failures.push("Missing callable function: "+name);
 if(!teacherJs.includes('doc(db,"teacherAccounts",credential.user.uid)')||!teacherJs.includes("TEACHER_NOT_APPROVED"))failures.push("Teacher account verification is missing");
 if(!read("stats.js").includes("departmentCount: 5")||!read("stats.js").includes("teacherCount: 13")||!read("stats.js").includes("studentCount: 400"))failures.push("Confirmed homepage statistics fallback is missing");
 if(!read("script.js").includes('.stat-card[data-count] .counter[data-stat]'))failures.push("Statistics counter must animate the inner counter span, not its wrapper");
@@ -27,7 +29,7 @@ if(!rules.includes("date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')"))failures.push
 if(!rules.includes("match /teacherAccounts/{uid}"))failures.push("Teacher account privacy rule is missing");
 if(!home.includes('href="campus-portal.html"'))failures.push("Homepage does not link to Campus Portal");
 if(!sw.includes('const CACHE_NAME = "al-haramain-campus-v12"'))failures.push("PWA cache version is not v12");
-for(const asset of ["./auth-pages.css","./admin.html","./admin.js","./student-login.html","./student-login.js","./teacher-login.html","./teacher-login.js","./teacher-dashboard.html","./teacher-dashboard.js"])if(!sw.includes('"'+asset+'"'))failures.push("PWA shell is missing "+asset);
+for(const asset of ["./auth-pages.css","./admin.html","./admin.js","./admin-users.html","./admin-users.js","./student-login.html","./student-login.js","./teacher-login.html","./teacher-login.js","./teacher-dashboard.html","./teacher-dashboard.js"])if(!sw.includes('"'+asset+'"'))failures.push("PWA shell is missing "+asset);
 if(!firebase.functions||firebase.functions.source!=="functions")failures.push("Firebase Functions deployment source is not configured");
 if(!read("professional-design-system.css").includes(".site-header .brand-text strong"))failures.push("Responsive full-name header styling is missing");
 if(failures.length){console.error("Architecture validation failed:");failures.forEach(x=>console.error("- "+x));process.exit(1);}
