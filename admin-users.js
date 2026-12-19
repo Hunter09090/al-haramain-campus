@@ -83,7 +83,7 @@ function makeTeacherRow(teacher) {
   const name = document.createElement("strong");
   name.textContent = teacher.name || "শিক্ষক";
   const meta = document.createElement("small");
-  meta.textContent = [teacher.email, teacher.designation, teacher.department].filter(Boolean).join(" · ");
+  meta.textContent = [teacher.email, teacher.designation, teacher.department, (teacher.allowedClasses || []).length ? "শ্রেণি: " + teacher.allowedClasses.join(", ") : "শ্রেণি নির্ধারিত নয়"].filter(Boolean).join(" · ");
   const status = document.createElement("span");
   const active = String(teacher.status || "").toLowerCase() === "active";
   status.className = "status " + (active ? "active" : "inactive");
@@ -201,6 +201,7 @@ form.addEventListener("submit", async (event) => {
   try {
     await requireActiveAdmin();
     if (requestedUid.length > 128) throw new Error("INVALID_UID");
+    if (!payload.allowedClasses.length) throw new Error("CLASSES_REQUIRED");
     const uid = requestedUid || (createdUser = await createAuthAccount(payload.email, payload.name)).uid;
     payload.uid = uid;
     roleRef = doc(db, "teacherAccounts", uid);
@@ -232,6 +233,7 @@ form.addEventListener("submit", async (event) => {
     const text = error.message === "INVALID_UID" ? "সঠিক Firebase Auth UID দিন।"
       : error.code === "auth/email-already-in-use" ? "এই ইমেইলে Auth account আগে থেকেই আছে। বিদ্যমান UID ব্যবহার করুন।"
       : error.message === "ADMIN_SESSION_REQUIRED" ? "সক্রিয় Admin হিসেবে আবার লগইন করুন।"
+      : error.message === "CLASSES_REQUIRED" ? "শিক্ষকের জন্য অন্তত একটি শ্রেণি নির্ধারণ করুন।"
       : "শিক্ষক account/অনুমতি সংরক্ষণ করা যায়নি। Firestore Rules পরীক্ষা করুন।";
     message(target, text, true);
   } finally {
