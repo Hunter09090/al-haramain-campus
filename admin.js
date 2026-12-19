@@ -170,7 +170,7 @@ onAuthStateChanged(auth, async (user) => {
   } catch (error) {
     console.error("Admin authorization failed:", error);
     const text = error.message === "ADMIN_NOT_APPROVED"
-      ? "এই অ্যাকাউন্টটি Admin হিসেবে অনুমোদিত নয়। প্রথম Admin-এর প্রাথমিক অনুমোদন Firebase Console-এ একবার দিতে হবে; এরপর সক্রিয় Admin ড্যাশবোর্ড থেকে অন্য Admin অনুমোদন দিতে পারবেন।"
+      ? "এই অ্যাকাউন্টটি Admin হিসেবে অনুমোদিত নয়। শুধু নির্ধারিত প্রথম Admin অ্যাকাউন্টটি একবার নিজে অনুমোদন চালু করতে পারবে; অন্য Admin কেবল সক্রিয় Admin অনুমোদন দিতে পারবেন।"
       : error.message === "EMAIL_PASSWORD_ONLY"
         ? "Admin পোর্টালে Google Login অনুমোদিত নয়। ইমেইল ও পাসওয়ার্ড ব্যবহার করুন।"
         : "Admin অনুমোদন যাচাই করা যায়নি। Firebase Firestore Rules ও সংযোগ পরীক্ষা করুন।";
