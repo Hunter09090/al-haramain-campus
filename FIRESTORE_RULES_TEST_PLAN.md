@@ -3,7 +3,7 @@
 Run these checks against the Firebase Emulator Suite or a dedicated staging project before production deployment. Use separate Auth users for Admin, Teacher A, Teacher B, Student A, Student B, Guardian A and an unrelated signed-in user. Never use real student personal data in staging.
 
 ## Setup
-- Create the first Admin Email/Password user in Firebase Authentication and seed one `admins/{adminUid}` document in Firestore as described in `FIREBASE_AUTH_DEPLOYMENT_GUIDE.md`.
+- Create the designated first Admin Email/Password user, verify the email, publish Firestore Rules, and use the one-time restricted bootstrap button on `admin.html`.
 - Create other test Authentication users in Firebase Console, then assign Admin, Teacher and Student roles through the Admin workspace.
 - Give Teacher A access to Class 5 and Teacher B access to Class 6.
 - Create private student profiles for Student A (Class 5) and Student B (Class 6).
