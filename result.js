@@ -1,7 +1,7 @@
 /* Authenticated student result lookup */
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
-import { getFirestore, collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+import { getFirestore, collection, getDocs, query, where, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
 const firebaseConfig={
   apiKey:"AIzaSyDYKfabHaqiUrX7__NT-M1IwOREXlX9IBA",
@@ -17,7 +17,7 @@ const db=getFirestore(app);
 const form=document.getElementById("resultForm");
 const loginNotice=document.getElementById("loginNotice");
 const output=document.getElementById("resultOutput");
-let currentUser=null;
+let currentUser=null,ownResults=[];
 
 function showMessage(message,isError=false){
   const box=document.createElement("div");
@@ -46,7 +46,8 @@ function renderResult(data){
   addResultItem(grid,"শ্রেণি",data.className);
   addResultItem(grid,"শিক্ষাবর্ষ",data.academicYear);
   addResultItem(grid,"পরীক্ষা",data.examType);
-  addResultItem(grid,"ফলাফল",data.result||data.grade||data.gpa);
+  addResultItem(grid,"বিষয়",data.subject);
+  addResultItem(grid,"ফলাফল",data.resultValue||data.result||data.grade||data.gpa);
   card.append(title,grid);
   output.replaceChildren(card);
 }
@@ -64,8 +65,7 @@ form.addEventListener("submit",async event=>{
   showMessage("ফলাফল খোঁজা হচ্ছে...");
   try{
     // Query is scoped to the signed-in student's UID; other students' records remain private.
-    const snapshot=await getDocs(query(collection(db,"results"),where("studentUid","==",currentUser.uid)));
-    const match=snapshot.docs.map(item=>item.data()).find(item=>
+    const match=ownResults.find(item=>
       String(item.roll||"")===filters.roll&&
       String(item.className||"")===filters.className&&
       String(item.academicYear||"")===filters.academicYear&&
@@ -79,9 +79,32 @@ form.addEventListener("submit",async event=>{
   }
 });
 
-onAuthStateChanged(auth,user=>{
+onAuthStateChanged(auth,async user=>{
   currentUser=user;
   loginNotice.hidden=Boolean(user);
   form.hidden=!user;
-  if(user)document.getElementById("resultUser").textContent=user.email||"সাইন ইন করা শিক্ষার্থী";
+  if(!user)return;
+  document.getElementById("resultUser").textContent=user.email||"সাইন ইন করা শিক্ষার্থী";
+  try{
+    const resultsSnapshot=await getDocs(query(collection(db,"results"),where("studentUid","==",user.uid)));
+    ownResults=resultsSnapshot.docs.map(item=>item.data());
+    const examSelect=document.getElementById("resultExam");
+    const availableExams=[...new Set(ownResults.map(item=>String(item.examType||"").trim()).filter(Boolean))];
+    if(availableExams.length){
+      examSelect.replaceChildren();
+      const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="পরীক্ষা নির্বাচন";examSelect.append(placeholder);
+      availableExams.forEach(value=>{const option=document.createElement("option");option.value=value;option.textContent=value;examSelect.append(option);});
+    }
+    const profile=await getDoc(doc(db,"students",user.uid));
+    if(profile.exists()&&profile.data().status==="active"){
+      const data=profile.data(),classSelect=document.getElementById("resultClass");
+      const classValue=String(data.className||"").trim();
+      if(classValue&&!Array.from(classSelect.options).some(option=>option.value===classValue)){
+        const option=document.createElement("option");option.value=classValue;option.textContent=classValue;classSelect.append(option);
+      }
+      if(classValue)classSelect.value=classValue;
+      document.getElementById("resultYear").value=data.academicYear||"";
+      document.getElementById("resultRoll").value=data.roll||"";
+    }
+  }catch(error){console.warn("Student profile could not prefill result filters:",error);}
 });

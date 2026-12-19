@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, sendEmailVerification, signOut } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
-import { getFirestore, collection, getCountFromServer, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+import { getFirestore, collection, getCountFromServer, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
 const config = {
   apiKey: "AIzaSyDYKfabHaqiUrX7__NT-M1IwOREXl9XIBA",
@@ -14,6 +14,8 @@ const config = {
 const app = initializeApp(config);
 const auth = getAuth(app);
 const db = getFirestore(app);
+const FIRST_ADMIN_UID = "xvTlGfmI22Zn4V3P7pxXEln4hFl1";
+const bootstrapAdminButton = document.getElementById("bootstrapAdminBtn");
 const loginPage = document.getElementById("loginPage");
 const dashboard = document.getElementById("dashboard");
 const form = document.getElementById("emailLogin");
@@ -47,6 +49,42 @@ async function loadStats() {
     }
   }
 }
+
+bootstrapAdminButton.addEventListener("click", async () => {
+  const user = auth.currentUser;
+  if (!user || user.uid !== FIRST_ADMIN_UID || !user.emailVerified) {
+    showMessage("প্রথম Admin অনুমোদনের জন্য নির্ধারিত যাচাইকৃত অ্যাকাউন্ট প্রয়োজন।", true);
+    return;
+  }
+  bootstrapAdminButton.disabled = true;
+  bootstrapAdminButton.textContent = "প্রথম Admin অনুমোদন তৈরি হচ্ছে…";
+  try {
+    await setDoc(doc(db, "admins", user.uid), {
+      uid: user.uid,
+      name: user.displayName || "প্রথম Admin",
+      email: user.email || "",
+      role: "admin",
+      status: "active",
+      createdAt: serverTimestamp()
+    });
+    const role = await getDoc(doc(db, "admins", user.uid));
+    if (!role.exists() || role.data().role !== "admin" || role.data().status !== "active") {
+      throw new Error("ROLE_CONFIRMATION_FAILED");
+    }
+    bootstrapAdminButton.hidden = true;
+    adminUid.hidden = true;
+    showMessage("প্রথম Admin অনুমোদন সফলভাবে চালু হয়েছে।", false);
+    showDashboard(true);
+    adminName.textContent = user.displayName || user.email || "Administrator";
+    await loadStats();
+  } catch (error) {
+    console.error("First Admin bootstrap failed:", error);
+    showMessage("প্রথম Admin অনুমোদন তৈরি হয়নি। Firestore Rules প্রকাশ হয়েছে কি না পরীক্ষা করুন।", true);
+  } finally {
+    bootstrapAdminButton.disabled = false;
+    bootstrapAdminButton.textContent = "প্রথম Admin অনুমোদন চালু করুন";
+  }
+});
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -92,6 +130,7 @@ onAuthStateChanged(auth, async (user) => {
   if (!user) {
     checking = false;
     showDashboard(false);
+    bootstrapAdminButton.hidden = true;
     adminName.textContent = "Admin";
     return;
   }
@@ -110,8 +149,14 @@ onAuthStateChanged(auth, async (user) => {
     showMessage("আপনার Admin অনুমোদন যাচাই করা হচ্ছে…");
     const adminAccess = await getDoc(doc(db, "admins", user.uid));
     if (!adminAccess.exists()) {
-      adminUid.hidden = false;
-      adminUid.textContent = "আপনার Firebase UID: " + user.uid;
+      if (user.uid === FIRST_ADMIN_UID) {
+        adminUid.hidden = false;
+        adminUid.textContent = "নির্ধারিত প্রথম Admin অ্যাকাউন্ট শনাক্ত হয়েছে। একবার অনুমোদন চালু করতে নিচের বোতামে চাপ দিন।";
+        bootstrapAdminButton.hidden = false;
+        showMessage("প্রথম Admin সেটআপ একবার সম্পন্ন করতে হবে।", false);
+        return;
+      }
+      adminUid.hidden = true;
       throw new Error("ADMIN_NOT_APPROVED");
     }
     const data = adminAccess.data();
@@ -125,7 +170,7 @@ onAuthStateChanged(auth, async (user) => {
   } catch (error) {
     console.error("Admin authorization failed:", error);
     const text = error.message === "ADMIN_NOT_APPROVED"
-      ? "এই অ্যাকাউন্টটি Admin হিসেবে অনুমোদিত নয়। Firebase Console-এ admins/{UID} ডকুমেন্ট যোগ করুন।"
+      ? "এই অ্যাকাউন্টটি Admin হিসেবে অনুমোদিত নয়। শুধু নির্ধারিত প্রথম Admin অ্যাকাউন্টটি একবার নিজে অনুমোদন চালু করতে পারবে; অন্য Admin কেবল সক্রিয় Admin অনুমোদন দিতে পারবেন।"
       : error.message === "EMAIL_PASSWORD_ONLY"
         ? "Admin পোর্টালে Google Login অনুমোদিত নয়। ইমেইল ও পাসওয়ার্ড ব্যবহার করুন।"
         : "Admin অনুমোদন যাচাই করা যায়নি। Firebase Firestore Rules ও সংযোগ পরীক্ষা করুন।";

@@ -310,3 +310,30 @@ body[data-theme="dark"] .site-footer { background: #07140f; color: #dbe8df; }
 @media (max-width: 600px) {
   .notice-section .home-notice-alert { padding: 16px; margin-bottom: 18px; }
 }
+
+
+/* Director's message: keep readable contrast in both Light and Dark themes.
+   The global light-theme section rule previously turned this dark section white
+   while its text remained white, making the message appear invisible. */
+body:not([data-theme="dark"]) .director-section {
+  background:
+    radial-gradient(circle at 15% 30%, rgba(196, 154, 69, 0.10), transparent 30%),
+    #0b3b2e !important;
+}
+body:not([data-theme="dark"]) .director-card {
+  background: rgba(255, 255, 255, 0.055) !important;
+  border-color: rgba(196, 154, 69, 0.22) !important;
+}
+body:not([data-theme="dark"]) .director-content h2,
+body:not([data-theme="dark"]) .director-info strong {
+  color: #ffffff !important;
+}
+body:not([data-theme="dark"]) .director-content blockquote {
+  color: rgba(255, 255, 255, 0.90) !important;
+}
+body:not([data-theme="dark"]) .director-info span {
+  color: rgba(255, 255, 255, 0.76) !important;
+}
+body[data-theme="dark"] .director-content blockquote {
+  color: #d7e5dc !important;
+}

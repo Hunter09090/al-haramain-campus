@@ -2,7 +2,7 @@
    AL-HARAMAIN SERVICE WORKER
    Network-first strategy with an offline homepage fallback.
 ========================================================= */
-const CACHE_NAME = "al-haramain-campus-v11";
+const CACHE_NAME = "al-haramain-campus-v18";
 
 const APP_SHELL = [
   "./",
@@ -17,8 +17,19 @@ const APP_SHELL = [
   "./auth-pages.css",
   "./admin.html",
   "./admin.js",
+  "./admin-users.html",
+  "./site-settings.js",
+  "./admin-site-settings.js",
+  "./admin-site-settings.html",
+  "./teacher-academics.html",
+  "./teacher-academics.js",
+  "./admin-users.js",
   "./student-login.html",
   "./student-login.js",
+  "./dashboard.html",
+  "./dashboard.js",
+  "./result.html",
+  "./result.js",
   "./teacher-login.html",
   "./teacher-login.js",
   "./teacher-dashboard.html",

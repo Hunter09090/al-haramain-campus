@@ -1,47 +1,43 @@
-# Firestore Rules verification plan
+# Firestore Rules verification plan — free-tier deployment
 
-Run these checks against the Firebase Emulator Suite or a dedicated staging project before deploying the rules. Use separate Auth users for Admin, Teacher A, Teacher B, Student A, Student B, Guardian A and an unrelated signed-in user. Never use real student personal data in staging.
+Run these checks against the Firebase Emulator Suite or a dedicated staging project before production deployment. Use separate Auth users for Admin, Teacher A, Teacher B, Student A, Student B, Guardian A and an unrelated signed-in user. Never use real student personal data in staging.
 
 ## Setup
-- Manually create `admins/{adminUid}` with `role: "admin"` and `status: "active"` for the Admin Auth user.
-- Manually create `teacherAccounts/{teacherAUid}` and `teacherAccounts/{teacherBUid}` with each teacher's matching Auth email and `status: "Active"`.
-- Create an active `guardianLinks/{guardianUid}_{studentUid}` document through the Admin workflow.
-- Create attendance records for Student A and Student B.
-- Ensure Guardian B has no link to either student.
-- Do not use Cloud Functions for role provisioning; Admin and Teacher role documents are created manually in Firebase Console.
+- Create the designated first Admin Email/Password user, verify the email, publish Firestore Rules, and use the one-time restricted bootstrap button on `admin.html`.
+- Create other test Authentication users in Firebase Console, then assign Admin, Teacher and Student roles through the Admin workspace.
+- Give Teacher A access to Class 5 and Teacher B access to Class 6.
+- Create private student profiles for Student A (Class 5) and Student B (Class 6).
+- Create a guardian link for Guardian A to Student A only.
 
 ## Expected allowed operations
-- Admin reads only their own `admins/{adminUid}` role document.
-- Teacher A reads only their own `teacherAccounts/{teacherAUid}` role document.
-- Admin reads/writes/deletes guardian links.
-- Admin creates, updates and deletes attendance.
-- Guardian A reads only their own guardian link documents.
-- Guardian A reads attendance only for the linked Student A.
-- Student A reads attendance where `studentUid == studentAUid`.
-- Student B reads only their own attendance.
-- Public visitors can read only explicitly public collections.
+- Admin reads and manages role documents and all campus modules.
+- Teacher A reads their own teacher role and student records only in Class 5.
+- Teacher A creates/updates attendance and results only for students whose student record belongs to Class 5.
+- Teacher A cannot attach an attendance/result record to a Student B UID from Class 6, even if the browser request is modified.
+- Teacher B reads and writes academic records only for Class 6.
+- Student A reads only their own student profile, attendance and results.
+- Guardian A reads only their own guardian link and linked Student A attendance.
+- Public visitors read only explicitly public collections and the public director message setting.
 
 ## Expected denied operations
-- Admin reads another Admin's role document.
-- Teacher A reads Teacher B's role document.
-- A teacher creates, updates or deletes any `teacherAccounts` role document.
-- Any non-Admin creates, updates or deletes an `admins` role document.
-- Guardian A reads Guardian B's link.
-- Guardian A reads Student B attendance.
-- Student A reads Student B attendance.
-- Any non-Admin creates, updates or deletes guardian links.
-- Any non-Admin creates, updates or deletes attendance.
+- A user without an active Admin role reads or writes Admin-only collections.
+- A user creates their own Admin/Teacher/Student role record.
+- Teacher A reads Class 6 student records or writes attendance/results for Class 6.
+- Teacher A reads or modifies Teacher B's role record.
+- Student A reads Student B's profile, attendance or results.
+- Guardian A reads Guardian B's link or Student B attendance.
 - Any user changes a guardian link's guardianUid/studentUid/status.
-- Any user adds unexpected fields to guardian link or attendance documents.
-- Unauthenticated users read either private collection.
+- Any user adds unexpected fields to guardian link, attendance, public teacher, or site settings documents.
+- Unauthenticated users read private role, student, attendance, or result records.
 
 ## Existing-data regression checks
 - Public notices, achievements, departments, gallery and published teacher profiles remain publicly readable.
-- Full teacher records, full student records and admissions remain Admin-only.
-- Student result access remains limited to Admin or the result's own `studentUid`.
-- Public student cards continue to reject guardian phone numbers, addresses, birth dates and other private fields.
+- Full student records, admissions and private role details remain protected.
+- Student result access remains limited to Admin, the owning student, or the teacher assigned to the result's class.
+- Public student cards reject guardian phone numbers, addresses, birth dates and other private fields.
 - Public aggregate statistics remain limited to the `current` document and safe aggregate fields.
 - Attendance dates accept only the `YYYY-MM-DD` format.
+- The director message can be read publicly but only an active Admin can change it.
 
 ## Release gate
-Do not deploy until all expected allowed/denied cases pass in the Emulator Suite. Back up Firestore first. Deploy the reviewed `firestore.rules` separately from GitHub Pages, then test with real role-specific accounts using non-sensitive test records.
+Do not deploy until all expected allowed/denied cases pass in the Emulator Suite. Back up Firestore first. Publish the reviewed Firestore Rules separately with `firebase deploy --only firestore:rules`; no Cloud Functions or Blaze plan is required. Publish static pages by merging the website pull request into `main`.

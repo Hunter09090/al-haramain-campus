@@ -9,7 +9,48 @@ service cloud.firestore {
 
     function isAdmin() {
       return signedIn()
-        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'admin'
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.status == 'active';
+    }
+
+    // One-time bootstrap is restricted to the already-created, verified owner account.
+    function isFirstAdminBootstrap(uid) {
+      return signedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.uid == 'xvTlGfmI22Zn4V3P7pxXEln4hFl1'
+        && request.auth.uid == uid
+        && !exists(/databases/$(database)/documents/admins/$(uid));
+    }
+
+    function isActiveTeacher() {
+      return signedIn()
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/teacherAccounts/$(request.auth.uid))
+        && get(/databases/$(database)/documents/teacherAccounts/$(request.auth.uid)).data.status == 'active';
+    }
+
+    function isActiveStudent() {
+      return signedIn()
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/students/$(request.auth.uid))
+        && get(/databases/$(database)/documents/students/$(request.auth.uid)).data.status == 'active';
+    }
+
+    function teacherCanManageClass(className) {
+      return isActiveTeacher()
+        && className is string
+        && get(/databases/$(database)/documents/teacherAccounts/$(request.auth.uid)).data.allowedClasses is list
+        && className in get(/databases/$(database)/documents/teacherAccounts/$(request.auth.uid)).data.allowedClasses;
+    }
+
+    function studentBelongsToClass(studentUid, className) {
+      return studentUid is string
+        && className is string
+        && exists(/databases/$(database)/documents/students/$(studentUid))
+        && get(/databases/$(database)/documents/students/$(studentUid)).data.className == className
+        && get(/databases/$(database)/documents/students/$(studentUid)).data.status == 'active';
     }
 
     function validPublicTeacher(data) {
@@ -65,8 +106,25 @@ service cloud.firestore {
     }
 
     match /admins/{uid} {
-      allow get: if signedIn() && request.auth.uid == uid;
-      allow list, create, update, delete: if false;
+      allow get: if signedIn() && request.auth.token.email_verified == true && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      // Existing Admins may grant/revoke another Auth UID; only the fixed owner UID may bootstrap the first role.
+      allow create: if (isAdmin() || isFirstAdminBootstrap(uid))
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'email', 'role', 'status', 'createdAt'])
+        && request.resource.data.keys().hasAll(['uid', 'email', 'role', 'status'])
+        && request.resource.data.uid == uid
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 254
+        && (isAdmin() || request.resource.data.email == request.auth.token.email)
+        && request.resource.data.role == 'admin'
+        && request.resource.data.status in ['active', 'inactive'];
+      allow update: if isAdmin()
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.email == resource.data.email
+        && request.resource.data.role == 'admin'
+        && request.resource.data.status in ['active', 'inactive']
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'status']);
+      allow delete: if isAdmin() && uid != request.auth.uid;
     }
 
     // Public website content is writable only by explicitly provisioned admins.
@@ -196,8 +254,19 @@ service cloud.firestore {
     // Students may read only results linked to their own Firebase Auth UID.
     match /results/{documentId} {
       allow read: if isAdmin()
-        || (signedIn() && resource.data.studentUid == request.auth.uid);
-      allow create, update, delete: if isAdmin();
+        || (isActiveStudent() && resource.data.studentUid == request.auth.uid)
+        || teacherCanManageClass(resource.data.className);
+      allow create: if isAdmin() || (
+        teacherCanManageClass(request.resource.data.className)
+        && studentBelongsToClass(request.resource.data.studentUid, request.resource.data.className)
+      );
+      allow update: if isAdmin() || (
+        teacherCanManageClass(resource.data.className)
+        && teacherCanManageClass(request.resource.data.className)
+        && request.resource.data.studentUid == resource.data.studentUid
+        && studentBelongsToClass(request.resource.data.studentUid, request.resource.data.className)
+      );
+      allow delete: if isAdmin();
     }
 
     match /emergencyNotices/{documentId} {
@@ -207,13 +276,17 @@ service cloud.firestore {
 
     // Full student records are always private.
     match /students/{documentId} {
-      allow read, write: if isAdmin();
+      allow get: if isAdmin() || (signedIn() && request.auth.uid == documentId);
+      // Teachers must query by an assigned class; student private records are not public.
+      allow list: if isAdmin() || (teacherCanManageClass(resource.data.className) && resource.data.status == 'active');
+      allow create, update, delete: if isAdmin();
     }
 
     // Guardian-to-student links are created only by Admin after identity verification.
     // Document ID format: {guardianUid}_{studentUid}.
     match /guardianLinks/{linkId} {
       allow get, list: if signedIn()
+        && request.auth.token.email_verified == true
         && (isAdmin() || resource.data.guardianUid == request.auth.uid);
       allow create, update: if isAdmin()
         && request.resource.data.keys().hasOnly([
@@ -241,6 +314,7 @@ service cloud.firestore {
 
     function isLinkedGuardian(studentUid) {
       return signedIn()
+        && request.auth.token.email_verified == true
         && exists(/databases/$(database)/documents/guardianLinks/$(request.auth.uid + '_' + studentUid))
         && get(/databases/$(database)/documents/guardianLinks/$(request.auth.uid + '_' + studentUid)).data.guardianUid == request.auth.uid
         && get(/databases/$(database)/documents/guardianLinks/$(request.auth.uid + '_' + studentUid)).data.studentUid == studentUid
@@ -248,12 +322,17 @@ service cloud.firestore {
     }
 
     // Attendance entries are private: Admin, the student, or that student's
-    // explicitly linked guardian may read. Only Admin can create/change them.
+    // explicitly linked guardian may read. Admins and assigned teachers may record them.
     match /attendance/{recordId} {
       allow read: if isAdmin()
-        || (signedIn() && resource.data.studentUid == request.auth.uid)
-        || isLinkedGuardian(resource.data.studentUid);
-      allow create, update: if isAdmin()
+        || (isActiveStudent() && resource.data.studentUid == request.auth.uid)
+        || isLinkedGuardian(resource.data.studentUid)
+        || teacherCanManageClass(resource.data.className);
+      allow create, update: if (isAdmin() || (
+          teacherCanManageClass(request.resource.data.className)
+          && studentBelongsToClass(request.resource.data.studentUid, request.resource.data.className)
+          && recordId == request.resource.data.studentUid + '_' + request.resource.data.date
+        ))
         && request.resource.data.keys().hasOnly([
           'studentUid', 'studentName', 'className', 'date',
           'status', 'note', 'createdAt', 'updatedAt'
@@ -280,9 +359,55 @@ service cloud.firestore {
 
     // A teacher can read only their own minimal, server-provisioned profile.
     match /teacherAccounts/{uid} {
-      allow get: if signedIn() && request.auth.uid == uid;
+      allow get: if isAdmin() || (isActiveTeacher() && request.auth.uid == uid);
       allow list: if isAdmin();
-      allow create, update, delete: if false;
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly([
+          'uid', 'name', 'email', 'designation', 'department',
+          'status', 'allowedClasses', 'subjects', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.keys().hasAll([
+          'uid', 'name', 'email', 'designation', 'department', 'status'
+        ])
+        && request.resource.data.uid == uid
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 100
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 254
+        && request.resource.data.designation is string
+        && request.resource.data.designation.size() <= 80
+        && request.resource.data.department is string
+        && request.resource.data.department.size() <= 80
+        && request.resource.data.status in ['active', 'inactive']
+        && (!('allowedClasses' in request.resource.data) || request.resource.data.allowedClasses is list)
+        && (!('subjects' in request.resource.data) || request.resource.data.subjects is list);
+      allow update: if isAdmin()
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.email == resource.data.email
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'name', 'designation', 'department', 'status', 'allowedClasses', 'subjects', 'updatedAt'
+        ]);
+      allow delete: if isAdmin();
+    }
+
+    // One public institution message; only active Admins may edit it.
+    match /siteSettings/{documentId} {
+      allow get: if documentId == 'current';
+      allow list: if false;
+      allow create, update: if isAdmin()
+        && documentId == 'current'
+        && request.resource.data.keys().hasOnly(['directorName', 'directorDesignation', 'directorMessage', 'updatedAt'])
+        && request.resource.data.keys().hasAll(['directorName', 'directorDesignation', 'directorMessage', 'updatedAt'])
+        && request.resource.data.directorName is string
+        && request.resource.data.directorName.size() <= 100
+        && request.resource.data.directorDesignation is string
+        && request.resource.data.directorDesignation.size() <= 150
+        && request.resource.data.directorMessage is string
+        && request.resource.data.directorMessage.size() > 0
+        && request.resource.data.directorMessage.size() <= 6000
+        && request.resource.data.updatedAt is timestamp;
+      allow delete: if isAdmin() && documentId == 'current';
     }
 
     // Deny every collection not explicitly listed above.
