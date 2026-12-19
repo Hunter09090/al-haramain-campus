@@ -1439,123 +1439,55 @@ function setupMobileMenu() {
      ======================================================= */
 
   function setupStatistics() {
-    const counters = $$(".stat-number");
+    // The visible number is the nested .counter span, not its .stat-number wrapper.
+    // The old selector replaced the entire wrapper and parsed Bengali digits as zero.
+    const counters = $$(".stat-card[data-count] .counter[data-stat]");
+    if (!counters.length) return;
 
-    if (!counters.length) {
-      return;
-    }
+    const formatNumber = (value) => Number(value).toLocaleString("bn-BD");
 
     const animateCounter = (element) => {
-      if (element.dataset.counted === "true") {
-        return;
-      }
+      if (element.dataset.counted === "true") return;
 
-      const target = Number(
-        element.dataset.count
-      );
-
-      if (!Number.isFinite(target)) {
-        return;
-      }
+      const card = element.closest(".stat-card");
+      const target = Number(card?.dataset.count || element.dataset.count);
+      if (!Number.isFinite(target) || target < 0) return;
 
       element.dataset.counted = "true";
-
-      const suffix =
-        element.dataset.suffix || "";
-
-      const prefix =
-        element.dataset.prefix || "";
-
-      const duration = 1300;
+      const duration = 1100;
       const startTime = performance.now();
 
-      function update(currentTime) {
-        const progress = Math.min(
-          (currentTime - startTime) / duration,
-          1
-        );
-
-        /*
-         * Smooth ease-out
-         */
-        const eased =
-          1 - Math.pow(1 - progress, 3);
-
-        const value = Math.round(
-          target * eased
-        );
-
-        element.textContent =
-          `${prefix}${value}${suffix}`;
+      const update = (currentTime) => {
+        const progress = Math.min((currentTime - startTime) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        element.textContent = formatNumber(Math.round(target * eased));
 
         if (progress < 1) {
           requestAnimationFrame(update);
         } else {
-          element.textContent =
-            `${prefix}${target}${suffix}`;
+          element.textContent = formatNumber(target);
         }
-      }
+      };
 
       requestAnimationFrame(update);
     };
 
-
-    /*
-     * If HTML has no data-count,
-     * don't blank the statistic.
-     */
-    counters.forEach((counter) => {
-      if (!counter.dataset.count) {
-        counter.dataset.count =
-          counter.textContent
-            .replace(/[^\d.]/g, "") || "0";
-
-        counter.dataset.suffix =
-          counter.dataset.suffix ||
-          counter.textContent.replace(
-            /[\d.]/g,
-            ""
-          );
-      }
-    });
-
-
     if ("IntersectionObserver" in window) {
-      const observer =
-        new IntersectionObserver(
-          (entries) => {
-            entries.forEach((entry) => {
-              if (entry.isIntersecting) {
-                animateCounter(entry.target);
-                observer.unobserve(entry.target);
-              }
-            });
-          },
-          {
-            threshold: 0.25
-          }
-        );
-
-      counters.forEach((counter) => {
-        observer.observe(counter);
-      });
-
-      /*
-       * Fallback — counters will still work.
-       */
-      setTimeout(() => {
-        counters.forEach((counter) => {
-          animateCounter(counter);
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          animateCounter(entry.target);
+          observer.unobserve(entry.target);
         });
-      }, 2500);
+      }, { threshold: 0.2 });
 
+      counters.forEach((counter) => observer.observe(counter));
+      // Keep counters usable if the observer is unavailable or misses a card.
+      window.setTimeout(() => counters.forEach(animateCounter), 2200);
     } else {
-      counters.forEach((counter) => {
-        animateCounter(counter);
-      });
+      counters.forEach(animateCounter);
     }
   }
-
 
   /* =======================================================
      BACK TO TOP
