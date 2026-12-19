@@ -36,6 +36,13 @@ service cloud.firestore {
         && className in get(/databases/$(database)/documents/teacherAccounts/$(request.auth.uid)).data.allowedClasses;
     }
 
+    function studentBelongsToClass(studentUid, className) {
+      return studentUid is string
+        && className is string
+        && exists(/databases/$(database)/documents/students/$(studentUid))
+        && get(/databases/$(database)/documents/students/$(studentUid)).data.className == className;
+    }
+
     function validPublicTeacher(data) {
       return data.keys().hasOnly([
           'name', 'designation', 'department', 'image',
@@ -239,11 +246,15 @@ service cloud.firestore {
       allow read: if isAdmin()
         || (isActiveStudent() && resource.data.studentUid == request.auth.uid)
         || teacherCanManageClass(resource.data.className);
-      allow create: if isAdmin() || teacherCanManageClass(request.resource.data.className);
+      allow create: if isAdmin() || (
+        teacherCanManageClass(request.resource.data.className)
+        && studentBelongsToClass(request.resource.data.studentUid, request.resource.data.className)
+      );
       allow update: if isAdmin() || (
         teacherCanManageClass(resource.data.className)
         && teacherCanManageClass(request.resource.data.className)
         && request.resource.data.studentUid == resource.data.studentUid
+        && studentBelongsToClass(request.resource.data.studentUid, request.resource.data.className)
       );
       allow delete: if isAdmin();
     }
@@ -307,7 +318,11 @@ service cloud.firestore {
         || (isActiveStudent() && resource.data.studentUid == request.auth.uid)
         || isLinkedGuardian(resource.data.studentUid)
         || teacherCanManageClass(resource.data.className);
-      allow create, update: if (isAdmin() || teacherCanManageClass(request.resource.data.className))
+      allow create, update: if (isAdmin() || (
+          teacherCanManageClass(request.resource.data.className)
+          && studentBelongsToClass(request.resource.data.studentUid, request.resource.data.className)
+          && recordId == request.resource.data.studentUid + '_' + request.resource.data.date
+        ))
         && request.resource.data.keys().hasOnly([
           'studentUid', 'studentName', 'className', 'date',
           'status', 'note', 'createdAt', 'updatedAt'
