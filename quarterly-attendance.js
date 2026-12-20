@@ -15,11 +15,11 @@ function render(){
  const p=params(), host=$("rows");host.replaceChildren();
  if(!$("year").checkValidity()||!p.year){status("সঠিক শিক্ষাবর্ষ লিখুন।");return;}
  const cls=$("classFilter").value,term=norm($("search").value);
- const items=roster.filter(x=>x.kind===p.kind&&(!cls||p.kind==="teacher"||x.className===cls)&&norm([x.name,x.roll,x.className,x.designation].join(" ")).includes(term));
+ const items=roster.filter(x=>x.kind===p.kind&&(x.kind!=="student"||!x.academicYear||x.academicYear===String(p.year))&&(!cls||p.kind==="teacher"||x.className===cls)&&norm([x.name,x.roll,x.className,x.designation].join(" ")).includes(term));
  status(items.length+" জন পাওয়া গেছে। সর্বোচ্চ "+maxDays(p.year,p.quarter)+" দিন।");
  for(const x of items){
   const id=key(p,x.id),old=records.get(id),row=node("article","");row.className="record";
-  const info=node("div","");info.append(node("strong",x.name),node("small",[x.className,x.roll?"রোল: "+x.roll:"",x.designation].filter(Boolean).join(" • ")));
+  const info=node("div","");info.append(node("strong",x.name),node("small",[x.className,x.roll?"রোল: "+x.roll:"",x.designation,x.id.startsWith("register:")?"মূল শিক্ষক তালিকা":x.id.startsWith("firebase:")?"অ্যাডমিন শিক্ষক তালিকা":""].filter(Boolean).join(" • ")));
   const form=node("form","");form.className="ops-form";
   const label=node("label","মোট উপস্থিত দিন");const input=document.createElement("input");input.type="number";input.min="0";input.max=String(maxDays(p.year,p.quarter));input.step="1";input.required=true;input.value=old?String(old.days):"";label.append(input);
   const btn=node("button","সংরক্ষণ");btn.type="submit";const msg=node("small",old?"সংরক্ষিত":"এখনো দেওয়া হয়নি");msg.setAttribute("role","status");form.append(label,btn,msg);
@@ -33,7 +33,7 @@ async function refresh(){const v=++version;ready=false;$("rows").replaceChildren
 }
 async function loadRoster(){
  const [students,teachers,reg]=await Promise.all([getDocs(collection(db,"students")),getDocs(collection(db,"teachers")),fetch("teachers-data.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("register");return r.json();})]);
- const s=students.docs.map(d=>{const x=d.data();return {kind:"student",id:d.id,name:x.name||"",className:x.className||"",roll:String(x.roll??"")};}).filter(x=>x.name);
+ const s=students.docs.map(d=>{const x=d.data();return {kind:"student",id:d.id,name:x.name||"",className:x.className||"",roll:String(x.roll??""),academicYear:String(x.academicYear??"")};}).filter(x=>x.name);
  const live=teachers.docs.map(d=>{const x=d.data();return {kind:"teacher",id:"firebase:"+d.id,name:x.name||"",designation:x.designation||""};}).filter(x=>x.name);
  // Register IDs and Firestore IDs are separate namespaces; do not silently merge names.
  const base=reg.map(x=>({kind:"teacher",id:"register:"+x.id,name:x.name||"",designation:x.designation||""})).filter(x=>x.name);
