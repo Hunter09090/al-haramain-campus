@@ -17,16 +17,7 @@ async function loadGuardians(){
  row.append(info,del);host.append(row);});
  }catch(e){console.error(e);host.textContent="তালিকা লোড হয়নি। Firestore Rules Deploy ও Admin access পরীক্ষা করুন।";}
 }
-async function loadAttendance(){
- const host=$("attendanceList");host.textContent="লোড হচ্ছে…";
- try{const snap=await getDocs(query(collection(db,"attendance"),orderBy("date","desc"),limit(30)));host.replaceChildren();
- if(snap.empty){host.textContent="এখনো উপস্থিতি যোগ করা হয়নি।";return;}
- snap.forEach(d=>{const x=d.data(),row=document.createElement("article");row.className="record";
- const info=document.createElement("div");info.append(safeText("strong",x.studentName+" — "+bnStatus[x.status]),safeText("small",[x.className,x.date,x.studentUid].join(" • ")));
- const del=document.createElement("button");del.type="button";del.className="danger";del.textContent="মুছুন";del.addEventListener("click",async()=>{if(!confirm("উপস্থিতির রেকর্ড মুছবেন?"))return;try{await deleteDoc(doc(db,"attendance",d.id));await loadAttendance();}catch(e){console.error(e);message("attendanceMessage","রেকর্ড মুছতে সমস্যা হয়েছে।",true);}});
- row.append(info,del);host.append(row);});
- }catch(e){console.error(e);host.textContent="উপস্থিতি লোড হয়নি। Firestore Rules Deploy ও Index পরীক্ষা করুন।";}
-}
+
 $("guardianForm").addEventListener("submit",async e=>{e.preventDefault();const guardianUid=clean("guardianUid"),studentUid=clean("studentUidForLink"),studentName=clean("linkedStudentName"),className=clean("linkedClassName");
  if(guardianUid===studentUid){message("guardianMessage","অভিভাবক UID ও শিক্ষার্থী UID আলাদা হতে হবে।",true);return;}
  const button=$("saveGuardian");button.disabled=true;
@@ -36,13 +27,5 @@ $("guardianForm").addEventListener("submit",async e=>{e.preventDefault();const g
  }catch(e){console.error(e);message("guardianMessage","সংরক্ষণ হয়নি। UID যাচাই করুন এবং নতুন Firestore Rules Deploy হয়েছে কি না নিশ্চিত করুন।",true);}
  finally{button.disabled=false;}
 });
-$("attendanceForm").addEventListener("submit",async e=>{e.preventDefault();const studentUid=clean("attendanceStudentUid"),studentName=clean("attendanceStudentName"),className=clean("attendanceClassName"),date=clean("attendanceDate"),status=clean("attendanceStatus"),note=clean("attendanceNote");
- if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){message("attendanceMessage","সঠিক তারিখ দিন।",true);return;}
- const button=$("saveAttendance");button.disabled=true;
- try{const id=studentUid+"_"+date;await setDoc(doc(db,"attendance",id),{studentUid,studentName,className,date,status,note,createdAt:serverTimestamp(),updatedAt:serverTimestamp()},{merge:true});
- message("attendanceMessage","উপস্থিতি সংরক্ষিত হয়েছে।");$("attendanceForm").reset();$("attendanceDate").value=new Date().toISOString().slice(0,10);await loadAttendance();
- }catch(e){console.error(e);message("attendanceMessage","উপস্থিতি সংরক্ষণ হয়নি। Student UID এবং Firestore Rules পরীক্ষা করুন।",true);}
- finally{button.disabled=false;}
-});
 $("logoutBtn").addEventListener("click",async()=>{await signOut(auth);location.replace("admin.html");});
-onAuthStateChanged(auth,async user=>{if(!user){location.replace("admin.html");return;}try{const a=await getDoc(doc(db,"admins",user.uid));if(!a.exists()){location.replace("admin.html?unauthorized=1");return;} $("attendanceDate").value=new Date().toISOString().slice(0,10);await Promise.all([loadGuardians(),loadAttendance()]);}catch(e){console.error(e);location.replace("admin.html?access=check-failed");}});
+onAuthStateChanged(auth,async user=>{if(!user){location.replace("admin.html");return;}try{const a=await getDoc(doc(db,"admins",user.uid));if(!a.exists()){location.replace("admin.html?unauthorized=1");return;} await loadGuardians();}catch(e){console.error(e);location.replace("admin.html?access=check-failed");}});

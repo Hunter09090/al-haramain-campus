@@ -1,0 +1,9 @@
+.campus-quick-links{padding:24px 0;background:var(--card-bg,#f4f8f6)}
+.campus-quick-links h2{font-size:1.35rem;text-align:center;margin:0 0 16px;color:inherit}
+.campus-quick-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.campus-quick-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:88px;padding:12px 6px;text-align:center;text-decoration:none;border:1px solid #d3e4da;border-radius:14px;background:#fff;color:#14563f;font-weight:600;box-shadow:0 2px 8px #123b2010;transition:transform .18s,box-shadow .18s}
+.campus-quick-card i{font-size:1.5rem;color:#16805b}
+.campus-quick-card:hover,.campus-quick-card:focus-visible{transform:translateY(-3px);box-shadow:0 5px 14px #123b2028;outline:2px solid #16805b}
+@media(max-width:900px){.campus-quick-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:600px){.campus-quick-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.campus-quick-card{min-height:72px;font-size:.85rem;padding:8px 3px}.campus-quick-card i{font-size:1.25rem}}
+body[data-theme="dark"] .campus-quick-links{background:#17241f}body[data-theme="dark"] .campus-quick-card{background:#23372e;color:#e3f4e9;border-color:#405c4c}body[data-theme="dark"] .campus-quick-card i{color:#91d8b4}

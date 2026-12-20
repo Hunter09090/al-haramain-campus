@@ -17,6 +17,7 @@ async function initTeacherDirectory() {
   if (!list) return;
 
   let teachers = [];
+  let registerTeachers = [];
   let activeFilter = "all";
 
   function normalize(value) {
@@ -129,7 +130,8 @@ async function initTeacherDirectory() {
       throw new Error("Teacher register is empty or invalid.");
     }
 
-    teachers = mergeTeachers(register);
+    registerTeachers = register;
+    teachers = mergeTeachers(registerTeachers);
     renderTeachers();
   } catch (error) {
     console.error("Could not load the teacher register:", error);
@@ -146,10 +148,8 @@ async function initTeacherDirectory() {
           id: doc.id,
           ...doc.data()
         }));
-        if (liveRecords.length) {
-          teachers = mergeTeachers(teachers.concat(liveRecords));
-          renderTeachers();
-        }
+        teachers = mergeTeachers(registerTeachers.concat(liveRecords));
+        renderTeachers();
       }, (error) => console.warn("Optional teacher live-sync unavailable:", error));
     }
   } catch (error) {

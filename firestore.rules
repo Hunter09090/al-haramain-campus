@@ -410,6 +410,33 @@ service cloud.firestore {
       allow delete: if isAdmin() && documentId == 'current';
     }
 
+    // Quarterly totals are private and managed only by active administrators.
+    match /quarterlyAttendance/{recordId} {
+      allow read: if isAdmin() || (resource.data.kind == 'student' && ((isActiveStudent() && resource.data.personId == request.auth.uid) || isLinkedGuardian(resource.data.personId)));
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['kind','personId','name','className','roll','designation','year','quarter','days','updatedAt','updatedBy'])
+        && request.resource.data.keys().hasAll(['kind','personId','name','className','roll','designation','year','quarter','days','updatedAt','updatedBy'])
+        && request.resource.data.kind in ['student','teacher']
+        && request.resource.data.personId is string
+        && request.resource.data.personId.size() > 0
+        && request.resource.data.personId.size() <= 300
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 100
+        && request.resource.data.className is string
+        && request.resource.data.roll is string
+        && request.resource.data.designation is string
+        && request.resource.data.year is int
+        && request.resource.data.year >= 2000 && request.resource.data.year <= 2100
+        && request.resource.data.quarter is int
+        && request.resource.data.quarter >= 1 && request.resource.data.quarter <= 4
+        && request.resource.data.days is int
+        && request.resource.data.days >= 0 && request.resource.data.days <= 92
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.updatedBy == request.auth.uid;
+      allow delete: if isAdmin();
+    }
+
     // Deny every collection not explicitly listed above.
     match /{document=**} {
       allow read, write: if false;
