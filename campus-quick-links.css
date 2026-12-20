@@ -6,4 +6,4 @@
 .campus-quick-card:hover,.campus-quick-card:focus-visible{transform:translateY(-3px);box-shadow:0 5px 14px #123b2028;outline:2px solid #16805b}
 @media(max-width:900px){.campus-quick-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:600px){.campus-quick-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.campus-quick-card{min-height:72px;font-size:.85rem;padding:8px 3px}.campus-quick-card i{font-size:1.25rem}}
-@media(prefers-color-scheme:dark){.campus-quick-links{background:#17241f}.campus-quick-card{background:#23372e;color:#e3f4e9;border-color:#405c4c}.campus-quick-card i{color:#91d8b4}}
+body[data-theme="dark"] .campus-quick-links{background:#17241f}body[data-theme="dark"] .campus-quick-card{background:#23372e;color:#e3f4e9;border-color:#405c4c}body[data-theme="dark"] .campus-quick-card i{color:#91d8b4}
