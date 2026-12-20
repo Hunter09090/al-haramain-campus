@@ -7,6 +7,7 @@ let roster=[],records=new Map(),ready=false,version=0;
 const node=(tag,txt)=>{const e=document.createElement(tag);e.textContent=txt;return e;};
 const status=txt=>$("status").textContent=txt;
 const norm=x=>String(x??"").trim().toLocaleLowerCase("bn");
+const digits=x=>norm(x).replace(/[০-৯]/g,c=>String("০১২৩৪৫৬৭৮৯".indexOf(c)));
 function maxDays(y,q){let m=(q-1)*3;return new Date(y,m+3,0).getDate()+new Date(y,m+2,0).getDate()+new Date(y,m+1,0).getDate();}
 function params(){return {kind:$("kind").value,year:Number($("year").value),quarter:Number($("quarter").value)};}
 function key(p,id){return [p.kind,p.year,p.quarter,encodeURIComponent(id)].join("_");}
@@ -33,7 +34,7 @@ async function refresh(){const v=++version;ready=false;$("rows").replaceChildren
 }
 async function loadRoster(){
  const [students,teachers,reg]=await Promise.all([getDocs(collection(db,"students")),getDocs(collection(db,"teachers")),fetch("teachers-data.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("register");return r.json();})]);
- const allStudents=students.docs.map(d=>{const x=d.data();return {kind:"student",id:d.id,uid:x.uid||"",name:x.name||"",className:x.className||"",roll:String(x.roll??""),academicYear:String(x.academicYear??"")};}).filter(x=>x.name);
+ const allStudents=students.docs.map(d=>{const x=d.data();return {kind:"student",id:d.id,uid:x.uid||"",name:x.name||"",className:x.className||"",roll:String(x.roll??""),academicYear:digits(x.academicYear)};}).filter(x=>x.name);
  const normDigits=v=>norm(v).replace(/[০-৯]/g,c=>String("০১২৩৪৫৬৭৮৯".indexOf(c)));
  const identity=x=>[x.name,x.className,x.roll,x.academicYear].map(normDigits).join("|");
  const linked=new Set(allStudents.filter(x=>x.uid).map(identity));
@@ -54,7 +55,7 @@ $("quarter").addEventListener("change",refresh);$("year").addEventListener("chan
 $("classFilter").addEventListener("change",render);$("search").addEventListener("input",render);
 $("logoutBtn").addEventListener("click",async()=>{await signOut(auth);location.replace("admin.html");});
 onAuthStateChanged(auth,async u=>{if(!u){location.replace("admin.html");return;}try{const a=await getDoc(doc(db,"admins",u.uid));if(!a.exists()||a.data().role!=="admin"||a.data().status!=="active"){location.replace("admin.html?unauthorized=1");return;}
- $("year").value=String(new Date().getFullYear());await loadRoster();await refresh();
+ $("year").value=String(new Date().getFullYear());$("quarter").value=String(Math.floor(new Date().getMonth()/3)+1);await loadRoster();await refresh();
  }catch(err){console.error(err);status("তালিকা লোড হয়নি। অ্যাডমিন অনুমতি ও সংযোগ পরীক্ষা করুন।");}});
 
 $("exportCsv").addEventListener("click",()=>{
