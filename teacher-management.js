@@ -120,6 +120,10 @@ function renderTeacherList() {
     const details = document.createElement("div");
     const name = document.createElement("h3");
     name.textContent = teacher.name || "শিক্ষক";
+    name.tabIndex = 0;
+    name.setAttribute("role", "button");
+    name.style.cursor = "pointer";
+    name.setAttribute("aria-label", (teacher.name || "শিক্ষক") + " সম্পাদনা");
 
     const meta = document.createElement("p");
     meta.textContent = [
@@ -156,6 +160,9 @@ function renderTeacherList() {
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
 
+    name.addEventListener("click", () => edit.click());
+    name.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); edit.click(); } });
+
     const remove = document.createElement("button");
     remove.type = "button";
     remove.className = "delete-btn";
@@ -175,7 +182,8 @@ function renderTeacherList() {
       }
     });
 
-    actions.append(edit, remove);
+    actions.append(edit);
+    if (!teacher.fromRegister) actions.append(remove);
     row.append(info, actions);
     teacherList.appendChild(row);
   });
@@ -186,11 +194,14 @@ async function loadTeacherRecords() {
   teacherList.innerHTML = '<div class="loading-state">শিক্ষকের তথ্য লোড হচ্ছে...</div>';
 
   try {
-    const snapshot = await teacherCollection.get();
-    teacherRecords = snapshot.docs.map((item) => ({
-      id: item.id,
-      ...item.data()
-    }));
+    const [snapshot, response] = await Promise.all([
+      teacherCollection.get(), fetch("teachers-data.json", { cache: "no-store" })
+    ]);
+    if (!response.ok) throw new Error("Teacher register unavailable");
+    const register = await response.json();
+    const byId = new Map(register.map(t => [String(t.id), { ...t, id: String(t.id), fromRegister: true }]));
+    snapshot.docs.forEach(item => byId.set(item.id, { ...byId.get(item.id), ...item.data(), id: item.id }));
+    teacherRecords = Array.from(byId.values());
 
     for (const teacher of teacherRecords) {
       const publicRef = publicTeacherCollection.doc(teacher.id);
@@ -235,10 +246,10 @@ teacherForm.addEventListener("submit", async (event) => {
     const timestamp = firebase.firestore.FieldValue.serverTimestamp();
 
     if (editingTeacherId) {
-      batch.update(teacherCollection.doc(editingTeacherId), {
+      batch.set(teacherCollection.doc(editingTeacherId), {
         ...data,
         updatedAt: timestamp
-      });
+      }, { merge: true });
 
       batch.set(publicTeacherCollection.doc(editingTeacherId), {
         ...publicTeacherData(data),

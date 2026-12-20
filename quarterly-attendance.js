@@ -40,8 +40,11 @@ async function loadRoster(){
  const s=allStudents.filter(x=>x.uid||!linked.has(identity(x))).map(x=>({...x,id:x.uid||x.id}));
  const live=teachers.docs.map(d=>{const x=d.data();return {kind:"teacher",id:"firebase:"+d.id,name:x.name||"",designation:x.designation||""};}).filter(x=>x.name);
  // Register IDs and Firestore IDs are separate namespaces; do not silently merge names.
- const base=reg.map(x=>({kind:"teacher",id:"register:"+x.id,name:x.name||"",designation:x.designation||""})).filter(x=>x.name);
- roster=s.concat(base,live);
+ const liveById=new Map(teachers.docs.map(d=>[d.id,d.data()]));
+ const registerIds=new Set(reg.map(x=>String(x.id)));
+ const base=reg.map(x=>{const t={...x,...(liveById.get(String(x.id))||{})};return {kind:"teacher",id:"register:"+x.id,name:t.name||"",designation:t.designation||"",status:t.status};}).filter(x=>x.name&&x.status!=="Inactive");
+ const extra=live.filter(x=>!registerIds.has(x.id.slice("firebase:".length)));
+ roster=s.concat(base,extra);
  const classes=[...new Set(s.map(x=>x.className).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"bn",{numeric:true}));
  for(const c of classes){const o=node("option",c);o.value=c;$("classFilter").append(o);}
 }
