@@ -20,6 +20,17 @@
 <main>
 <section class="result-hero"><div class="container"><span>STUDENT RESULT PORTAL</span><h1>পরীক্ষার ফলাফল</h1><p>শিক্ষার্থীর নিজস্ব অ্যাকাউন্টে লগইন করে পরীক্ষার ফলাফল দেখুন।</p></div></section>
 <section class="result-section"><div class="container">
+<form id="sheetResultForm" class="result-panel" hidden>
+<h2>নাম ও রোল দিয়ে ফলাফল</h2>
+<p>প্রকাশিত ফলাফল দেখতে নাম, রোল ও শিক্ষাবর্ষ লিখুন।</p>
+<div class="result-fields">
+<label>শিক্ষার্থীর নাম<input id="sheetName" required maxlength="100"></label>
+<label>রোল<input id="sheetRoll" required maxlength="30"></label>
+<label>শিক্ষাবর্ষ<input id="sheetYear" required maxlength="12"></label>
+</div>
+<button class="result-action" type="submit">ফলাফল দেখুন</button>
+<div id="sheetResultOutput" role="status"></div>
+</form>
 <div id="loginNotice" class="result-panel">
 <h2>নিরাপদ ফলাফল দেখতে লগইন করুন</h2>
 <p>শিক্ষার্থীর ফলাফল ব্যক্তিগত তথ্য। শুধুমাত্র সংশ্লিষ্ট শিক্ষার্থীর অ্যাকাউন্ট থেকেই ফলাফল দেখা যাবে।</p>
@@ -40,6 +51,9 @@
 </main>
 <div id="footer"></div>
 <script src="app.js"></script>
+<script src="sheet-config.js"></script>
+<script src="sheet-bridge.js"></script>
+<script src="sheet-results.js"></script>
 <script type="module" src="result.js"></script>
 </body>
 </html>
