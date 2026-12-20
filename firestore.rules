@@ -412,7 +412,7 @@ service cloud.firestore {
 
     // Quarterly totals are private and managed only by active administrators.
     match /quarterlyAttendance/{recordId} {
-      allow read: if isAdmin();
+      allow read: if isAdmin() || (resource.data.kind == 'student' && ((isActiveStudent() && resource.data.personId == request.auth.uid) || isLinkedGuardian(resource.data.personId)));
       allow create, update: if isAdmin()
         && request.resource.data.keys().hasOnly(['kind','personId','name','className','roll','designation','year','quarter','days','updatedAt','updatedBy'])
         && request.resource.data.keys().hasAll(['kind','personId','name','className','roll','designation','year','quarter','days','updatedAt','updatedBy'])
