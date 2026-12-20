@@ -33,7 +33,11 @@ async function refresh(){const v=++version;ready=false;$("rows").replaceChildren
 }
 async function loadRoster(){
  const [students,teachers,reg]=await Promise.all([getDocs(collection(db,"students")),getDocs(collection(db,"teachers")),fetch("teachers-data.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("register");return r.json();})]);
- const s=students.docs.map(d=>{const x=d.data();return {kind:"student",id:d.id,name:x.name||"",className:x.className||"",roll:String(x.roll??""),academicYear:String(x.academicYear??"")};}).filter(x=>x.name);
+ const allStudents=students.docs.map(d=>{const x=d.data();return {kind:"student",id:d.id,uid:x.uid||"",name:x.name||"",className:x.className||"",roll:String(x.roll??""),academicYear:String(x.academicYear??"")};}).filter(x=>x.name);
+ const normDigits=v=>norm(v).replace(/[০-৯]/g,c=>String("০১২৩৪৫৬৭৮৯".indexOf(c)));
+ const identity=x=>[x.name,x.className,x.roll,x.academicYear].map(normDigits).join("|");
+ const linked=new Set(allStudents.filter(x=>x.uid).map(identity));
+ const s=allStudents.filter(x=>x.uid||!linked.has(identity(x))).map(x=>({...x,id:x.uid||x.id}));
  const live=teachers.docs.map(d=>{const x=d.data();return {kind:"teacher",id:"firebase:"+d.id,name:x.name||"",designation:x.designation||""};}).filter(x=>x.name);
  // Register IDs and Firestore IDs are separate namespaces; do not silently merge names.
  const base=reg.map(x=>({kind:"teacher",id:"register:"+x.id,name:x.name||"",designation:x.designation||""})).filter(x=>x.name);
