@@ -33,7 +33,7 @@ async function refresh(){const v=++version;ready=false;$("rows").replaceChildren
  try{const snap=await getDocs(query(collection(db,"quarterlyAttendance"),where("kind","==",p.kind),where("year","==",p.year),where("quarter","==",p.quarter)));if(v!==version)return;records=new Map(snap.docs.map(d=>[d.id,d.data()]));ready=true;render();}catch(err){if(v!==version)return;console.error(err);status("হাজিরা লোড হয়নি। Firebase Rules ও সংযোগ পরীক্ষা করুন।");}
 }
 async function loadRoster(){
- const [students,teachers,reg]=await Promise.all([getDocs(collection(db,"students")),getDocs(collection(db,"teachers")),fetch("teachers-data.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("register");return r.json();})]);
+ const [students,teachers,reg]=await Promise.all([getDocs(collection(db,"students")),getDocs(collection(db,"publicTeachers")),fetch("teachers-data.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("register");return r.json();})]);
  const allStudents=students.docs.map(d=>{const x=d.data();return {kind:"student",id:d.id,uid:x.uid||"",name:x.name||"",className:x.className||"",roll:String(x.roll??""),academicYear:digits(x.academicYear)};}).filter(x=>x.name);
  const normDigits=v=>norm(v).replace(/[০-৯]/g,c=>String("০১২৩৪৫৬৭৮৯".indexOf(c)));
  const identity=x=>[x.name,x.className,x.roll,x.academicYear].map(normDigits).join("|");
