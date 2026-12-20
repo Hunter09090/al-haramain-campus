@@ -106,7 +106,7 @@ body.bg-emerald-900 button{border-radius:12px!important;background:var(--campus-
 }
 
 /* Desktop masthead: institution first, navigation on its own row. */
-@media (min-width: 1100px) {
+@media (min-width: 851px) {
   .site-header, .site-header.scrolled { position:sticky; top:0; height:auto; }
   .site-header .header-inner {
     display:grid; grid-template-columns:minmax(0,1fr) auto auto;
