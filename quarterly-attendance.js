@@ -15,11 +15,11 @@ function render(){
  const p=params(), host=$("rows");host.replaceChildren();
  if(!$("year").checkValidity()||!p.year){status("সঠিক শিক্ষাবর্ষ লিখুন।");return;}
  const cls=$("classFilter").value,term=norm($("search").value);
- const items=roster.filter(x=>x.kind===p.kind&&(x.kind!=="student"||!x.academicYear||x.academicYear===String(p.year))&&(!cls||p.kind==="teacher"||x.className===cls)&&norm([x.name,x.roll,x.className,x.designation].join(" ")).includes(term));
+ const items=roster.filter(x=>x.kind===p.kind&&(x.kind!=="student"||!/^\d{4}$/.test(x.academicYear)||x.academicYear===String(p.year))&&(!cls||p.kind==="teacher"||x.className===cls)&&norm([x.name,x.roll,x.className,x.designation].join(" ")).includes(term));
  status(items.length+" জন পাওয়া গেছে। সর্বোচ্চ "+maxDays(p.year,p.quarter)+" দিন।");
  for(const x of items){
   const id=key(p,x.id),old=records.get(id),row=node("article","");row.className="record";
-  const info=node("div","");info.append(node("strong",x.name),node("small",[x.className,x.roll?"রোল: "+x.roll:"",x.designation,x.id.startsWith("register:")?"মূল শিক্ষক তালিকা":x.id.startsWith("firebase:")?"অ্যাডমিন শিক্ষক তালিকা":""].filter(Boolean).join(" • ")));
+  const info=node("div","");info.append(node("strong",x.name),node("small",[x.className,x.academicYear?"শিক্ষাবর্ষ: "+x.academicYear:"",x.roll?"রোল: "+x.roll:"",x.designation,x.id.startsWith("register:")?"মূল শিক্ষক তালিকা":x.id.startsWith("firebase:")?"অ্যাডমিন শিক্ষক তালিকা":""].filter(Boolean).join(" • ")));
   const form=node("form","");form.className="ops-form";
   const label=node("label","মোট উপস্থিত দিন");const input=document.createElement("input");input.type="number";input.min="0";input.max=String(maxDays(p.year,p.quarter));input.step="1";input.required=true;input.value=old?String(old.days):"";label.append(input);
   const btn=node("button","সংরক্ষণ");btn.type="submit";const msg=node("small",old?"সংরক্ষিত":"এখনো দেওয়া হয়নি");msg.setAttribute("role","status");form.append(label,btn,msg);
