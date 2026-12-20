@@ -148,7 +148,7 @@ async function initTeacherDirectory() {
           id: doc.id,
           ...doc.data()
         }));
-        teachers = mergeTeachers(registerTeachers.concat(liveRecords));
+        teachers = mergeTeachers(registerTeachers.concat(liveRecords)).filter(t => !t.status || t.status === "Active");
         renderTeachers();
       }, (error) => console.warn("Optional teacher live-sync unavailable:", error));
     }
