@@ -5,10 +5,10 @@ import {getFirestore,collection,addDoc,getDocs,updateDoc,deleteDoc,doc,getDoc,se
 const firebaseConfig={apiKey:"AIzaSyDYKfabHaqiUrX7__NT-M1IwOREXlX9IBA",authDomain:"al-haramain-digital-campus.firebaseapp.com",projectId:"al-haramain-digital-campus",storageBucket:"al-haramain-digital-campus.firebasestorage.app",messagingSenderId:"306805947710",appId:"1:306805947710:web:d0ed996b453928767a406f"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 const form=document.getElementById("resultForm"),list=document.getElementById("resultList"),search=document.getElementById("resultSearch"),message=document.getElementById("formMessage"),saveButton=document.getElementById("saveResult"),cancelButton=document.getElementById("cancelEdit");
-let records=[],editingId=null;
+let records=[],editingId=null,roster=[];
 const field=id=>document.getElementById(id).value.trim();
 function showMessage(text,error=false){message.textContent=text;message.className="form-message"+(error?" error":"");}
-function resetForm(){editingId=null;form.reset();document.getElementById("formTitle").textContent="নতুন ফলাফল যোগ করুন";saveButton.textContent="ফলাফল সংরক্ষণ";cancelButton.hidden=true;}
+function resetForm(){editingId=null;form.reset();document.getElementById("rosterStudent").value="";document.getElementById("formTitle").textContent="নতুন ফলাফল যোগ করুন";saveButton.textContent="ফলাফল সংরক্ষণ";cancelButton.hidden=true;}
 function render(){
  const keyword=search.value.trim().toLocaleLowerCase("bn");
  const filtered=records.filter(item=>[item.studentUid,item.studentName,item.roll,item.className,item.academicYear,item.examType,item.result].join(" ").toLocaleLowerCase("bn").includes(keyword));
@@ -50,8 +50,27 @@ form.addEventListener("submit",async event=>{
 });
 search.addEventListener("input",render);cancelButton.addEventListener("click",resetForm);
 document.getElementById("logoutBtn").addEventListener("click",async()=>{if(!window.confirm("আপনি কি লগআউট করতে চান?"))return;await signOut(auth);window.location.replace("admin.html");});
+async function loadRoster(){
+ const select=document.getElementById("rosterStudent"),hint=document.getElementById("rosterHint");
+ try{
+  const snap=await getDocs(collection(db,"students"));
+  roster=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(a.className||"").localeCompare(String(b.className||""),"bn")||String(a.roll||"").localeCompare(String(b.roll||""),"bn",{numeric:true}));
+  select.replaceChildren(new Option("নিজে তথ্য লিখুন",""));
+  roster.forEach((s,i)=>select.add(new Option([s.name,s.className,"রোল "+(s.roll||"—"),s.academicYear].filter(Boolean).join(" · "),String(i))));
+  hint.textContent=roster.length?"নির্বাচন করলে নাম, রোল, শ্রেণি ও শিক্ষাবর্ষ পূরণ হবে। Firebase UID যাচাই করে লিখুন।":"তালিকা খালি; নিজে তথ্য লিখতে পারবেন।";
+ }catch(error){hint.textContent="শিক্ষার্থী তালিকা লোড হয়নি; নিজে তথ্য লিখতে পারবেন।";}
+}
+document.getElementById("rosterStudent").addEventListener("change",event=>{
+ if(event.target.value==="")return;
+ const s=roster[Number(event.target.value)];if(!s)return;
+ document.getElementById("studentName").value=s.name||"";
+ document.getElementById("studentRoll").value=s.roll||"";
+ document.getElementById("studentClass").value=s.className||"";
+ document.getElementById("academicYear").value=s.academicYear||"";
+ document.getElementById("studentUid").value=s.firebaseUid||s.studentUid||"";
+});
 onAuthStateChanged(auth,async user=>{
  if(!user){window.location.replace("admin.html");return;}
- try{const access=await getDoc(doc(db,"admins",user.uid));if(!access.exists()){window.location.replace("admin.html?unauthorized=1");return;}load();}
+ try{const access=await getDoc(doc(db,"admins",user.uid));if(!access.exists()){window.location.replace("admin.html?unauthorized=1");return;}load();loadRoster();}
  catch(error){console.error(error);window.location.replace("admin.html?access=check-failed");}
 });
