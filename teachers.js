@@ -120,6 +120,23 @@ async function initTeacherDirectory() {
     });
   });
 
+  // A configured sheet is the public source of truth; do not mix stale records.
+  if (window.CAMPUS_SHEET_URL) {
+    async function refreshSheet() {
+      try {
+        const rows = await window.CampusSheets.request("teachers");
+        teachers = mergeTeachers(rows);
+        renderTeachers();
+      } catch (error) {
+        console.error(error);
+        if (!teachers.length) list.textContent = "শিক্ষক তালিকা লোড করা যায়নি। পরে আবার চেষ্টা করুন।";
+      }
+    }
+    await refreshSheet();
+    setInterval(refreshSheet, 60000);
+    return;
+  }
+
   // Load the complete teacher register first. This works even if Firebase
   // is unavailable, blocked, or its publicTeachers collection is empty.
   try {

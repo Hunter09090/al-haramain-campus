@@ -4898,3 +4898,19 @@ footer a:hover {
         font-size: 0.46rem;
     }
 }
+
+/* Full, wrapping brand on narrow screens; no truncated Bengali name. */
+@media (max-width: 768px) {
+  .site-header .header-inner { display:flex; align-items:center; gap:8px; }
+  .site-header .brand { flex:1 1 0; min-width:0; display:flex; align-items:center; gap:8px; }
+  .site-header .brand-logo { flex:0 0 44px; width:44px; height:44px; }
+  .site-header .brand-text { flex:1 1 0; min-width:0; }
+  .site-header .brand-text strong, .site-header #brandNameBn {
+    display:block; max-width:none; overflow:visible; text-overflow:clip;
+    white-space:normal; overflow-wrap:normal; font-size:clamp(15px,4.2vw,20px); line-height:1.3;
+  }
+  .site-header .brand-text span { white-space:normal; }
+  .site-header .mobile-menu-btn { flex:0 0 auto; }
+  .site-header .theme-toggle, .site-header .header-whatsapp { display:none !important; }
+}
+.floating-whatsapp-notice { display:none !important; }
