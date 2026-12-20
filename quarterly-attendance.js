@@ -53,3 +53,13 @@ $("logoutBtn").addEventListener("click",async()=>{await signOut(auth);location.r
 onAuthStateChanged(auth,async u=>{if(!u){location.replace("admin.html");return;}try{const a=await getDoc(doc(db,"admins",u.uid));if(!a.exists()||a.data().role!=="admin"||a.data().status!=="active"){location.replace("admin.html?unauthorized=1");return;}
  $("year").value=String(new Date().getFullYear());await loadRoster();await refresh();
  }catch(err){console.error(err);status("তালিকা লোড হয়নি। অ্যাডমিন অনুমতি ও সংযোগ পরীক্ষা করুন।");}});
+
+$("exportCsv").addEventListener("click",()=>{
+ if(!ready)return;
+ const p=params(),cls=$("classFilter").value,term=norm($("search").value);
+ const items=roster.filter(x=>x.kind===p.kind&&(x.kind!=="student"||!/^\d{4}$/.test(x.academicYear)||x.academicYear===String(p.year))&&(!cls||p.kind==="teacher"||x.className===cls)&&norm([x.name,x.roll,x.className,x.designation].join(" ")).includes(term));
+ const cell=v=>{let t=String(v??"");if(/^[\s]*[=+\-@]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"';};
+ const rows=[["নাম","ধরন","শ্রেণি","রোল","পদবি","বছর","ত্রৈমাসিক","মোট উপস্থিত দিন"],...items.map(x=>[x.name,p.kind==="student"?"শিক্ষার্থী":"শিক্ষক",x.className,x.roll,x.designation,p.year,p.quarter,records.get(key(p,x.id))?.days??""])];
+ const blob=new Blob(["\uFEFF"+rows.map(r=>r.map(cell).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="quarterly-"+p.kind+"-"+p.year+"-Q"+p.quarter+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
