@@ -25,20 +25,7 @@
 </form><p id="guardianMessage" class="message" role="status"></p>
 <div class="list-wrap"><h3>সংযুক্ত অ্যাকাউন্টসমূহ</h3><div id="guardianList" class="record-list">লোড হচ্ছে…</div></div>
 </section>
-<section class="ops-card">
-<h2>২. দৈনিক উপস্থিতি</h2>
-<p class="hint">Student UID অবশ্যই শিক্ষার্থীর নিজস্ব Firebase Authentication UID হতে হবে। একই শিক্ষার্থীর একই তারিখে একটি রেকর্ড থাকবে।</p>
-<form id="attendanceForm" class="ops-form">
-<label>শিক্ষার্থীর Firebase UID<input id="attendanceStudentUid" required maxlength="128" autocomplete="off"></label>
-<label>শিক্ষার্থীর নাম<input id="attendanceStudentName" required maxlength="100"></label>
-<label>শ্রেণি<input id="attendanceClassName" required maxlength="50"></label>
-<label>তারিখ<input id="attendanceDate" type="date" required></label>
-<label>অবস্থা<select id="attendanceStatus" required><option value="present">উপস্থিত</option><option value="absent">অনুপস্থিত</option><option value="late">বিলম্বে উপস্থিত</option><option value="leave">ছুটি</option></select></label>
-<label>মন্তব্য (ঐচ্ছিক)<input id="attendanceNote" maxlength="300"></label>
-<button id="saveAttendance" type="submit">উপস্থিতি সংরক্ষণ</button>
-</form><p id="attendanceMessage" class="message" role="status"></p>
-<div class="list-wrap"><h3>সাম্প্রতিক উপস্থিতি</h3><div id="attendanceList" class="record-list">লোড হচ্ছে…</div></div>
-</section>
+<section class="ops-card"><h2>২. ত্রৈমাসিক উপস্থিতি</h2><p>শিক্ষার্থী ও শিক্ষকদের তিন মাসের মোট উপস্থিত দিন অ্যাডমিন থেকে সংরক্ষণ করুন।</p><a href="quarterly-attendance.html">ত্রৈমাসিক হাজিরা ব্যবস্থাপনা →</a></section>
 <section class="ops-warning"><strong>নিরাপত্তা নির্দেশনা</strong><p>Guardian link যোগ করার আগে অভিভাবকের পরিচয় ও শিক্ষার্থীর সঙ্গে সম্পর্ক যাচাই করুন। Firebase Authentication-এর UID ভুল হলে তথ্য ভুল ব্যক্তির কাছে যেতে পারে। এই পৃষ্ঠায় কোনো অ্যাকাউন্ট তৈরি বা UID যাচাই করা হয় না।</p><p>নতুন Firestore Rules আলাদাভাবে Firebase-এ Deploy না করা পর্যন্ত নতুন সুবিধাগুলো কাজ করবে না।</p></section>
 </main>
 <script type="module" src="admin-campus-operations.js"></script>
