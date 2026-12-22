@@ -66,7 +66,7 @@ onAuthStateChanged(auth,async user=>{
   if(!isVerifiedPasswordUser && !isVerifiedGoogleUser)throw new Error("UNVERIFIED");
   document.getElementById("userEmail").textContent=user.email||"সাইন ইন করা ব্যবহারকারী";
   const adminSnap=await getDoc(doc(db,"admins",user.uid));
-  if(adminSnap.exists()&&adminSnap.data().role==="admin"&&adminSnap.data().status==="active"){
+  if(adminSnap.exists()&&adminSnap.data().role==="admin"&&String(adminSnap.data().status||"").toLowerCase()==="active"){
    document.getElementById("welcomeName").textContent="Admin — শিক্ষার্থী পোর্টালের প্রিভিউ।";
    document.getElementById("adminShortcut").hidden=false;
    document.getElementById("adminPortalSwitcher").hidden=false;
@@ -96,7 +96,7 @@ onAuthStateChanged(auth,async user=>{
    document.getElementById("guardianPortalCard").hidden=false;
    document.getElementById("studentProfile").hidden=true;
   }
-  const a=await getDoc(doc(db,"admins",user.uid));if(a.exists()&&a.data().role==="admin"&&a.data().status==="active")document.getElementById("adminShortcut").hidden=false;
+  const a=await getDoc(doc(db,"admins",user.uid));if(a.exists()&&a.data().role==="admin"&&String(a.data().status||"").toLowerCase()==="active")document.getElementById("adminShortcut").hidden=false;
   if(isGuardian)document.querySelectorAll(".portal-card[href='student-attendance.html'],.portal-card[href='result.html']").forEach(el=>el.hidden=true);
  }catch(error){
   console.error("Student portal authorization failed:",error);
