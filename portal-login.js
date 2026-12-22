@@ -49,8 +49,15 @@ async function resolveRole(user) {
     }
   }
 
-  const teacherRef = await getDoc(doc(db, "teacherAccounts", user.uid));
-  if (teacherRef.exists()) {
+  // Non-teacher accounts may be denied this document by Firestore Rules.
+  // Treat that expected denial as "no Teacher role" and continue role detection.
+  let teacherRef = null;
+  try {
+    teacherRef = await getDoc(doc(db, "teacherAccounts", user.uid));
+  } catch (error) {
+    if (error.code !== "permission-denied") throw error;
+  }
+  if (teacherRef?.exists()) {
     const teacher = teacherRef.data();
     const sameEmail = String(teacher.email || "").trim().toLowerCase() === String(user.email || "").trim().toLowerCase();
     if (sameEmail && String(teacher.status || "").toLowerCase() === "active") {
