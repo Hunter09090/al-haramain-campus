@@ -6,16 +6,19 @@ const app=initializeApp(config),auth=getAuth(app),db=getFirestore(app);
 onAuthStateChanged(auth,async user=>{
  if(!user){location.replace("portal-login.html");return;}
  try{
-  if(!user.providerData.some(item=>item.providerId==="password")||!user.emailVerified)throw new Error("Invalid sign-in method");
+  // Admin preview is checked before teacher-specific sign-in requirements.
+  // This prevents the shared Admin account from being signed out of this portal.
   if(new URLSearchParams(location.search).get("adminPreview")==="1"){
    const admin=await getDoc(doc(db,"admins",user.uid));
-   if(!admin.exists()||admin.data().role!=="admin"||String(admin.data().status).toLowerCase()!=="active")throw new Error("Admin preview not permitted");
+   if(!admin.exists()||admin.data().role!=="admin"||String(admin.data().status||"").toLowerCase()!=="active")throw new Error("Admin preview not permitted");
    document.getElementById("teacherName").textContent="Admin Preview";
    document.getElementById("teacherMeta").textContent="এটি Teacher Portal-এর read-only preview। উপস্থিতি বা ফলাফল পরিবর্তনের জন্য Admin Dashboard-এর একাডেমিক মডিউল ব্যবহার করুন।";
    document.getElementById("adminPortalSwitcher").hidden=false;
    const tile=document.querySelector('.teacher-tile[href="teacher-academics.html"]');if(tile)tile.hidden=true;
    return;
   }
+  const validProvider=user.providerData.some(item=>item.providerId==="password"||item.providerId==="google.com");
+  if(!validProvider||!user.emailVerified)throw new Error("Invalid sign-in method");
   const snapshot=await getDoc(doc(db,"teacherAccounts",user.uid));
   if(!snapshot.exists())throw new Error("Teacher profile missing");
   const teacher=snapshot.data();
