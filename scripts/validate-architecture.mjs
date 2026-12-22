@@ -46,6 +46,9 @@ if(!exists("admin-campus-management.html")||!exists("admin-campus-management.js"
 if(!admin.includes("admin-campus-management.html"))failures.push("Admin navigation is missing the full campus management workspace");
 if(!rules.includes("match /exams/{examId}")||!rules.includes("match /fees/{feeId}"))failures.push("Exam and private fee Firestore Rules are missing");
 if(!sw.includes('"./admin-campus-management.html"')||!sw.includes('"./admin-campus-management.js"'))failures.push("PWA shell is missing campus management assets");
+
+if(!read("dashboard.js").includes("loadStudentFinanceAndExams")||!read("guardian-portal.js").includes('collection(db, "fees")'))failures.push("Student and guardian fee visibility is missing");
+if(!read("dashboard.js").includes('collection(db, "exams")')||!read("guardian-portal.js").includes('collection(db, "exams")'))failures.push("Published exam schedule visibility is missing");
 if(!read("professional-design-system.css").includes(".site-header .brand-text strong"))failures.push("Responsive full-name header styling is missing");
 if(failures.length){console.error("Architecture validation failed:");failures.forEach(x=>console.error("- "+x));process.exit(1);}
 console.log("Architecture validation passed: "+pages.length+" pages, "+routes.length+" routes, free-tier role management, teacher academic desk, student authorization, statistics, Light/Dark director contrast and versioned PWA cache.");
