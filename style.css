@@ -4914,3 +4914,85 @@ footer a:hover {
   .site-header .theme-toggle, .site-header .header-whatsapp { display:none !important; }
 }
 .floating-whatsapp-notice { display:none !important; }
+
+
+/* =========================================================
+   MOBILE HEADER BRAND + FLOATING CONTACT BUTTON SPACING
+   ========================================================= */
+.brand-registration{
+  display:block;
+  margin-top:4px;
+  color:#8a744d;
+  font-size:.72rem;
+  font-weight:600;
+  line-height:1.3;
+}
+@media (max-width:768px){
+  .site-header .header-inner{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:8px 10px;
+    padding-top:10px;
+    padding-bottom:8px;
+  }
+  .site-header .header-inner > .brand{
+    flex:1 1 100%;
+    width:100%;
+    min-width:0;
+    justify-content:flex-start;
+    align-items:center;
+    gap:12px;
+  }
+  .site-header .brand-logo{
+    flex:0 0 52px;
+    width:52px;
+    height:52px;
+  }
+  .site-header .brand-text{
+    flex:1 1 auto;
+    min-width:0;
+    max-width:none;
+  }
+  .site-header #brandNameBn{
+    display:block;
+    max-width:none;
+    overflow:visible;
+    text-overflow:clip;
+    white-space:normal;
+    font-size:clamp(19px,5.1vw,25px);
+    line-height:1.3;
+    letter-spacing:0;
+  }
+  .site-header #brandNameEn{
+    display:block;
+    margin-top:3px;
+    white-space:normal;
+    font-family:Arial,sans-serif;
+    font-size:clamp(14px,3.8vw,18px);
+    font-weight:700;
+    line-height:1.35;
+    letter-spacing:0;
+  }
+  .site-header .brand-registration{
+    font-size:12px;
+    margin-top:3px;
+  }
+  .site-header .mobile-menu-btn{
+    margin-left:auto;
+  }
+  .site-header .theme-toggle,
+  .site-header .header-whatsapp{
+    display:none!important;
+  }
+  .floating-facebook{
+    bottom:145px!important;
+    right:18px!important;
+  }
+}
+@media(max-width:380px){
+  .site-header .brand-logo{flex-basis:46px;width:46px;height:46px}
+  .site-header #brandNameBn{font-size:18px}
+  .site-header #brandNameEn{font-size:13px}
+  .site-header .brand-registration{font-size:11px}
+}
