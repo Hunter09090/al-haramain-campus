@@ -128,6 +128,7 @@ onAuthStateChanged(auth,async user=>{
    document.getElementById("welcomeName").textContent=(profile.name||user.displayName||"প্রিয় শিক্ষার্থী")+" — আপনার ডিজিটাল ক্যাম্পাসে স্বাগতম।";
    const card=document.getElementById("studentProfile");card.hidden=false;
    card.textContent="শ্রেণি: "+(profile.className||"—")+" · রোল: "+(profile.roll||"—")+" · শিক্ষাবর্ষ: "+(profile.academicYear||"—");
+   renderDigitalIdCard(profile, user.uid);
   }else{
    // Unlinked Google users get public portal access only, never private student records.
    if(isVerifiedGoogleUser && new URLSearchParams(location.search).get("googleStudent")==="1"){
