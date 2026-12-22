@@ -22,7 +22,9 @@ if(!teacherDash.includes("adminPortalSwitcher")||!read("teacher-dashboard.js").i
 if(!read("stats.js").includes("departmentCount: 5")||!read("stats.js").includes("teacherCount: 13")||!read("stats.js").includes("studentCount: 400"))failures.push("Confirmed homepage statistics fallback is missing");
 if(!read("script.js").includes('.stat-card[data-count] .counter[data-stat]'))failures.push("Statistics counter must animate the inner counter span");
 if((portal.match(/class="gateway-card"/g)||[]).length!==3)failures.push("Campus Portal must contain exactly three login cards");
-if(!portal.includes('href="portal-login.html"'))failures.push("Campus Portal is missing the unified login route");
+if(!/href="portal-login\\.html(?:\\?[^"]*)?"/.test(portal))failures.push("Campus Portal is missing the unified login route");
+if(!read("portal-login.js").includes("signInWithPopup")||!read("portal-login.js").includes("GoogleAuthProvider"))failures.push("Student Google sign-in is missing from unified login");
+if(!read("student-login.html").includes("portal=student")||!read("teacher-login.html").includes("portal=teacher"))failures.push("Portal-specific login selection is missing");
 if(!exists("portal-login.html")||!exists("portal-login.js"))failures.push("Unified role-based login assets are missing");
 if(portal.includes("guardian-login.html"))failures.push("Guardian must not have a separate login route");
 if(!rules.includes("teacherCanManageClass")||!rules.includes("studentBelongsToClass")||!rules.includes("match /teacherAccounts/{uid}")||!rules.includes("match /students/{documentId}"))failures.push("Role-scoped Firestore Rules are incomplete");
