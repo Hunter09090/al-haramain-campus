@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, sendPasswordResetEmail, sendEmailVerification, signOut } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+import { getAuth, signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, sendPasswordResetEmail, sendEmailVerification, signOut } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 import { getFirestore, doc, getDoc, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -20,6 +20,22 @@ const emailInput = document.getElementById("portalEmail");
 const passwordInput = document.getElementById("portalPassword");
 const button = document.getElementById("portalLoginButton");
 const message = document.getElementById("portalLoginMessage");
+const googleButton = document.getElementById("studentGoogleLoginButton");
+const requestedPortal = new URLSearchParams(location.search).get("portal");
+const allowedPortals = ["admin", "teacher", "student", "parent"];
+const portalIntent = allowedPortals.includes(requestedPortal) ? requestedPortal : "";
+const googleProvider = new GoogleAuthProvider();
+googleProvider.setCustomParameters({ prompt: "select_account" });
+
+if (portalIntent === "student") {
+  document.getElementById("portalLoginTitle").textContent = "শিক্ষার্থী লগইন";
+  document.getElementById("portalLoginDescription").textContent = "আপনার অনুমোদিত Email/Password অথবা Google Account দিয়ে প্রবেশ করুন।";
+  googleButton.hidden = false;
+} else if (portalIntent === "teacher") {
+  document.getElementById("portalLoginTitle").textContent = "শিক্ষক লগইন";
+} else if (portalIntent === "admin") {
+  document.getElementById("portalLoginTitle").textContent = "Admin লগইন";
+}
 
 function showMessage(text, type = "error") {
   message.textContent = text;
@@ -41,42 +57,38 @@ function getAuthErrorMessage(error) {
 }
 
 async function resolveRole(user) {
-  const adminRef = await getDoc(doc(db, "admins", user.uid));
-  if (adminRef.exists()) {
-    const role = adminRef.data();
-    if (role.role === "admin" && String(role.status).toLowerCase() === "active") {
-      return { role: "admin", url: "admin.html" };
+  const roleChecks = {
+    admin: async () => {
+      const snap = await getDoc(doc(db, "admins", user.uid));
+      const data = snap.exists() ? snap.data() : null;
+      return data?.role === "admin" && String(data.status).toLowerCase() === "active";
+    },
+    teacher: async () => {
+      const snap = await getDoc(doc(db, "teacherAccounts", user.uid));
+      if (!snap.exists()) return false;
+      const data = snap.data();
+      return String(data.status || "").toLowerCase() === "active"
+        && String(data.email || "").trim().toLowerCase() === String(user.email || "").trim().toLowerCase();
+    },
+    student: async () => {
+      const snap = await getDoc(doc(db, "students", user.uid));
+      return snap.exists() && String(snap.data().status || "").toLowerCase() === "active";
+    },
+    parent: async () => {
+      const links = await getDocs(query(collection(db, "guardianLinks"),
+        where("guardianUid", "==", user.uid), where("status", "==", "active")));
+      return !links.empty;
+    }
+  };
+  const destinations = { admin: "admin.html", teacher: "teacher-dashboard.html", student: "dashboard.html", parent: "dashboard.html" };
+  const priority = portalIntent ? [portalIntent] : ["admin", "teacher", "student", "parent"];
+  for (const role of priority) {
+    try {
+      if (await roleChecks[role]()) return { role, url: destinations[role] };
+    } catch (error) {
+      if (error.code !== "permission-denied") throw error;
     }
   }
-
-  // Non-teacher accounts may be denied this document by Firestore Rules.
-  // Treat that expected denial as "no Teacher role" and continue role detection.
-  let teacherRef = null;
-  try {
-    teacherRef = await getDoc(doc(db, "teacherAccounts", user.uid));
-  } catch (error) {
-    if (error.code !== "permission-denied") throw error;
-  }
-  if (teacherRef?.exists()) {
-    const teacher = teacherRef.data();
-    const sameEmail = String(teacher.email || "").trim().toLowerCase() === String(user.email || "").trim().toLowerCase();
-    if (sameEmail && String(teacher.status || "").toLowerCase() === "active") {
-      return { role: "teacher", url: "teacher-dashboard.html" };
-    }
-  }
-
-  const studentRef = await getDoc(doc(db, "students", user.uid));
-  if (studentRef.exists() && String(studentRef.data().status || "").toLowerCase() === "active") {
-    return { role: "student", url: "dashboard.html" };
-  }
-
-  const guardianLinks = await getDocs(query(
-    collection(db, "guardianLinks"),
-    where("guardianUid", "==", user.uid),
-    where("status", "==", "active")
-  ));
-  if (!guardianLinks.empty) return { role: "parent", url: "dashboard.html" };
-
   return null;
 }
 
@@ -114,7 +126,7 @@ form.addEventListener("submit", async (event) => {
     const access = await resolveRole(user);
     if (!access) {
       await signOut(auth);
-      showMessage("এই অ্যাকাউন্টে কোনো সক্রিয় Portal Role পাওয়া যায়নি। মাদ্রাসার Admin-এর সঙ্গে যোগাযোগ করুন।");
+      showMessage(portalIntent ? "এই অ্যাকাউন্টে নির্বাচিত পোর্টালের সক্রিয় অনুমতি নেই। Admin-কে একই Auth UID-তে এই Role যুক্ত করতে বলুন।" : "এই অ্যাকাউন্টে কোনো সক্রিয় Portal Role পাওয়া যায়নি। মাদ্রাসার Admin-এর সঙ্গে যোগাযোগ করুন।");
       return;
     }
 
@@ -128,6 +140,45 @@ form.addEventListener("submit", async (event) => {
     button.textContent = "নিরাপদে প্রবেশ করুন";
   }
 });
+
+if (googleButton) {
+  googleButton.addEventListener("click", async () => {
+    googleButton.disabled = true;
+    googleButton.textContent = "Google Account যাচাই হচ্ছে…";
+    showMessage("Google দিয়ে শিক্ষার্থী পরিচয় যাচাই করা হচ্ছে…", "success");
+    try {
+      if (portalIntent !== "student") throw new Error("STUDENT_GOOGLE_ONLY");
+      const credential = await signInWithPopup(auth, googleProvider);
+      const user = credential.user;
+      if (!user.emailVerified) {
+        await signOut(auth);
+        throw new Error("GOOGLE_EMAIL_UNVERIFIED");
+      }
+      const access = await resolveRole(user);
+      if (!access || access.role !== "student") {
+        const uid = user.uid;
+        await signOut(auth);
+        showMessage("এই Google Account-টি এখনো শিক্ষার্থী হিসেবে অনুমোদিত নয়। Admin-কে এই UID দিন: " + uid);
+        return;
+      }
+      location.replace(access.url);
+    } catch (error) {
+      console.error("Student Google login failed:", error);
+      const errors = {
+        "auth/popup-closed-by-user": "Google Login বাতিল করা হয়েছে।",
+        "auth/popup-blocked": "Browser popup বন্ধ করেছে। আবার চেষ্টা করুন।",
+        "auth/operation-not-allowed": "Firebase Console-এ Google Sign-In চালু করতে হবে।",
+        "auth/account-exists-with-different-credential": "এই ইমেইলে অন্য Login পদ্ধতি আছে। Admin-এর সাহায্য নিন।",
+        GOOGLE_EMAIL_UNVERIFIED: "Google ইমেইল যাচাই করা যায়নি।",
+        STUDENT_GOOGLE_ONLY: "Google Login শুধু Student Portal-এর জন্য।"
+      };
+      showMessage(errors[error.code || error.message] || "Google দিয়ে প্রবেশ করা যায়নি। Firebase Google provider ও অনুমতি পরীক্ষা করুন।");
+    } finally {
+      googleButton.disabled = false;
+      googleButton.textContent = "Google দিয়ে Student Login";
+    }
+  });
+}
 
 document.getElementById("resetPortalPassword").addEventListener("click", async () => {
   const email = emailInput.value.trim();
