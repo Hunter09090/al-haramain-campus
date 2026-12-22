@@ -29,7 +29,7 @@ googleProvider.setCustomParameters({ prompt: "select_account" });
 
 if (portalIntent === "student") {
   document.getElementById("portalLoginTitle").textContent = "শিক্ষার্থী লগইন";
-  document.getElementById("portalLoginDescription").textContent = "আপনার অনুমোদিত Email/Password অথবা Google Account দিয়ে প্রবেশ করুন।";
+  document.getElementById("portalLoginDescription").textContent = "Google Account দিয়ে সহজে প্রবেশ করুন।";
   googleButton.hidden = false;
 } else if (portalIntent === "teacher") {
   document.getElementById("portalLoginTitle").textContent = "শিক্ষক লগইন";
@@ -80,6 +80,22 @@ async function resolveRole(user) {
       return !links.empty;
     }
   };
+  // Active Admins can open every portal in preview mode without gaining role-specific edit rights.
+  const adminSnap = await getDoc(doc(db, "admins", user.uid));
+  const adminData = adminSnap.exists() ? adminSnap.data() : null;
+  const isActiveAdmin = adminData?.role === "admin"
+    && String(adminData.status || "").toLowerCase() === "active";
+  if (isActiveAdmin) {
+    const adminDestinations = {
+      admin: "admin.html",
+      teacher: "teacher-dashboard.html?adminPreview=1",
+      student: "dashboard.html?adminPreview=1",
+      parent: "guardian-portal.html?adminPreview=1"
+    };
+    const selected = portalIntent || "admin";
+    return { role: "admin", url: adminDestinations[selected] || "admin.html" };
+  }
+
   const destinations = { admin: "admin.html", teacher: "teacher-dashboard.html", student: "dashboard.html", parent: "dashboard.html" };
   const priority = portalIntent ? [portalIntent] : ["admin", "teacher", "student", "parent"];
   for (const role of priority) {
@@ -145,7 +161,7 @@ if (googleButton) {
   googleButton.addEventListener("click", async () => {
     googleButton.disabled = true;
     googleButton.textContent = "Google Account যাচাই হচ্ছে…";
-    showMessage("Google দিয়ে শিক্ষার্থী পরিচয় যাচাই করা হচ্ছে…", "success");
+    showMessage("Google Account দিয়ে প্রবেশ করা হচ্ছে…", "success");
     try {
       if (portalIntent !== "student") throw new Error("STUDENT_GOOGLE_ONLY");
       const credential = await signInWithPopup(auth, googleProvider);
@@ -154,14 +170,11 @@ if (googleButton) {
         await signOut(auth);
         throw new Error("GOOGLE_EMAIL_UNVERIFIED");
       }
+      // Google accounts can enter the public student workspace without manual UID approval.
+      // Private student records still require an active student profile.
       const access = await resolveRole(user);
-      if (!access || access.role !== "student") {
-        const uid = user.uid;
-        await signOut(auth);
-        showMessage("এই Google Account-টি এখনো শিক্ষার্থী হিসেবে অনুমোদিত নয়। Admin-কে এই UID দিন: " + uid);
-        return;
-      }
-      location.replace(access.url);
+      if (access?.role === "student") location.replace(access.url);
+      else location.replace("dashboard.html?googleStudent=1");
     } catch (error) {
       console.error("Student Google login failed:", error);
       const errors = {
