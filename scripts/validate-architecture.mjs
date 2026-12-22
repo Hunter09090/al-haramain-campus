@@ -32,6 +32,9 @@ if(!read("result.js").includes("data.resultValue||data.result"))failures.push("S
 if(!read("student-attendance.js").includes('location.replace("student-login.html")'))failures.push("Student attendance route does not use student login");
 if(!read("guardian-portal.js").includes('location.replace("portal-login.html")'))failures.push("Guardian portal route does not use unified login");
 if(!read("guardian-portal.js").includes("adminPreview")||!read("guardian-portal.html").includes("adminPortalSwitcher"))failures.push("Admin-only Parent portal preview switcher is missing");
+if(!read("teacher-academics.html").includes("saveAttendance")||!read("teacher-academics.js").includes("attendance"))failures.push("Teacher daily attendance workflow is missing");
+if(!read("student-attendance.js").includes("record.note")||!read("guardian-portal.js").includes("record.note"))failures.push("Teacher comments are not visible to students and guardians");
+if(!read("admin-campus-operations.html").includes("dailyAttendanceList")||!read("admin-campus-operations.js").includes("loadDailyAttendance"))failures.push("Admin daily attendance and comment overview is missing");
 if(!theme.includes("body:not([data-theme=\"dark\"]) .director-section"))failures.push("Director message Light theme contrast fix is missing");
 if(!home.includes('href="campus-portal.html"'))failures.push("Homepage does not link to Campus Portal");
 if(!home.includes('src="site-settings.js"')||!admin.includes("admin-site-settings.html"))failures.push("Admin-managed director message integration is missing");
