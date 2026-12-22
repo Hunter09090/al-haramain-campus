@@ -12,6 +12,6 @@ form.addEventListener("submit",async e=>{
   if(!credential.user.emailVerified){await sendEmailVerification(credential.user);await signOut(auth);message.textContent="আপনার ইমেইলে যাচাইকরণ লিংক পাঠানো হয়েছে। ইমেইল যাচাই করে আবার প্রবেশ করুন।";message.className="auth-message error";return;}
   location.replace("dashboard.html");
  }catch(error){console.error(error);message.textContent=error.code==="auth/too-many-requests"?"অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন。":error.message==="PASSWORD_ONLY"?"শুধু ইমেইল ও পাসওয়ার্ড দিয়ে প্রবেশ করুন।":"লগইন করা যায়নি। নিবন্ধিত ইমেইল ও পাসওয়ার্ড যাচাই করুন।";message.className="auth-message error";}
- finally{button.disabled=false;button.textContent="শিক্ষার্থী পোর্টালে প্রবেশ";}
+ finally{button.disabled=false;button.textContent="শিক্ষার্থী পোর্টালে প্রবেশ →";}
 });
 document.getElementById("resetPassword").addEventListener("click",async()=>{if(!email.value.trim()){message.textContent="প্রথমে নিবন্ধিত ইমেইল লিখুন।";message.className="auth-message error";return;}try{await sendPasswordResetEmail(auth,email.value.trim());message.textContent="পাসওয়ার্ড পরিবর্তনের নির্দেশনা ইমেইলে পাঠানো হয়েছে।";message.className="auth-message success";}catch(e){console.error(e);message.textContent="রিসেট ইমেইল পাঠানো যায়নি। ইমেইল যাচাই করুন।";message.className="auth-message error";}});
