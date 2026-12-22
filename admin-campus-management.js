@@ -1,7 +1,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 import {
-  getFirestore, collection, getDocs, addDoc, deleteDoc, doc, getDoc,
+  getFirestore, collection, getDocs, addDoc, deleteDoc, updateDoc, doc, getDoc,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
@@ -116,7 +116,29 @@ async function loadFees() {
       + " · জমা ৳" + Number(fee.paidAmount || 0).toLocaleString("en-US")
       + " · বকেয়া ৳" + Number(fee.dueAmount || 0).toLocaleString("en-US")
       + " · " + fee.status;
-    host.append(makeRecord(fee.studentName, detail, null, null));
+    host.append(makeRecord(fee.studentName, detail, "জমা আপডেট", async () => {
+      const input = prompt("এ পর্যন্ত মোট কত টাকা জমা হয়েছে?", String(fee.paidAmount || 0));
+      if (input === null) return;
+      const paidAmount = Number(input);
+      if (!Number.isInteger(paidAmount) || paidAmount < 0 || paidAmount > Number(fee.totalAmount || 0)) {
+        showMessage("feeMessage", "জমার পরিমাণ পূর্ণ টাকা হতে হবে এবং মোট ফি অতিক্রম করা যাবে না।", true);
+        return;
+      }
+      const dueAmount = Number(fee.totalAmount || 0) - paidAmount;
+      try {
+        await updateDoc(doc(db, "fees", fee.id), {
+          paidAmount,
+          dueAmount,
+          status: dueAmount === 0 ? "paid" : paidAmount > 0 ? "partial" : "due",
+          updatedAt: serverTimestamp()
+        });
+        showMessage("feeMessage", "জমার তথ্য আপডেট হয়েছে।");
+        await loadFees();
+      } catch (error) {
+        console.error("Fee payment update failed:", error);
+        showMessage("feeMessage", "জমার তথ্য আপডেট করা যায়নি।", true);
+      }
+    }));
   });
 }
 
