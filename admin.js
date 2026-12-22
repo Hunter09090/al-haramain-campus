@@ -130,7 +130,20 @@ form.addEventListener("submit", async (event) => {
   }
 });
 
-document.getElementById("adminResetPassword").addEventListener("click", async () => {\n  const email = document.getElementById("adminEmail").value.trim();\n  if (!email) { showMessage("Password Reset করতে প্রথমে আপনার নিবন্ধিত Admin Email লিখুন।", true); return; }\n  try {\n    await sendPasswordResetEmail(auth, email);\n    showMessage("Password Reset নির্দেশনা আপনার Email-এ পাঠানো হয়েছে।", false);\n  } catch (error) {\n    console.error("Admin password reset failed:", error);\n    const text = error.code === "auth/user-not-found" ? "এই Email-এ কোনো Firebase অ্যাকাউন্ট পাওয়া যায়নি।" : error.code === "auth/invalid-email" ? "ইমেইল ঠিকানার ফরম্যাট সঠিক নয়।" : "Password Reset ইমেইল পাঠানো যায়নি। Firebase Authentication সেটিংস পরীক্ষা করুন।";\n    showMessage(text, true);\n  }\n});\n\ndocument.getElementById("logoutBtn").addEventListener("click", async () => {
+document.getElementById("adminResetPassword").addEventListener("click", async () => {
+  const email = document.getElementById("adminEmail").value.trim();
+  if (!email) { showMessage("Password Reset করতে প্রথমে আপনার নিবন্ধিত Admin Email লিখুন।", true); return; }
+  try {
+    await sendPasswordResetEmail(auth, email);
+    showMessage("Password Reset নির্দেশনা আপনার Email-এ পাঠানো হয়েছে।", false);
+  } catch (error) {
+    console.error("Admin password reset failed:", error);
+    const text = error.code === "auth/user-not-found" ? "এই Email-এ কোনো Firebase অ্যাকাউন্ট পাওয়া যায়নি।" : error.code === "auth/invalid-email" ? "ইমেইল ঠিকানার ফরম্যাট সঠিক নয়।" : "Password Reset ইমেইল পাঠানো যায়নি। Firebase Authentication সেটিংস পরীক্ষা করুন।";
+    showMessage(text, true);
+  }
+});
+
+document.getElementById("logoutBtn").addEventListener("click", async () => {
   if (confirm("আপনি কি Admin Dashboard থেকে লগআউট করতে চান?")) await signOut(auth);
 });
 
