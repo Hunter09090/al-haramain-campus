@@ -60,7 +60,9 @@ async function loadGuardianChildren(user) {
       getDocs(query(
         collection(db, "attendance"),
         where("studentUid", "==", child.studentUid)
-      ))
+      )),
+      getDocs(query(collection(db, "fees"), where("studentUid", "==", child.studentUid))),
+      getDocs(query(collection(db, "exams"), where("status", "==", "published")))
     ]);
 
     addText(card, "h3", "দৈনিক উপস্থিতি ও শিক্ষকের মন্তব্য");
@@ -80,6 +82,28 @@ async function loadGuardianChildren(user) {
         dailyList.append(row);
       });
       card.append(dailyList);
+    }
+
+
+    addText(card, "h3", "পরীক্ষার সময়সূচি");
+    const examRows = exams.docs.map((item) => item.data())
+      .filter((exam) => exam.className === child.className)
+      .sort((a, b) => String(a.startDate || "").localeCompare(String(b.startDate || "")));
+    if (!examRows.length) {
+      addText(card, "p", "এই শ্রেণির কোনো প্রকাশিত পরীক্ষার সময়সূচি নেই।");
+    } else {
+      examRows.forEach((exam) => addText(card, "p", exam.title + " · " + exam.startDate + " – " + exam.endDate));
+    }
+    addText(card, "h3", "ফি ও বকেয়া");
+    const feeRows = fees.docs.map((item) => item.data())
+      .sort((a, b) => String(b.academicYear + b.month).localeCompare(String(a.academicYear + a.month)));
+    if (!feeRows.length) {
+      addText(card, "p", "এখনো কোনো ফি রেকর্ড প্রকাশ করা হয়নি।");
+    } else {
+      feeRows.forEach((fee) => addText(card, "p",
+        fee.month + " · মোট ৳" + Number(fee.totalAmount || 0).toLocaleString("en-US")
+          + " · জমা ৳" + Number(fee.paidAmount || 0).toLocaleString("en-US")
+          + " · বকেয়া ৳" + Number(fee.dueAmount || 0).toLocaleString("en-US")));
     }
 
     addText(card, "h3", "ত্রৈমাসিক উপস্থিতি");
