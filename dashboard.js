@@ -61,7 +61,9 @@ document.getElementById("portalYear").textContent=new Date().getFullYear();
 onAuthStateChanged(auth,async user=>{
  if(!user){location.replace("student-login.html");return;}
  try{
-  if(!user.emailVerified||!user.providerData.some(p=>p.providerId==="password"))throw new Error("UNVERIFIED");
+  const isVerifiedPasswordUser = user.emailVerified && user.providerData.some(p=>p.providerId==="password");
+  const isVerifiedGoogleUser = user.emailVerified && user.providerData.some(p=>p.providerId==="google.com");
+  if(!isVerifiedPasswordUser && !isVerifiedGoogleUser)throw new Error("UNVERIFIED");
   document.getElementById("userEmail").textContent=user.email||"সাইন ইন করা ব্যবহারকারী";
   const adminSnap=await getDoc(doc(db,"admins",user.uid));
   if(adminSnap.exists()&&adminSnap.data().role==="admin"&&adminSnap.data().status==="active"){
@@ -79,6 +81,14 @@ onAuthStateChanged(auth,async user=>{
    const card=document.getElementById("studentProfile");card.hidden=false;
    card.textContent="শ্রেণি: "+(profile.className||"—")+" · রোল: "+(profile.roll||"—")+" · শিক্ষাবর্ষ: "+(profile.academicYear||"—");
   }else{
+   // Unlinked Google users get public portal access only, never private student records.
+   if(isVerifiedGoogleUser && new URLSearchParams(location.search).get("googleStudent")==="1"){
+    document.getElementById("welcomeName").textContent=(user.displayName||"প্রিয় ব্যবহারকারী")+" — শিক্ষার্থী পোর্টালে স্বাগতম।";
+    document.getElementById("studentProfile").hidden=true;
+    document.getElementById("studentAcademicSnapshot").hidden=true;
+    document.querySelectorAll(".portal-card[href='student-attendance.html'],.portal-card[href='result.html']").forEach(el=>el.hidden=true);
+    return;
+   }
    const links=await getDocs(query(collection(db,"guardianLinks"),where("guardianUid","==",user.uid),where("status","==","active")));
    if(links.empty)throw new Error("NO_STUDENT_ROLE");
    isGuardian=true;
