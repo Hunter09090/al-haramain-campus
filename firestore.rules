@@ -12,7 +12,7 @@ service cloud.firestore {
         && request.auth.token.email_verified == true
         && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
         && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'admin'
-        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.status == 'active';
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.status in ['active', 'Active', 'ACTIVE'];
     }
 
     // One-time bootstrap is restricted to the already-created, verified owner account.
@@ -28,14 +28,14 @@ service cloud.firestore {
       return signedIn()
         && request.auth.token.email_verified == true
         && exists(/databases/$(database)/documents/teacherAccounts/$(request.auth.uid))
-        && get(/databases/$(database)/documents/teacherAccounts/$(request.auth.uid)).data.status == 'active';
+        && get(/databases/$(database)/documents/teacherAccounts/$(request.auth.uid)).data.status in ['active', 'Active', 'ACTIVE'];
     }
 
     function isActiveStudent() {
       return signedIn()
         && request.auth.token.email_verified == true
         && exists(/databases/$(database)/documents/students/$(request.auth.uid))
-        && get(/databases/$(database)/documents/students/$(request.auth.uid)).data.status == 'active';
+        && get(/databases/$(database)/documents/students/$(request.auth.uid)).data.status in ['active', 'Active', 'ACTIVE'];
     }
 
     function teacherCanManageClass(className) {
@@ -50,7 +50,7 @@ service cloud.firestore {
         && className is string
         && exists(/databases/$(database)/documents/students/$(studentUid))
         && get(/databases/$(database)/documents/students/$(studentUid)).data.className == className
-        && get(/databases/$(database)/documents/students/$(studentUid)).data.status == 'active';
+        && get(/databases/$(database)/documents/students/$(studentUid)).data.status in ['active', 'Active', 'ACTIVE'];
     }
 
     function validPublicTeacher(data) {
