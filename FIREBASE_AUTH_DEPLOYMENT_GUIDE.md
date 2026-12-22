@@ -56,3 +56,13 @@ If an email already has an Auth account, enter that account's UID rather than cr
 - Student can see only their own profile, attendance and results.
 - Guardian can see only explicitly linked children.
 - Public pages remain readable without authentication.
+
+
+## Student Google Sign-In and one Auth account for multiple portals
+
+- Enable **Authentication → Sign-in method → Google** in Firebase Console and set the project support email.
+- Student entry opens `portal-login.html?portal=student`; Google sign-in is shown only on this student entry.
+- Google access is granted only when the Google Auth UID has an active `students/{UID}` record. Matching an email address alone never grants Student access.
+- If a student first signs in with Google, the page displays the Firebase Auth UID when no active student role is linked. Admin can add that existing UID to the student's record in **অ্যাকাউন্ট ও ভূমিকা**.
+- To use one Email/Password Auth account for Admin, Teacher and Student, assign the same Firebase Auth UID to each required role document: `admins/{UID}`, `teacherAccounts/{UID}`, and/or `students/{UID}`. Use the portal-specific entry links so the requested role is selected after login. Do not create duplicate Auth accounts for the same email.
+- Role assignment remains Admin-only. A shared password does not grant access to another role unless the corresponding active role document exists.
