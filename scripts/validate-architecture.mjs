@@ -41,6 +41,11 @@ if(!home.includes('src="site-settings.js"')||!admin.includes("admin-site-setting
 if(!/const CACHE_NAME = "al-haramain-campus-v\d+"/.test(sw))failures.push("PWA cache version is missing");
 for(const asset of ["./auth-pages.css","./admin.html","./admin.js","./admin-users.html","./admin-users.js","./student-login.html","./student-login.js","./dashboard.html","./dashboard.js","./result.html","./result.js","./teacher-login.html","./teacher-login.js","./teacher-dashboard.html","./teacher-dashboard.js","./teacher-academics.html","./teacher-academics.js","./admin-site-settings.html","./admin-site-settings.js","./site-settings.js"])if(!sw.includes('"'+asset+'"'))failures.push("PWA shell is missing "+asset);
 if(firebase.functions)failures.push("Paid Firebase Functions configuration must be removed");
+
+if(!exists("admin-campus-management.html")||!exists("admin-campus-management.js"))failures.push("Campus exam, fee, report and backup workspace is missing");
+if(!admin.includes("admin-campus-management.html"))failures.push("Admin navigation is missing the full campus management workspace");
+if(!rules.includes("match /exams/{examId}")||!rules.includes("match /fees/{feeId}"))failures.push("Exam and private fee Firestore Rules are missing");
+if(!sw.includes('"./admin-campus-management.html"')||!sw.includes('"./admin-campus-management.js"'))failures.push("PWA shell is missing campus management assets");
 if(!read("professional-design-system.css").includes(".site-header .brand-text strong"))failures.push("Responsive full-name header styling is missing");
 if(failures.length){console.error("Architecture validation failed:");failures.forEach(x=>console.error("- "+x));process.exit(1);}
 console.log("Architecture validation passed: "+pages.length+" pages, "+routes.length+" routes, free-tier role management, teacher academic desk, student authorization, statistics, Light/Dark director contrast and versioned PWA cache.");
