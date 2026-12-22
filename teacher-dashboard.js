@@ -11,7 +11,8 @@ onAuthStateChanged(auth,async user=>{
    const admin=await getDoc(doc(db,"admins",user.uid));
    if(!admin.exists()||admin.data().role!=="admin"||String(admin.data().status).toLowerCase()!=="active")throw new Error("Admin preview not permitted");
    document.getElementById("teacherName").textContent="Admin Preview";
-   document.getElementById("teacherMeta").textContent="এটি Teacher Portal-এর read-only preview। উপস্থিতি বা ফলাফল পরিবর্তনের জন্য Admin Dashboard-এর একাডেমিক মডিউল ব্যবহার করুন।";\n   document.getElementById("adminPortalSwitcher").hidden=false;
+   document.getElementById("teacherMeta").textContent="এটি Teacher Portal-এর read-only preview। উপস্থিতি বা ফলাফল পরিবর্তনের জন্য Admin Dashboard-এর একাডেমিক মডিউল ব্যবহার করুন।";
+   document.getElementById("adminPortalSwitcher").hidden=false;
    const tile=document.querySelector('.teacher-tile[href="teacher-academics.html"]');if(tile)tile.hidden=true;
    return;
   }
