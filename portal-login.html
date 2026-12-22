@@ -28,12 +28,13 @@
     <section class="unified-card">
       <a class="auth-brand" href="index.html"><span class="auth-mark">🕌</span><span><strong>আল-হারামাইন মডেল মাদ্রাসা</strong><small>Al Haramain Model Madrasa</small></span></a>
       <span class="auth-kicker">AL-HARAMAIN DIGITAL CAMPUS</span>
-      <h1>একক লগইন</h1>
-      <p>Admin, Teacher, Student অথবা Parent—আপনার অনুমোদিত একই Email ও Password দিয়ে প্রবেশ করুন। আপনার Role স্বয়ংক্রিয়ভাবে শনাক্ত হবে।</p>
+      <h1 id="portalLoginTitle">একক লগইন</h1>
+      <p id="portalLoginDescription">Admin, Teacher, Student অথবা Parent—একই Firebase Email ও Password দিয়ে প্রবেশ করুন। একাধিক অনুমোদিত Role থাকলে নির্বাচিত Portal খুলবে।</p>
       <form id="portalLoginForm" class="unified-form">
         <label class="auth-field"><span>ইমেইল</span><input id="portalEmail" type="email" autocomplete="username" placeholder="নিবন্ধিত ইমেইল" required></label>
         <label class="auth-field"><span>পাসওয়ার্ড</span><input id="portalPassword" type="password" autocomplete="current-password" placeholder="পাসওয়ার্ড লিখুন" required></label>
         <button id="portalLoginButton" class="unified-submit" type="submit">নিরাপদে প্রবেশ করুন</button>
+        <button id="studentGoogleLoginButton" class="unified-submit" type="button" hidden style="background:#fff;color:#174b3a;border:1px solid var(--campus-border)">Google দিয়ে Student Login</button>
         <div class="unified-actions"><button id="resetPortalPassword" class="unified-link" type="button">পাসওয়ার্ড ভুলে গেছেন?</button><a class="unified-link" href="campus-portal.html">পোর্টাল নির্বাচন</a></div>
         <p id="portalLoginMessage" class="unified-message" role="status" aria-live="polite"></p>
       </form>
