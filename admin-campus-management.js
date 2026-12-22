@@ -21,7 +21,7 @@ const $ = (id) => document.getElementById(id);
 const collectionsForBackup = [
   "admins", "students", "teachers", "teacherAccounts", "guardianLinks",
   "exams", "fees", "attendance", "quarterlyAttendance", "results",
-  "notices", "admissions", "siteSettings", "publicStats"
+  "notices", "admissions"
 ];
 
 let students = [];
@@ -160,6 +160,12 @@ async function downloadBackup() {
       const snapshot = await getDocs(collection(db, name));
       return [name, snapshot.docs.map((item) => ({ id: item.id, data: item.data() }))];
     }));
+    const [settings, stats] = await Promise.all([
+      getDoc(doc(db, "siteSettings", "current")),
+      getDoc(doc(db, "publicStats", "current"))
+    ]);
+    if (settings.exists()) entries.push(["siteSettings", [{ id: "current", data: settings.data() }]]);
+    if (stats.exists()) entries.push(["publicStats", [{ id: "current", data: stats.data() }]]);
     const backup = {
       product: "Al-Haramain Digital Campus",
       formatVersion: 1,
@@ -227,7 +233,7 @@ $("feeForm").addEventListener("submit", async (event) => {
   const student = students.find((item) => item.uid === $("feeStudent").value);
   const totalAmount = Number($("feeTotal").value);
   const paidAmount = Number($("feePaid").value);
-  if (!student || !Number.isFinite(totalAmount) || !Number.isFinite(paidAmount) || totalAmount < 0 || paidAmount < 0 || paidAmount > totalAmount) {
+  if (!student || !Number.isInteger(totalAmount) || !Number.isInteger(paidAmount) || totalAmount < 0 || paidAmount < 0 || paidAmount > totalAmount) {
     showMessage("feeMessage", "শিক্ষার্থী ও টাকার পরিমাণ সঠিকভাবে নির্বাচন করুন।", true);
     return;
   }
