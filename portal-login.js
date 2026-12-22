@@ -141,8 +141,9 @@ form.addEventListener("submit", async (event) => {
 
     const access = await resolveRole(user);
     if (!access) {
-      await signOut(auth);
-      showMessage(portalIntent ? "এই অ্যাকাউন্টে নির্বাচিত পোর্টালের সক্রিয় অনুমতি নেই। Admin-কে একই Auth UID-তে এই Role যুক্ত করতে বলুন।" : "এই অ্যাকাউন্টে কোনো সক্রিয় Portal Role পাওয়া যায়নি। মাদ্রাসার Admin-এর সঙ্গে যোগাযোগ করুন।");
+      showMessage(portalIntent
+        ? "লগইন সফল, কিন্তু এই অ্যাকাউন্টে নির্বাচিত পোর্টালের সক্রিয় অনুমতি পাওয়া যায়নি। লগইন সেশন রাখা হয়েছে। Admin-কে Auth UID ও Role যাচাই করতে বলুন।"
+        : "লগইন সফল, কিন্তু এই অ্যাকাউন্টে কোনো সক্রিয় Portal Role পাওয়া যায়নি। লগইন সেশন রাখা হয়েছে। মাদ্রাসার Admin-এর সঙ্গে যোগাযোগ করুন।");
       return;
     }
 
