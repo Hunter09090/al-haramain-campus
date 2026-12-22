@@ -16,7 +16,7 @@ form.addEventListener("submit",async event=>{
   if(String(data.status||"").toLowerCase()!=="active"||String(data.email||"").trim().toLowerCase()!==String(credential.user.email||"").trim().toLowerCase())throw new Error("TEACHER_NOT_APPROVED");
   location.replace("teacher-dashboard.html");
  }catch(error){
-  console.error("Teacher sign-in failed:",error);if(signedIn)await signOut(auth);
+  console.error("Teacher sign-in failed:",error);if(signedIn && error.message==="EMAIL_PASSWORD_ONLY") await signOut(auth);
   message.textContent=error.message==="TEACHER_NOT_APPROVED"?"এই শিক্ষক অ্যাকাউন্টটি এখনো সক্রিয় নয়। মাদ্রাসার Admin-এর সঙ্গে যোগাযোগ করুন।":error.message==="EMAIL_PASSWORD_ONLY"?"শুধু ইমেইল ও পাসওয়ার্ড দিয়ে প্রবেশ করা যাবে।":"লগইন/অনুমোদন যাচাই করা যায়নি। ইমেইল, পাসওয়ার্ড ও Firestore Rules পরীক্ষা করুন।";
   message.className="auth-message error";
  }finally{button.disabled=false;button.textContent="শিক্ষক পোর্টালে প্রবেশ";}
