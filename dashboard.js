@@ -8,6 +8,12 @@ onAuthStateChanged(auth,async user=>{
  try{
   if(!user.emailVerified||!user.providerData.some(p=>p.providerId==="password"))throw new Error("UNVERIFIED");
   document.getElementById("userEmail").textContent=user.email||"সাইন ইন করা ব্যবহারকারী";
+  const adminSnap=await getDoc(doc(db,"admins",user.uid));
+  if(adminSnap.exists()&&adminSnap.data().role==="admin"&&adminSnap.data().status==="active"){
+   document.getElementById("welcomeName").textContent="Admin — শিক্ষার্থী পোর্টালের প্রিভিউ।";
+   document.getElementById("adminShortcut").hidden=false;
+   return;
+  }
   const studentSnap=await getDoc(doc(db,"students",user.uid));
   let isGuardian=false,profile=null;
   if(studentSnap.exists()&&studentSnap.data().status!=="inactive"){
