@@ -51,7 +51,7 @@ async function loadGuardianChildren(user) {
     addText(card, "h2", child.studentName);
     addText(card, "p", "শ্রেণি: " + child.className);
 
-    const [quarterly, daily] = await Promise.all([
+    const [quarterly, daily, fees, exams] = await Promise.all([
       getDocs(query(
         collection(db, "quarterlyAttendance"),
         where("kind", "==", "student"),
