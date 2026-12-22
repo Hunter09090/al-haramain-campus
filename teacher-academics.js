@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 import {
   getFirestore, doc, getDoc, collection, query, where, getDocs,
   setDoc, serverTimestamp
@@ -150,8 +150,15 @@ onAuthStateChanged(auth, async (user) => {
     await loadStudents(teacher.allowedClasses[0], true, true);
   } catch (error) {
     console.error("Teacher academic access failed:", error);
-    await signOut(auth);
-    location.replace("portal-login.html?access=teacher");
+    $("teacherMeta").textContent = error.message === "NO_ROLE"
+      ? "এই অ্যাকাউন্টে Teacher অনুমতি পাওয়া যায়নি। লগইন সেশন চালু আছে; Admin-এর সঙ্গে যোগাযোগ করুন।"
+      : error.message === "NO_CLASSES"
+        ? "এই শিক্ষক অ্যাকাউন্টে এখনো কোনো শ্রেণি বরাদ্দ করা হয়নি। লগইন সেশন চালু আছে।"
+        : "Teacher তথ্য যাচাই বা লোড করা যায়নি। লগইন সেশন চালু আছে; কিছুক্ষণ পর আবার চেষ্টা করুন।";
+    ["attendanceClass","resultClass","saveAttendance","saveResult"].forEach((id) => {
+      const element = $(id);
+      if (element) element.disabled = true;
+    });
   }
 });
 
