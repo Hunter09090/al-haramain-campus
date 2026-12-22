@@ -7,6 +7,31 @@ const $=id=>document.getElementById(id), clean=id=>$(id).value.trim();
 const bnStatus={present:"উপস্থিত",absent:"অনুপস্থিত",late:"বিলম্বে উপস্থিত",leave:"ছুটি"};
 function message(id,text,error=false){$(id).textContent=text;$(id).className="message"+(error?" error":"");}
 function safeText(tag,text){const el=document.createElement(tag);el.textContent=text||"—";return el;}
+async function loadDailyAttendance(){
+ const host=$("dailyAttendanceList");
+ if(!host)return;
+ host.textContent="লোড হচ্ছে…";
+ const labels={present:"উপস্থিত",absent:"অনুপস্থিত",late:"বিলম্বে উপস্থিত",leave:"ছুটি"};
+ try{
+  const snapshot=await getDocs(query(collection(db,"attendance"),orderBy("date","desc"),limit(100)));
+  host.replaceChildren();
+  if(snapshot.empty){host.textContent="এখনো দৈনিক উপস্থিতির রেকর্ড নেই।";return;}
+  snapshot.forEach(item=>{
+   const record=item.data(),row=document.createElement("article");row.className="record";
+   const details=document.createElement("div");
+   details.append(
+    safeText("strong",(record.studentName||"শিক্ষার্থী")+" · "+(record.className||"")),
+    safeText("small",(record.date||"")+" · "+(labels[record.status]||record.status||""))
+   );
+   if(record.note)details.append(safeText("p","শিক্ষকের মন্তব্য: "+record.note));
+   row.append(details);host.append(row);
+  });
+ }catch(error){
+  console.error("Daily attendance overview failed:",error);
+  host.textContent="দৈনিক উপস্থিতি লোড করা যায়নি। Firestore Rules ও Index যাচাই করুন।";
+ }
+}
+
 async function loadGuardians(){
  const host=$("guardianList");host.textContent="লোড হচ্ছে…";
  try{const snap=await getDocs(collection(db,"guardianLinks"));host.replaceChildren();
