@@ -133,7 +133,7 @@ form.addEventListener("submit", async (event) => {
     // The designated first Admin must complete the one-time secure bootstrap in Admin.
     if (user.uid === FIRST_ADMIN_UID) {
       const firstAdmin = await getDoc(doc(db, "admins", user.uid));
-      if (!firstAdmin.exists()) {
+      if (!firstAdmin.exists() && (!portalIntent || portalIntent === "admin")) {
         location.replace("admin.html");
         return;
       }
