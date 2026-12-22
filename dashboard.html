@@ -15,13 +15,18 @@
 <body>
   <header class="portal-header">
     <a href="index.html" class="portal-brand"><span class="brand-mark">🕌</span><span><strong>আল-হারামাইন মডেল মাদ্রাসা</strong><small>Campus Portal</small></span></a>
-    <div class="portal-user"><span id="userEmail">লোড হচ্ছে...</span><button id="logoutBtn" type="button">লগআউট</button></div>
+    <div class="portal-user"><span id="userEmail">লোড হচ্ছে...</span><nav id="adminPortalSwitcher" hidden aria-label="Portal Switcher"><a href="admin.html">Admin</a> · <a href="teacher-dashboard.html?adminPreview=1">Teacher</a> · <a href="guardian-portal.html?adminPreview=1">Parent</a></nav><button id="logoutBtn" type="button">লগআউট</button></div>
   </header>
   <main class="portal-main">
     <section class="portal-welcome">
       <span class="eyebrow">WELCOME TO YOUR CAMPUS</span>
       <h1>আসসালামু আলাইকুম</h1>
       <p id="welcomeName">আপনার ডিজিটাল ক্যাম্পাসে স্বাগতম।</p><div id="studentProfile" class="portal-profile" hidden></div>
+    </section>
+    <section id="studentAcademicSnapshot" class="portal-profile" hidden aria-live="polite">
+      <h2>পরীক্ষা ও ফি সংক্রান্ত তথ্য</h2>
+      <div id="studentExamSnapshot"></div>
+      <div id="studentFeeSnapshot"></div>
     </section>
     <section class="portal-grid" aria-label="শিক্ষার্থী সেবাসমূহ">
       <a class="portal-card" href="routine.html"><span>📅</span><h2>ক্লাস রুটিন</h2><p>ক্লাসের সময়সূচি ও একাডেমিক আপডেট দেখুন।</p><b>দেখুন →</b></a>

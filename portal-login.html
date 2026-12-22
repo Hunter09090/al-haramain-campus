@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b4938">
+  <title>একক লগইন | আল-হারামাইন মডেল মাদ্রাসা</title>
+  <link rel="stylesheet" href="professional-design-system.css">
+  <link rel="stylesheet" href="auth-pages.css">
+  <style>
+    .unified-wrap{min-height:100vh;display:grid;place-items:center;padding:24px 14px}
+    .unified-card{width:min(100%,480px);padding:clamp(22px,5vw,38px);background:#fff;border:1px solid var(--campus-border);border-radius:22px;box-shadow:var(--campus-shadow)}
+    .unified-card h1{margin:22px 0 8px;color:var(--campus-brand-strong)}
+    .unified-card p{color:var(--campus-muted);line-height:1.7}
+    .unified-form{display:grid;gap:14px;margin-top:22px}
+    .unified-form input{width:100%;min-height:48px;padding:12px 14px;border:1px solid var(--campus-border);border-radius:11px;font:inherit}
+    .unified-submit{min-height:50px;border:0;border-radius:12px;background:var(--campus-brand);color:#fff;font-weight:800;font:inherit;cursor:pointer}
+    .unified-submit:disabled{opacity:.65;cursor:wait}
+    .unified-actions{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .unified-link{border:0;background:none;color:var(--campus-brand);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:6px 0}
+    .unified-message{min-height:24px;margin:0;font-size:.92rem}
+    .unified-message.error{color:#b42318}.unified-message.success{color:#167044}
+    .unified-note{margin-top:18px;padding:13px 15px;border-radius:12px;background:var(--campus-brand-soft);font-size:.88rem}
+  </style>
+</head>
+<body class="auth-page">
+  <main class="unified-wrap">
+    <section class="unified-card">
+      <a class="auth-brand" href="index.html"><span class="auth-mark">🕌</span><span><strong>আল-হারামাইন মডেল মাদ্রাসা</strong><small>Al Haramain Model Madrasa</small></span></a>
+      <span class="auth-kicker">AL-HARAMAIN DIGITAL CAMPUS</span>
+      <h1 id="portalLoginTitle">একক লগইন</h1>
+      <p id="portalLoginDescription">Admin, Teacher, Student অথবা Parent—একই Firebase Email ও Password দিয়ে প্রবেশ করুন। একাধিক অনুমোদিত Role থাকলে নির্বাচিত Portal খুলবে।</p>
+      <form id="portalLoginForm" class="unified-form">
+        <label class="auth-field"><span>ইমেইল</span><input id="portalEmail" type="email" autocomplete="username" placeholder="নিবন্ধিত ইমেইল" required></label>
+        <label class="auth-field"><span>পাসওয়ার্ড</span><input id="portalPassword" type="password" autocomplete="current-password" placeholder="পাসওয়ার্ড লিখুন" required></label>
+        <button id="portalLoginButton" class="unified-submit" type="submit">নিরাপদে প্রবেশ করুন</button>
+        <button id="studentGoogleLoginButton" class="unified-submit" type="button" hidden style="background:#fff;color:#174b3a;border:1px solid var(--campus-border)">Google দিয়ে Student Login</button>
+        <div class="unified-actions"><button id="resetPortalPassword" class="unified-link" type="button">পাসওয়ার্ড ভুলে গেছেন?</button><a class="unified-link" href="campus-portal.html">পোর্টাল নির্বাচন</a></div>
+        <p id="portalLoginMessage" class="unified-message" role="status" aria-live="polite"></p>
+      </form>
+      <div class="unified-note">শুধু মাদ্রাসা কর্তৃক অনুমোদিত অ্যাকাউন্ট প্রবেশ করতে পারবে। একজন ব্যবহারকারীর একাধিক Role থাকলে পোর্টাল সুইচার থেকে অনুমোদিত পোর্টাল পরিবর্তন করা যাবে।</div>
+    </section>
+  </main>
+  <script type="module" src="portal-login.js"></script>
+</body>
+</html>

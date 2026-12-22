@@ -143,7 +143,7 @@ for (const file of protectedScripts) {
     !/onAuthStateChanged/.test(source) ||
     !/admins/.test(source) ||
     !/\.exists(?:\(\))?/.test(source) ||
-    !/admin\.html/.test(source)
+    !/(?:admin\.html|portal-login\.html)/.test(source)
   ) {
     reportError(file + " must verify admins/{uid} before exposing management data");
   }

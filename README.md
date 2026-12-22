@@ -98,8 +98,23 @@ Read [FIREBASE_AUTH_DEPLOYMENT_GUIDE.md](FIREBASE_AUTH_DEPLOYMENT_GUIDE.md) for 
 
 ## Role-based authentication
 
-- Admin: `admin.html` — email/password only; access requires a manually created `admins/{uid}` document with `role: "admin"` and `status: "active"`.
-- Teacher: `teacher-login.html` — email/password only; access requires a manually created `teacherAccounts/{uid}` document with matching email and `status: "Active"`.
-- Student and guardian: `student-login.html` — one shared login; linked guardians see the Guardian Portal from the same account.
-- Google Login is not offered on Admin or Teacher login pages. No Cloud Functions are required for role provisioning.
+- Unified entry: `portal-login.html` — one Email/Password login for Admin, Teacher, Student and Parent; the app resolves the verified active role and routes to the matching portal.
+- Admin: active `admins/{uid}` document; the Admin workspace includes verified read-only previews for Teacher, Student and Parent portals.
+- Teacher: active `teacherAccounts/{uid}` document with matching email and assigned classes.
+- Student: active `students/{uid}` document. Parent: one or more active `guardianLinks` records linked to the verified guardian UID.
+- Legacy `teacher-login.html` and `student-login.html` URLs redirect to the unified login page. Admin bootstrap remains available in `admin.html` for the fixed first Admin UID.
+- Google Login is not offered for campus roles. No Cloud Functions are required for role provisioning.
 - Follow [Firebase role access setup](FIREBASE_AUTH_DEPLOYMENT_GUIDE.md) to create the role documents and publish the reviewed Firestore Rules. GitHub Pages does not deploy Firebase Rules or create Firebase Authentication accounts.
+
+## Full Digital Campus Management scope
+
+The draft portal-unification branch is being expanded into a complete campus management workflow:
+
+- **Examinations:** Admin exam schedule creation, draft/published state, student and guardian schedule visibility, and the existing result-entry workflow.
+- **Attendance:** Teacher daily attendance and short comments; Admin overview; student and linked-guardian access.
+- **Fees:** Admin fee ledger, paid/due balance updates, and private fee visibility for the relevant student and linked guardian.
+- **Notices:** Existing Admin notice publishing and public notice page.
+- **Reports:** Initial Admin summary for students, teachers, exams, results, attendance and outstanding fees.
+- **Backup:** Admin-only JSON export of campus records, including the single-document site settings and public statistics records.
+
+The following work remains before production use: live Firebase account/permission tests, detailed subject-wise exam marks and grade calculations, date/class-filtered reports, a verified restore workflow, and Android/mobile regression. The new Firestore Rules are only in the draft branch and must be reviewed and deployed separately; GitHub Pages does not publish Firestore Rules or modify live Firebase data.

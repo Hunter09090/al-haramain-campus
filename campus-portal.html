@@ -21,11 +21,11 @@
 <main class="portal-gateway">
 <section class="gateway-heading"><span class="eyebrow">AL-HARAMAIN DIGITAL CAMPUS</span><h1>ক্যাম্পাস পোর্টালে স্বাগতম</h1><p>আপনার ভূমিকা অনুযায়ী সঠিক প্রবেশপথ নির্বাচন করুন। নিরাপত্তার জন্য কেবল অনুমোদিত অ্যাকাউন্ট ব্যবহার করে প্রবেশ করুন।</p></section>
 <section class="gateway-grid" aria-label="পোর্টাল নির্বাচন">
-<a class="gateway-card" href="admin.html"><span class="gateway-icon">🛡️</span><span class="gateway-copy"><h2>Admin Login</h2><p>নোটিশ, ভর্তি, শিক্ষার্থী, শিক্ষক, ফলাফল ও একাডেমিক কার্যক্রম পরিচালনা।</p><strong>Admin প্রবেশ →</strong></span></a>
-<div class="gateway-card" aria-disabled="true" style="opacity:.65;cursor:not-allowed"><span class="gateway-icon">👩‍🏫</span><span class="gateway-copy"><h2>Teacher Login</h2><p>শিক্ষক পোর্টাল আপাতত বন্ধ রয়েছে।</p><strong>সাময়িকভাবে বন্ধ</strong></span></div>
-<a class="gateway-card" href="student-login.html"><span class="gateway-icon">🎓</span><span class="gateway-copy"><h2>Student Login</h2><p>শিক্ষার্থী ও অভিভাবক একই লগইন ব্যবহার করবেন; সংযুক্ত সন্তানের তথ্যও এখানে দেখা যাবে।</p><strong>শিক্ষার্থী/অভিভাবক প্রবেশ →</strong></span></a>
+<a class="gateway-card" href="portal-login.html?portal=admin"><span class="gateway-icon">🛡️</span><span class="gateway-copy"><h2>Admin Login</h2><p>নোটিশ, ভর্তি, শিক্ষার্থী, শিক্ষক, ফলাফল ও একাডেমিক কার্যক্রম পরিচালনা।</p><strong>Admin প্রবেশ →</strong></span></a>
+<a class="gateway-card" href="portal-login.html?portal=teacher"><span class="gateway-icon">👩‍🏫</span><span class="gateway-copy"><h2>Teacher Portal</h2><p>অনুমোদিত শিক্ষক একই লগইন ফর্ম ব্যবহার করে নিজের শিক্ষক পোর্টালে প্রবেশ করবেন।</p><strong>একক লগইন →</strong></span></a>
+<a class="gateway-card" href="portal-login.html?portal=student"><span class="gateway-icon">🎓</span><span class="gateway-copy"><h2>Student Login</h2><p>শিক্ষার্থী ও অভিভাবক একই লগইন ব্যবহার করবেন; সংযুক্ত সন্তানের তথ্যও এখানে দেখা যাবে।</p><strong>শিক্ষার্থী/অভিভাবক প্রবেশ →</strong></span></a>
 </section>
-<p class="gateway-note"><strong>প্রবেশপথ:</strong> Admin ও Student লগইন চালু আছে। Teacher লগইন আপাতত বন্ধ। Admin সকল পোর্টাল পরিচালনা করতে পারবেন। অভিভাবকরা আলাদা লগইন করবেন না; শিক্ষার্থী লগইন ব্যবহার করবেন।</p>
+<p class="gateway-note"><strong>একক প্রবেশপথ:</strong> Admin, Teacher, Student ও Parent একই Email/Password Login ব্যবহার করবেন। Firebase-এ সংরক্ষিত সক্রিয় Role অনুযায়ী সঠিক পোর্টাল স্বয়ংক্রিয়ভাবে খুলবে।</p>
 </main>
 <footer class="gateway-footer">© <span id="year"></span> Al-Haramain Model Madrasa · শিক্ষা • নৈতিকতা • আদর্শ</footer>
 <script>document.getElementById("year").textContent=new Date().getFullYear();</script>

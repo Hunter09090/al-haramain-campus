@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, sendEmailVerification, signOut } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, signOut } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 import { getFirestore, collection, getCountFromServer, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
 const config = {
@@ -127,6 +127,19 @@ form.addEventListener("submit", async (event) => {
   } finally {
     button.disabled = false;
     button.textContent = "নিরাপদে প্রবেশ করুন";
+  }
+});
+
+document.getElementById("adminResetPassword").addEventListener("click", async () => {
+  const email = document.getElementById("adminEmail").value.trim();
+  if (!email) { showMessage("Password Reset করতে প্রথমে আপনার নিবন্ধিত Admin Email লিখুন।", true); return; }
+  try {
+    await sendPasswordResetEmail(auth, email);
+    showMessage("Password Reset নির্দেশনা আপনার Email-এ পাঠানো হয়েছে।", false);
+  } catch (error) {
+    console.error("Admin password reset failed:", error);
+    const text = error.code === "auth/user-not-found" ? "এই Email-এ কোনো Firebase অ্যাকাউন্ট পাওয়া যায়নি।" : error.code === "auth/invalid-email" ? "ইমেইল ঠিকানার ফরম্যাট সঠিক নয়।" : "Password Reset ইমেইল পাঠানো যায়নি। Firebase Authentication সেটিংস পরীক্ষা করুন।";
+    showMessage(text, true);
   }
 });
 

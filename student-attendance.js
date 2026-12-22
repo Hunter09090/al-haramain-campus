@@ -1,12 +1,94 @@
-import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-import{getAuth,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
-import{getFirestore,collection,query,where,getDocs}from"https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
-const cfg={apiKey:"AIzaSyDYKfabHaqiUrX7__NT-M1IwOREXlX9IBA",authDomain:"al-haramain-digital-campus.firebaseapp.com",projectId:"al-haramain-digital-campus",storageBucket:"al-haramain-digital-campus.firebasestorage.app",messagingSenderId:"306805947710",appId:"1:306805947710:web:d0ed996b453928767a406f"};
-const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
-const quarters=["জানুয়ারি–মার্চ","এপ্রিল–জুন","জুলাই–সেপ্টেম্বর","অক্টোবর–ডিসেম্বর"];
-onAuthStateChanged(auth,async user=>{if(!user){location.replace("student-login.html");return;}
-try{const snap=await getDocs(query(collection(db,"quarterlyAttendance"),where("kind","==","student"),where("personId","==",user.uid)));
-const rows=snap.docs.map(d=>d.data()).sort((a,b)=>b.year-a.year||b.quarter-a.quarter);const host=$("attendanceRecords");host.replaceChildren();$("attendanceStatus").textContent=rows.length?"ত্রৈমাসিক উপস্থিতি":"এখনো উপস্থিতির তথ্য প্রকাশ করা হয়নি।";
-for(const r of rows){const row=document.createElement("div");row.className="attendance-row";row.textContent=r.year+" · "+(quarters[r.quarter-1]||"")+" · মোট উপস্থিত "+r.days+" দিন";host.append(row);}
-}catch(e){console.error(e);$("attendanceStatus").textContent="উপস্থিতি লোড করা যায়নি।";}});
-$("logoutBtn")?.addEventListener("click",async()=>{await signOut(auth);location.replace("student-login.html");});
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+import { getFirestore, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+const config = {
+  apiKey: "AIzaSyDYKfabHaqiUrX7__NT-M1IwOREXl9XIBA",
+  authDomain: "al-haramain-digital-campus.firebaseapp.com",
+  projectId: "al-haramain-digital-campus",
+  storageBucket: "al-haramain-digital-campus.firebasestorage.app",
+  messagingSenderId: "306805947710",
+  appId: "1:306805947710:web:d0ed996b453928767a406f"
+};
+const app = initializeApp(config);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const $ = (id) => document.getElementById(id);
+const quarters = ["জানুয়ারি–মার্চ", "এপ্রিল–জুন", "জুলাই–সেপ্টেম্বর", "অক্টোবর–ডিসেম্বর"];
+const statusLabels = { present: "উপস্থিত", absent: "অনুপস্থিত", late: "বিলম্বে উপস্থিত", leave: "ছুটি" };
+
+function addText(parent, tag, text, className = "") {
+  const element = document.createElement(tag);
+  element.textContent = text || "—";
+  if (className) element.className = className;
+  parent.append(element);
+  return element;
+}
+
+onAuthStateChanged(auth, async (user) => {
+  if (!user) {
+    location.replace("portal-login.html");
+    return;
+  }
+
+  try {
+    if (!user.emailVerified || !user.providerData.some((item) => item.providerId === "password")) {
+      throw new Error("UNVERIFIED");
+    }
+
+    const host = $("attendanceRecords");
+    host.replaceChildren();
+
+    const [quarterly, daily] = await Promise.all([
+      getDocs(query(collection(db, "quarterlyAttendance"), where("kind", "==", "student"), where("personId", "==", user.uid))),
+      getDocs(query(collection(db, "attendance"), where("studentUid", "==", user.uid)))
+    ]);
+
+    const quarterRows = quarterly.docs.map((item) => item.data())
+      .sort((a, b) => b.year - a.year || b.quarter - a.quarter);
+    const dailyRows = daily.docs.map((item) => item.data())
+      .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+
+    if (!quarterRows.length && !dailyRows.length) {
+      $("attendanceStatus").textContent = "এখনো কোনো উপস্থিতির তথ্য প্রকাশ করা হয়নি।";
+      return;
+    }
+
+    $("attendanceStatus").textContent = "আপনার উপস্থিতির তথ্য পাওয়া গেছে।";
+
+    if (dailyRows.length) {
+      const section = document.createElement("section");
+      section.className = "child-card";
+      addText(section, "h2", "দৈনিক উপস্থিতি ও শিক্ষকের মন্তব্য");
+      dailyRows.forEach((record) => {
+        const row = document.createElement("article");
+        row.className = "attendance-row";
+        addText(row, "strong", record.date + " · " + (statusLabels[record.status] || record.status));
+        if (record.note) addText(row, "p", "শিক্ষকের মন্তব্য: " + record.note);
+        section.append(row);
+      });
+      host.append(section);
+    }
+
+    if (quarterRows.length) {
+      const section = document.createElement("section");
+      section.className = "child-card";
+      addText(section, "h2", "ত্রৈমাসিক উপস্থিতি");
+      quarterRows.forEach((record) => {
+        const row = document.createElement("div");
+        row.className = "attendance-row";
+        row.textContent = record.year + " · " + (quarters[record.quarter - 1] || "") + " · মোট উপস্থিত " + record.days + " দিন";
+        section.append(row);
+      });
+      host.append(section);
+    }
+  } catch (error) {
+    console.error("Student attendance load failed:", error);
+    $("attendanceStatus").textContent = "উপস্থিতি লোড করা যায়নি। আপনার অ্যাকাউন্ট ও Firestore Rules পরীক্ষা করুন।";
+  }
+});
+
+$("logoutBtn")?.addEventListener("click", async () => {
+  await signOut(auth);
+  location.replace("portal-login.html");
+});

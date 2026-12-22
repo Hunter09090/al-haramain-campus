@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b3b2e">
+  <title>একাডেমিক ও আর্থিক ব্যবস্থাপনা | Al-Haramain</title>
+  <link rel="stylesheet" href="variables.css">
+  <link rel="stylesheet" href="responsive.css">
+  <link rel="stylesheet" href="professional-design-system.css">
+  <style>
+    body{background:var(--campus-page,#f4f7f5);color:var(--campus-text,#20352d)}
+    .management-shell{max-width:1180px;margin:auto;padding:28px 18px 60px}
+    .management-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+    .management-top a,.management-top button{border:1px solid var(--campus-border,#d9e4dc);border-radius:10px;padding:10px 14px;background:var(--campus-surface,#fff);color:inherit;text-decoration:none;cursor:pointer}
+    .management-heading{margin-bottom:22px}.management-heading h1{margin:6px 0}.management-heading p{color:var(--campus-muted,#60736a)}
+    .management-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+    .module-card{background:var(--campus-surface,#fff);border:1px solid var(--campus-border,#d9e4dc);border-radius:16px;padding:20px;min-width:0}
+    .module-card h2{font-size:1.2rem;margin:0 0 14px}.module-card p{color:var(--campus-muted,#60736a);line-height:1.6}
+    .field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .module-card label{display:block;font-weight:600;font-size:.9rem;margin:10px 0 5px}
+    .module-card input,.module-card select,.module-card textarea{width:100%;box-sizing:border-box;border:1px solid var(--campus-border,#cbd8ce);border-radius:9px;padding:10px;background:var(--campus-input,#fff);color:inherit;font:inherit}
+    .module-card textarea{min-height:72px;resize:vertical}
+    .action-btn{border:0;border-radius:9px;padding:11px 16px;background:#0b4938;color:#fff;font-weight:700;cursor:pointer;margin-top:12px}
+    .action-btn:disabled{opacity:.55;cursor:wait}
+    .status-line{min-height:24px;margin:10px 0 0;font-size:.9rem}.error{color:#b42318}.success{color:#16794b}
+    .record-list{display:grid;gap:9px;margin-top:12px;max-height:330px;overflow:auto}
+    .record{border:1px solid var(--campus-border,#e0e8e2);border-radius:10px;padding:12px;display:flex;justify-content:space-between;gap:12px;align-items:center}
+    .record small{display:block;color:var(--campus-muted,#60736a);margin-top:4px}
+    .record button{border:1px solid #d9b9b5;background:#fff7f6;color:#a12b20;border-radius:8px;padding:7px 10px;cursor:pointer}
+    .stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+    .stat{background:var(--campus-soft,#f0f5f1);border-radius:12px;padding:13px}.stat strong{display:block;font-size:1.4rem}.stat span{font-size:.82rem;color:var(--campus-muted,#60736a)}
+    .wide{grid-column:1/-1}.notice-box{padding:12px;background:#fff8e8;border:1px solid #f0dfb5;border-radius:10px;color:#71561b;font-size:.9rem;line-height:1.6}
+    @media(max-width:720px){.management-grid{grid-template-columns:1fr}.field-grid{grid-template-columns:1fr}.stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.management-shell{padding:18px 12px 42px}}
+  </style>
+</head>
+<body>
+  <main class="management-shell">
+    <header class="management-top">
+      <a href="admin.html">← Admin Dashboard</a>
+      <button id="logoutBtn" type="button">লগআউট</button>
+    </header>
+    <section class="management-heading">
+      <span>AL-HARAMAIN DIGITAL CAMPUS</span>
+      <h1>একাডেমিক ও আর্থিক ব্যবস্থাপনা</h1>
+      <p id="adminMeta">Admin access যাচাই করা হচ্ছে…</p>
+    </section>
+
+    <div class="management-grid">
+      <section class="module-card">
+        <h2>পরীক্ষার সময়সূচি তৈরি</h2>
+        <form id="examForm">
+          <label for="examTitle">পরীক্ষার নাম</label>
+          <input id="examTitle" maxlength="100" required placeholder="যেমন: অর্ধবার্ষিক পরীক্ষা">
+          <div class="field-grid">
+            <div><label for="examClass">শ্রেণি</label><input id="examClass" maxlength="50" required></div>
+            <div><label for="examYear">শিক্ষাবর্ষ</label><input id="examYear" maxlength="12" required placeholder="2026"></div>
+            <div><label for="examStart">শুরুর তারিখ</label><input id="examStart" type="date" required></div>
+            <div><label for="examEnd">শেষের তারিখ</label><input id="examEnd" type="date" required></div>
+          </div>
+          <label for="examSubjects">বিষয়সমূহ (কমা দিয়ে আলাদা করুন)</label>
+          <textarea id="examSubjects" maxlength="1500" required placeholder="বাংলা, ইংরেজি, গণিত"></textarea>
+          <label for="examStatus">প্রকাশের অবস্থা</label>
+          <select id="examStatus"><option value="draft">খসড়া — শুধু Admin/অনুমোদিত শিক্ষক</option><option value="published">প্রকাশিত — শিক্ষার্থী ও সবার জন্য দৃশ্যমান</option></select>
+          <button class="action-btn" id="saveExam" type="submit">পরীক্ষার সময়সূচি সংরক্ষণ</button>
+          <p id="examMessage" class="status-line" role="status"></p>
+        </form>
+        <div id="examList" class="record-list">পরীক্ষার তালিকা লোড হচ্ছে…</div>
+      </section>
+
+      <section class="module-card">
+        <h2>শিক্ষার্থীর ফি রেকর্ড</h2>
+        <form id="feeForm">
+          <label for="feeStudent">শিক্ষার্থী নির্বাচন</label>
+          <select id="feeStudent" required><option value="">শিক্ষার্থী তালিকা লোড হচ্ছে…</option></select>
+          <div class="field-grid">
+            <div><label for="feeMonth">মাস / খাত</label><input id="feeMonth" maxlength="20" required placeholder="জানুয়ারি 2026"></div>
+            <div><label for="feeYear">শিক্ষাবর্ষ</label><input id="feeYear" maxlength="12" required placeholder="2026"></div>
+            <div><label for="feeTotal">মোট নির্ধারিত টাকা</label><input id="feeTotal" type="number" min="0" step="1" required></div>
+            <div><label for="feePaid">জমা টাকা</label><input id="feePaid" type="number" min="0" step="1" value="0" required></div>
+          </div>
+          <label for="feeNote">বিবরণ (ঐচ্ছিক)</label>
+          <input id="feeNote" maxlength="300" placeholder="যেমন: মাসিক বেতন">
+          <button class="action-btn" id="saveFee" type="submit">ফি রেকর্ড সংরক্ষণ</button>
+          <p id="feeMessage" class="status-line" role="status"></p>
+        </form>
+        <div id="feeList" class="record-list">ফি রেকর্ড লোড হচ্ছে…</div>
+      </section>
+
+      <section class="module-card wide">
+        <h2>রিপোর্ট ও অ্যানালিটিক্স</h2>
+        <p>বর্তমান Firestore রেকর্ড থেকে Admin-এর জন্য সারসংক্ষেপ তৈরি হবে।</p>
+        <div id="reportStats" class="stat-grid"><div class="stat">রিপোর্ট লোড হচ্ছে…</div></div>
+        <button class="action-btn" id="refreshReports" type="button">রিপোর্ট রিফ্রেশ</button>
+        <p id="reportMessage" class="status-line" role="status"></p>
+      </section>
+
+      <section class="module-card wide">
+        <h2>ডেটা ব্যাকআপ</h2>
+        <div class="notice-box">ব্যাকআপে শিক্ষার্থী, শিক্ষক, অভিভাবক সংযোগ, ফলাফল, উপস্থিতি ও আর্থিক তথ্য থাকতে পারে। ফাইলটি ব্যক্তিগতভাবে সংরক্ষণ করুন এবং অননুমোদিত কারও সঙ্গে শেয়ার করবেন না।</div>
+        <button class="action-btn" id="downloadBackup" type="button">সম্পূর্ণ JSON Backup ডাউনলোড</button>
+        <p id="backupMessage" class="status-line" role="status">Restore সুবিধা পরবর্তী ধাপে যোগ হবে; আপাতত নিরাপদ Export চালু আছে।</p>
+      </section>
+    </div>
+  </main>
+  <script type="module" src="admin-campus-management.js"></script>
+</body>
+</html>

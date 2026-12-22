@@ -18,22 +18,39 @@ if(!adminJs.includes('doc(db, "admins", user.uid)')||!adminJs.includes('data.rol
 if(!exists("admin-users.html")||!exists("admin-users.js")||!users.includes('doc(db, "teacherAccounts", uid)')||!users.includes('doc(db, "students", uid)')||!users.includes("createUserWithEmailAndPassword"))failures.push("Free-tier role management is incomplete");
 if(!teacherJs.includes('doc(db,"teacherAccounts",credential.user.uid)')||!teacherJs.includes("TEACHER_NOT_APPROVED")||!read("student-login.js").includes("sendEmailVerification"))failures.push("Teacher account verification is missing");
 if(!teacherDash.includes("teacher-academics.html"))failures.push("Teacher dashboard does not link to academic desk");
+if(!teacherDash.includes("adminPortalSwitcher")||!read("teacher-dashboard.js").includes("adminPreview"))failures.push("Admin-only Teacher portal switcher preview is missing");
 if(!read("stats.js").includes("departmentCount: 5")||!read("stats.js").includes("teacherCount: 13")||!read("stats.js").includes("studentCount: 400"))failures.push("Confirmed homepage statistics fallback is missing");
 if(!read("script.js").includes('.stat-card[data-count] .counter[data-stat]'))failures.push("Statistics counter must animate the inner counter span");
 if((portal.match(/class="gateway-card"/g)||[]).length!==3)failures.push("Campus Portal must contain exactly three login cards");
-for(const route of ["admin.html","teacher-login.html","student-login.html"])if(!portal.includes(route))failures.push("Campus Portal is missing "+route);
+if(!/href="portal-login[.]html(?:[?][^"]*)?"/.test(portal))failures.push("Campus Portal is missing the unified login route");
+if(!read("portal-login.js").includes("signInWithPopup")||!read("portal-login.js").includes("GoogleAuthProvider"))failures.push("Student Google sign-in is missing from unified login");
+if(!read("student-login.html").includes("portal=student")||!read("teacher-login.html").includes("portal=teacher"))failures.push("Portal-specific login selection is missing");
+if(!exists("portal-login.html")||!exists("portal-login.js"))failures.push("Unified role-based login assets are missing");
 if(portal.includes("guardian-login.html"))failures.push("Guardian must not have a separate login route");
 if(!rules.includes("teacherCanManageClass")||!rules.includes("studentBelongsToClass")||!rules.includes("match /teacherAccounts/{uid}")||!rules.includes("match /students/{documentId}"))failures.push("Role-scoped Firestore Rules are incomplete");
 if(!studentDash.includes('doc(db,"students",user.uid)')||!studentDash.includes("NO_STUDENT_ROLE"))failures.push("Student portal does not enforce student/guardian access");
+if(!read("dashboard.html").includes("adminPortalSwitcher"))failures.push("Admin Student Portal switcher is missing");
 if(!read("result.js").includes("data.resultValue||data.result"))failures.push("Student result page does not display teacher-entered result values");
-if(!read("student-attendance.js").includes('location.replace("student-login.html")'))failures.push("Student attendance route does not use student login");
-if(!read("guardian-portal.js").includes('location.replace("student-login.html")'))failures.push("Guardian portal route does not use student login");
+if(!read("student-attendance.js").includes('location.replace("portal-login.html")'))failures.push("Student attendance route does not use unified login");
+if(!read("guardian-portal.js").includes('location.replace("portal-login.html")'))failures.push("Guardian portal route does not use unified login");
+if(!read("guardian-portal.js").includes("adminPreview")||!read("guardian-portal.html").includes("adminPortalSwitcher"))failures.push("Admin-only Parent portal preview switcher is missing");
+if(!read("teacher-academics.html").includes("saveAttendance")||!read("teacher-academics.js").includes("attendance"))failures.push("Teacher daily attendance workflow is missing");
+if(!read("student-attendance.js").includes("record.note")||!read("guardian-portal.js").includes("record.note"))failures.push("Teacher comments are not visible to students and guardians");
+if(!read("admin-campus-operations.html").includes("dailyAttendanceList")||!read("admin-campus-operations.js").includes("loadDailyAttendance"))failures.push("Admin daily attendance and comment overview is missing");
 if(!theme.includes("body:not([data-theme=\"dark\"]) .director-section"))failures.push("Director message Light theme contrast fix is missing");
 if(!home.includes('href="campus-portal.html"'))failures.push("Homepage does not link to Campus Portal");
 if(!home.includes('src="site-settings.js"')||!admin.includes("admin-site-settings.html"))failures.push("Admin-managed director message integration is missing");
 if(!/const CACHE_NAME = "al-haramain-campus-v\d+"/.test(sw))failures.push("PWA cache version is missing");
 for(const asset of ["./auth-pages.css","./admin.html","./admin.js","./admin-users.html","./admin-users.js","./student-login.html","./student-login.js","./dashboard.html","./dashboard.js","./result.html","./result.js","./teacher-login.html","./teacher-login.js","./teacher-dashboard.html","./teacher-dashboard.js","./teacher-academics.html","./teacher-academics.js","./admin-site-settings.html","./admin-site-settings.js","./site-settings.js"])if(!sw.includes('"'+asset+'"'))failures.push("PWA shell is missing "+asset);
 if(firebase.functions)failures.push("Paid Firebase Functions configuration must be removed");
+
+if(!exists("admin-campus-management.html")||!exists("admin-campus-management.js"))failures.push("Campus exam, fee, report and backup workspace is missing");
+if(!admin.includes("admin-campus-management.html"))failures.push("Admin navigation is missing the full campus management workspace");
+if(!rules.includes("match /exams/{examId}")||!rules.includes("match /fees/{feeId}"))failures.push("Exam and private fee Firestore Rules are missing");
+if(!sw.includes('"./admin-campus-management.html"')||!sw.includes('"./admin-campus-management.js"'))failures.push("PWA shell is missing campus management assets");
+
+if(!read("dashboard.js").includes("loadStudentFinanceAndExams")||!read("guardian-portal.js").includes('collection(db, "fees")'))failures.push("Student and guardian fee visibility is missing");
+if(!read("dashboard.js").includes('collection(db, "exams")')||!read("guardian-portal.js").includes('collection(db, "exams")'))failures.push("Published exam schedule visibility is missing");
 if(!read("professional-design-system.css").includes(".site-header .brand-text strong"))failures.push("Responsive full-name header styling is missing");
 if(failures.length){console.error("Architecture validation failed:");failures.forEach(x=>console.error("- "+x));process.exit(1);}
 console.log("Architecture validation passed: "+pages.length+" pages, "+routes.length+" routes, free-tier role management, teacher academic desk, student authorization, statistics, Light/Dark director contrast and versioned PWA cache.");

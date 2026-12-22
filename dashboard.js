@@ -2,6 +2,61 @@ import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.5/firebase-ap
 import{getAuth,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 import{getFirestore,doc,getDoc,collection,query,where,getDocs}from"https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 const c={apiKey:"AIzaSyDYKfabHaqiUrX7__NT-M1IwOREXl9XIBA",authDomain:"al-haramain-digital-campus.firebaseapp.com",projectId:"al-haramain-digital-campus",storageBucket:"al-haramain-digital-campus.firebasestorage.app",messagingSenderId:"306805947710",appId:"1:306805947710:web:d0ed996b453928767a406f"},app=initializeApp(c),auth=getAuth(app),db=getFirestore(app);
+
+async function loadStudentFinanceAndExams(uid, profile) {
+  const section = document.getElementById("studentAcademicSnapshot");
+  const examHost = document.getElementById("studentExamSnapshot");
+  const feeHost = document.getElementById("studentFeeSnapshot");
+  section.hidden = false;
+  try {
+    const [examSnapshot, feeSnapshot] = await Promise.all([
+      getDocs(query(collection(db, "exams"), where("status", "==", "published"))),
+      getDocs(query(collection(db, "fees"), where("studentUid", "==", uid)))
+    ]);
+    examHost.replaceChildren();
+    const heading = document.createElement("h3");
+    heading.textContent = "প্রকাশিত পরীক্ষার সময়সূচি";
+    examHost.append(heading);
+    const exams = examSnapshot.docs.map((item) => item.data())
+      .filter((exam) => exam.className === profile.className)
+      .sort((a, b) => String(a.startDate || "").localeCompare(String(b.startDate || "")));
+    if (!exams.length) {
+      const empty = document.createElement("p");
+      empty.textContent = "এখনো কোনো পরীক্ষার সময়সূচি প্রকাশ করা হয়নি।";
+      examHost.append(empty);
+    } else {
+      exams.forEach((exam) => {
+        const row = document.createElement("p");
+        row.textContent = exam.title + " · " + exam.startDate + " – " + exam.endDate;
+        examHost.append(row);
+      });
+    }
+    feeHost.replaceChildren();
+    const feeHeading = document.createElement("h3");
+    feeHeading.textContent = "আমার ফি ও বকেয়া";
+    feeHost.append(feeHeading);
+    if (feeSnapshot.empty) {
+      const empty = document.createElement("p");
+      empty.textContent = "এখনো কোনো ফি রেকর্ড প্রকাশ করা হয়নি।";
+      feeHost.append(empty);
+    } else {
+      feeSnapshot.docs.forEach((item) => {
+        const fee = item.data();
+        const row = document.createElement("p");
+        row.textContent = fee.month + " · মোট ৳" + Number(fee.totalAmount || 0).toLocaleString("en-US")
+          + " · জমা ৳" + Number(fee.paidAmount || 0).toLocaleString("en-US")
+          + " · বকেয়া ৳" + Number(fee.dueAmount || 0).toLocaleString("en-US");
+        feeHost.append(row);
+      });
+    }
+  } catch (error) {
+    console.error("Student finance and exam summary failed:", error);
+    const message = document.createElement("p");
+    message.textContent = "পরীক্ষা বা ফি তথ্য এখন লোড করা যায়নি।";
+    section.append(message);
+  }
+}
+
 document.getElementById("portalYear").textContent=new Date().getFullYear();
 onAuthStateChanged(auth,async user=>{
  if(!user){location.replace("student-login.html");return;}
@@ -12,12 +67,14 @@ onAuthStateChanged(auth,async user=>{
   if(adminSnap.exists()&&adminSnap.data().role==="admin"&&adminSnap.data().status==="active"){
    document.getElementById("welcomeName").textContent="Admin — শিক্ষার্থী পোর্টালের প্রিভিউ।";
    document.getElementById("adminShortcut").hidden=false;
+   document.getElementById("adminPortalSwitcher").hidden=false;
    return;
   }
   const studentSnap=await getDoc(doc(db,"students",user.uid));
   let isGuardian=false,profile=null;
   if(studentSnap.exists()&&studentSnap.data().status!=="inactive"){
    profile=studentSnap.data();
+   if(String(profile.status||"").toLowerCase()==="active") await loadStudentFinanceAndExams(user.uid, profile);
    document.getElementById("welcomeName").textContent=(profile.name||user.displayName||"প্রিয় শিক্ষার্থী")+" — আপনার ডিজিটাল ক্যাম্পাসে স্বাগতম।";
    const card=document.getElementById("studentProfile");card.hidden=false;
    card.textContent="শ্রেণি: "+(profile.className||"—")+" · রোল: "+(profile.roll||"—")+" · শিক্ষাবর্ষ: "+(profile.academicYear||"—");

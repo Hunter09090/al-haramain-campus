@@ -1,8 +1,171 @@
-import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";import{getAuth,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";import{getFirestore,collection,query,where,getDocs}from"https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
-const cfg={apiKey:"AIzaSyDYKfabHaqiUrX7__NT-M1IwOREXlX9IBA",authDomain:"al-haramain-digital-campus.firebaseapp.com",projectId:"al-haramain-digital-campus",storageBucket:"al-haramain-digital-campus.firebasestorage.app",messagingSenderId:"306805947710",appId:"1:306805947710:web:d0ed996b453928767a406f"},app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id),quarters=["জানুয়ারি–মার্চ","এপ্রিল–জুন","জুলাই–সেপ্টেম্বর","অক্টোবর–ডিসেম্বর"];
-function node(tag,txt){const n=document.createElement(tag);n.textContent=txt||"—";return n;}
-async function load(user){const host=$("children");host.replaceChildren();try{const links=await getDocs(query(collection(db,"guardianLinks"),where("guardianUid","==",user.uid),where("status","==","active")));if(links.empty){$("familyStatus").textContent="এই অ্যাকাউন্টের সঙ্গে কোনো শিক্ষার্থী এখনো সংযুক্ত করা হয়নি। মাদ্রাসা অফিসের সঙ্গে যোগাযোগ করুন।";return;}
-$("familyStatus").textContent=links.size+" জন শিক্ষার্থীর তথ্য পাওয়া গেছে।";
-for(const link of links.docs){const child=link.data(),card=document.createElement("section");card.className="child-card";card.append(node("h2",child.studentName),node("p","শ্রেণি: "+child.className));const h=document.createElement("h3");h.textContent="উপস্থিতির বিবরণ";card.append(h);const records=await getDocs(query(collection(db,"quarterlyAttendance"),where("kind","==","student"),where("personId","==",child.studentUid)));const rows=records.docs.map(d=>d.data()).sort((a,b)=>b.year-a.year||b.quarter-a.quarter);if(!rows.length)card.append(node("p","এখনো উপস্থিতির তথ্য প্রকাশ করা হয়নি।"));else{const list=document.createElement("div");list.className="attendance-list";rows.forEach(r=>{const row=document.createElement("div");row.className="attendance-row";row.append(node("strong",r.year+" · "+quarters[r.quarter-1]),node("span","মোট উপস্থিত "+r.days+" দিন"));list.append(row);});card.append(list);}host.append(card);}
-}catch(e){console.error(e);$("familyStatus").textContent="তথ্য লোড করা যায়নি। Firestore Rules Deploy হয়েছে কি না এবং UID সংযোগ যাচাই করুন।";}}
-onAuthStateChanged(auth,user=>{if(!user){location.replace("student-login.html");return;}if(!user.emailVerified||!user.providerData.some(p=>p.providerId==="password")){signOut(auth).finally(()=>location.replace("student-login.html?access=verification"));return;}load(user);});$("logoutBtn").addEventListener("click",async()=>{await signOut(auth);location.replace("student-login.html");});
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+import {
+  getFirestore, doc, getDoc, collection, query, where, getDocs
+} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+const config = {
+  apiKey: "AIzaSyDYKfabHaqiUrX7__NT-M1IwOREXl9XIBA",
+  authDomain: "al-haramain-digital-campus.firebaseapp.com",
+  projectId: "al-haramain-digital-campus",
+  storageBucket: "al-haramain-digital-campus.firebasestorage.app",
+  messagingSenderId: "306805947710",
+  appId: "1:306805947710:web:d0ed996b453928767a406f"
+};
+const app = initializeApp(config);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const $ = (id) => document.getElementById(id);
+const quarters = ["জানুয়ারি–মার্চ", "এপ্রিল–জুন", "জুলাই–সেপ্টেম্বর", "অক্টোবর–ডিসেম্বর"];
+const statusLabels = { present: "উপস্থিত", absent: "অনুপস্থিত", late: "বিলম্বে উপস্থিত", leave: "ছুটি" };
+
+function addText(parent, tag, text, className = "") {
+  const element = document.createElement(tag);
+  element.textContent = text || "—";
+  if (className) element.className = className;
+  parent.append(element);
+  return element;
+}
+
+async function loadGuardianChildren(user) {
+  const host = $("children");
+  host.replaceChildren();
+
+  const links = await getDocs(query(
+    collection(db, "guardianLinks"),
+    where("guardianUid", "==", user.uid),
+    where("status", "==", "active")
+  ));
+
+  if (links.empty) {
+    $("familyStatus").textContent = "এই অ্যাকাউন্টের সঙ্গে কোনো শিক্ষার্থী এখনো সংযুক্ত করা হয়নি। মাদ্রাসা অফিসের সঙ্গে যোগাযোগ করুন।";
+    return;
+  }
+
+  $("familyStatus").textContent = links.size + " জন শিক্ষার্থীর তথ্য পাওয়া গেছে।";
+
+  for (const link of links.docs) {
+    const child = link.data();
+    const card = document.createElement("section");
+    card.className = "child-card";
+    addText(card, "h2", child.studentName);
+    addText(card, "p", "শ্রেণি: " + child.className);
+
+    const [quarterly, daily, fees, exams] = await Promise.all([
+      getDocs(query(
+        collection(db, "quarterlyAttendance"),
+        where("kind", "==", "student"),
+        where("personId", "==", child.studentUid)
+      )),
+      getDocs(query(
+        collection(db, "attendance"),
+        where("studentUid", "==", child.studentUid)
+      )),
+      getDocs(query(collection(db, "fees"), where("studentUid", "==", child.studentUid))),
+      getDocs(query(collection(db, "exams"), where("status", "==", "published")))
+    ]);
+
+    addText(card, "h3", "দৈনিক উপস্থিতি ও শিক্ষকের মন্তব্য");
+    const dailyRows = daily.docs.map((item) => item.data())
+      .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+
+    if (!dailyRows.length) {
+      addText(card, "p", "এখনো দৈনিক উপস্থিতি প্রকাশ করা হয়নি।");
+    } else {
+      const dailyList = document.createElement("div");
+      dailyList.className = "attendance-list";
+      dailyRows.forEach((record) => {
+        const row = document.createElement("article");
+        row.className = "attendance-row";
+        addText(row, "strong", record.date + " · " + (statusLabels[record.status] || record.status));
+        if (record.note) addText(row, "p", "শিক্ষকের মন্তব্য: " + record.note);
+        dailyList.append(row);
+      });
+      card.append(dailyList);
+    }
+
+
+    addText(card, "h3", "পরীক্ষার সময়সূচি");
+    const examRows = exams.docs.map((item) => item.data())
+      .filter((exam) => exam.className === child.className)
+      .sort((a, b) => String(a.startDate || "").localeCompare(String(b.startDate || "")));
+    if (!examRows.length) {
+      addText(card, "p", "এই শ্রেণির কোনো প্রকাশিত পরীক্ষার সময়সূচি নেই।");
+    } else {
+      examRows.forEach((exam) => addText(card, "p", exam.title + " · " + exam.startDate + " – " + exam.endDate));
+    }
+    addText(card, "h3", "ফি ও বকেয়া");
+    const feeRows = fees.docs.map((item) => item.data())
+      .sort((a, b) => String(b.academicYear + b.month).localeCompare(String(a.academicYear + a.month)));
+    if (!feeRows.length) {
+      addText(card, "p", "এখনো কোনো ফি রেকর্ড প্রকাশ করা হয়নি।");
+    } else {
+      feeRows.forEach((fee) => addText(card, "p",
+        fee.month + " · মোট ৳" + Number(fee.totalAmount || 0).toLocaleString("en-US")
+          + " · জমা ৳" + Number(fee.paidAmount || 0).toLocaleString("en-US")
+          + " · বকেয়া ৳" + Number(fee.dueAmount || 0).toLocaleString("en-US")));
+    }
+
+    addText(card, "h3", "ত্রৈমাসিক উপস্থিতি");
+    const quarterRows = quarterly.docs.map((item) => item.data())
+      .sort((a, b) => b.year - a.year || b.quarter - a.quarter);
+
+    if (!quarterRows.length) {
+      addText(card, "p", "এখনো ত্রৈমাসিক উপস্থিতির তথ্য প্রকাশ করা হয়নি।");
+    } else {
+      const quarterList = document.createElement("div");
+      quarterList.className = "attendance-list";
+      quarterRows.forEach((record) => {
+        const row = document.createElement("div");
+        row.className = "attendance-row";
+        row.textContent = record.year + " · " + (quarters[record.quarter - 1] || "") + " · মোট উপস্থিত " + record.days + " দিন";
+        quarterList.append(row);
+      });
+      card.append(quarterList);
+    }
+
+    host.append(card);
+  }
+}
+
+onAuthStateChanged(auth, async (user) => {
+  if (!user) {
+    location.replace("portal-login.html");
+    return;
+  }
+
+  if (!user.emailVerified || !user.providerData.some((item) => item.providerId === "password")) {
+    await signOut(auth);
+    location.replace("portal-login.html?access=verification");
+    return;
+  }
+
+  if (new URLSearchParams(location.search).get("adminPreview") === "1") {
+    try {
+      const admin = await getDoc(doc(db, "admins", user.uid));
+      if (!admin.exists() || admin.data().role !== "admin" || String(admin.data().status).toLowerCase() !== "active") {
+        throw new Error("Admin preview not permitted");
+      }
+      $("familyStatus").textContent = "Admin Preview: Parent Portal-এর কাঠামো দেখা যাচ্ছে। কোনো অভিভাবক বা শিক্ষার্থীর ব্যক্তিগত তথ্য এই Preview-তে দেখানো হবে না।";
+      $("children").replaceChildren();
+      $("adminPortalSwitcher").hidden = false;
+      return;
+    } catch (error) {
+      console.error(error);
+      location.replace("admin.html");
+      return;
+    }
+  }
+
+  try {
+    await loadGuardianChildren(user);
+  } catch (error) {
+    console.error("Guardian portal load failed:", error);
+    $("familyStatus").textContent = "তথ্য লোড করা যায়নি। Firestore Rules Deploy হয়েছে কি না এবং UID সংযোগ যাচাই করুন।";
+  }
+});
+
+$("logoutBtn").addEventListener("click", async () => {
+  await signOut(auth);
+  location.replace("portal-login.html");
+});
