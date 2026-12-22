@@ -145,9 +145,15 @@ onAuthStateChanged(auth, async (user) => {
     $("teacherMeta").textContent =
       (teacher.name || user.email) + " · অনুমোদিত শ্রেণি: " + teacher.allowedClasses.join(", ");
 
-    fillClasses();
-    $("attendanceDate").value = localDateValue();
-    await loadStudents(teacher.allowedClasses[0], true, true);
+    // Attendance and results are intentionally reserved for the Google Sheets + Apps Script workflow.
+    // Keep the teacher signed in, but prevent writes to the retired Firestore academic module.
+    ["attendanceClass","resultClass","attendanceDate","attendanceStudents","resultStudent","examType","resultSubject","resultValue","saveAttendance","saveResult"]
+      .forEach((id) => {
+        const element = $(id);
+        if (element) element.disabled = true;
+      });
+    showMessage("attendanceMessage", "উপস্থিতি Google Sheets থেকে পরিচালিত হবে। Apps Script সংযোগ চালু হলে এই অংশ সক্রিয় হবে।");
+    showMessage("resultMessage", "ফলাফল Google Sheets থেকে পরিচালিত হবে। Apps Script সংযোগ চালু হলে এই অংশ সক্রিয় হবে।");
   } catch (error) {
     console.error("Teacher academic access failed:", error);
     $("teacherMeta").textContent = error.message === "NO_ROLE"
