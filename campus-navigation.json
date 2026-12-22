@@ -87,6 +87,12 @@
           "items": [
             "admin-campus-operations.html"
           ]
+        },
+        {
+          "label": "Digital campus management",
+          "items": [
+            "admin-campus-management.html"
+          ]
         }
       ]
     },
