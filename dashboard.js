@@ -3,6 +3,41 @@ import{getAuth,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasej
 import{getFirestore,doc,getDoc,collection,query,where,getDocs}from"https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 const c={apiKey:"AIzaSyDYKfabHaqiUrX7__NT-M1IwOREXl9XIBA",authDomain:"al-haramain-digital-campus.firebaseapp.com",projectId:"al-haramain-digital-campus",storageBucket:"al-haramain-digital-campus.firebasestorage.app",messagingSenderId:"306805947710",appId:"1:306805947710:web:d0ed996b453928767a406f"},app=initializeApp(c),auth=getAuth(app),db=getFirestore(app);
 
+
+function safeStudentPhoto(value) {
+  const input = String(value || "").trim();
+  const driveId = input.match(/(?:\\/file\\/d\\/|[?&]id=)([A-Za-z0-9_-]+)/);
+  if (driveId) return "https://drive.google.com/thumbnail?id=" + driveId[1] + "&sz=w500";
+  try { const url = new URL(input); return url.protocol === "https:" ? url.href : ""; }
+  catch { return ""; }
+}
+
+function renderDigitalIdCard(profile, uid) {
+  const section = document.getElementById("studentDigitalId");
+  const photo = document.getElementById("digitalIdPhoto");
+  const qr = document.getElementById("digitalIdQr");
+  document.getElementById("digitalIdName").textContent = profile.name || "শিক্ষার্থী";
+  document.getElementById("digitalIdClass").textContent = profile.className || "—";
+  document.getElementById("digitalIdRoll").textContent = profile.roll || "—";
+  document.getElementById("digitalIdYear").textContent = profile.academicYear || "—";
+  document.getElementById("digitalIdNumber").textContent = profile.studentId || uid;
+  photo.replaceChildren();
+  const photoUrl = safeStudentPhoto(profile.photoUrl);
+  if (photoUrl) {
+    const img = document.createElement("img");
+    img.src = photoUrl; img.alt = "শিক্ষার্থীর ছবি"; img.referrerPolicy = "no-referrer";
+    img.onerror = () => { photo.textContent = "🎓"; };
+    photo.append(img);
+  } else photo.textContent = "🎓";
+  qr.replaceChildren();
+  if (window.QRCode) {
+    new window.QRCode(qr, { text: String(profile.studentId || uid), width: 88, height: 88, correctLevel: window.QRCode.CorrectLevel.M });
+  } else {
+    qr.textContent = String(profile.studentId || uid);
+  }
+  section.hidden = false;
+}
+
 async function loadStudentFinanceAndExams(uid, profile) {
   const section = document.getElementById("studentAcademicSnapshot");
   const examHost = document.getElementById("studentExamSnapshot");
