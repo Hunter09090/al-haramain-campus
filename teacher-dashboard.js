@@ -25,6 +25,6 @@ onAuthStateChanged(auth,async user=>{
   if(String(teacher.status||"").toLowerCase()!=="active"||String(teacher.email||"").trim().toLowerCase()!==String(user.email||"").trim().toLowerCase())throw new Error("Teacher account inactive");
   document.getElementById("teacherName").textContent=teacher.name||user.displayName||"শিক্ষক";
   document.getElementById("teacherMeta").textContent=[teacher.designation,teacher.department,teacher.email].filter(Boolean).join(" · ")||"আপনার শিক্ষক পোর্টালে স্বাগতম।";
- }catch(error){console.error("Teacher authorization failed:",error);await signOut(auth);location.replace("portal-login.html?access=1");}
+ }catch(error){console.error("Teacher authorization failed:",error);document.getElementById("teacherName").textContent="প্রবেশ যাচাই অসম্পূর্ণ";document.getElementById("teacherMeta").textContent="সেশন চালু আছে, কিন্তু পোর্টাল অনুমতি যাচাই হয়নি: "+(error.code||error.message)+"। Admin-এর সঙ্গে যোগাযোগ করুন।";}
 });
 document.getElementById("logoutBtn").addEventListener("click",async()=>{await signOut(auth);location.replace("portal-login.html");});
