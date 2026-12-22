@@ -29,7 +29,7 @@ if(!rules.includes("teacherCanManageClass")||!rules.includes("studentBelongsToCl
 if(!studentDash.includes('doc(db,"students",user.uid)')||!studentDash.includes("NO_STUDENT_ROLE"))failures.push("Student portal does not enforce student/guardian access");
 if(!read("dashboard.html").includes("adminPortalSwitcher"))failures.push("Admin Student Portal switcher is missing");
 if(!read("result.js").includes("data.resultValue||data.result"))failures.push("Student result page does not display teacher-entered result values");
-if(!read("student-attendance.js").includes('location.replace("student-login.html")'))failures.push("Student attendance route does not use student login");
+if(!read("student-attendance.js").includes('location.replace("portal-login.html")'))failures.push("Student attendance route does not use unified login");
 if(!read("guardian-portal.js").includes('location.replace("portal-login.html")'))failures.push("Guardian portal route does not use unified login");
 if(!read("guardian-portal.js").includes("adminPreview")||!read("guardian-portal.html").includes("adminPortalSwitcher"))failures.push("Admin-only Parent portal preview switcher is missing");
 if(!read("teacher-academics.html").includes("saveAttendance")||!read("teacher-academics.js").includes("attendance"))failures.push("Teacher daily attendance workflow is missing");
