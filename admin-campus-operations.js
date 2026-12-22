@@ -53,4 +53,4 @@ $("guardianForm").addEventListener("submit",async e=>{e.preventDefault();const g
  finally{button.disabled=false;}
 });
 $("logoutBtn").addEventListener("click",async()=>{await signOut(auth);location.replace("admin.html");});
-onAuthStateChanged(auth,async user=>{if(!user){location.replace("admin.html");return;}try{const a=await getDoc(doc(db,"admins",user.uid));if(!a.exists()){location.replace("admin.html?unauthorized=1");return;} await loadGuardians();}catch(e){console.error(e);location.replace("admin.html?access=check-failed");}});
+onAuthStateChanged(auth,async user=>{if(!user){location.replace("admin.html");return;}try{const a=await getDoc(doc(db,"admins",user.uid));if(!a.exists()){location.replace("admin.html?unauthorized=1");return;} await Promise.all([loadGuardians(),loadDailyAttendance()]);}catch(e){console.error(e);location.replace("admin.html?access=check-failed");}});
