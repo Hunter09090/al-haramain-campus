@@ -13,13 +13,13 @@ This project intentionally uses **no Cloud Functions, no paid backend, and no Bl
    firebase deploy --only firestore:rules --project al-haramain-digital-campus
    ```
    Firestore Rules deployment does not require Cloud Functions or Blaze billing.
-4. Sign in at `admin.html` with the designated first Admin account. The page will show **প্রথম Admin অনুমোদন চালু করুন** only for that fixed, verified UID. Press it once to create the first `admins/{UID}` role document.
+4. Sign in at `portal-login.html` (or `admin.html`) with the designated first Admin account. The page will show **প্রথম Admin অনুমোদন চালু করুন** only for that fixed, verified UID. Press it once to create the first `admins/{UID}` role document.
 
 The first Admin bootstrap is restricted to one preselected Auth UID in Firestore Rules. No public user can self-promote or bootstrap another UID.
 
 ## Create and manage other accounts from Admin
 
-1. Sign in as an active Admin and open **অ্যাকাউন্ট ও ভূমিকা**.
+1. Sign in through `portal-login.html` as an active Admin and open **অ্যাকাউন্ট ও ভূমিকা**.
 2. Leave the UID field blank to create a new Email/Password Authentication account automatically, or enter an existing Firebase Auth UID to assign/update its role.
 3. Enter the person's email and profile information. For Teachers, also enter the allowed classes and subjects.
 4. The Admin page creates the Authentication account using a separate Firebase Auth instance, generates a temporary random password, writes the role document through Admin-protected Firestore Rules, and requests a password-setup email.
@@ -32,7 +32,7 @@ If an email already has an Auth account, enter that account's UID rather than cr
 
 ## Role and data security
 
-- The first Admin document is created by the restricted one-time bootstrap button after the project owner verifies the designated Auth account and publishes Firestore Rules.
+- `portal-login.html` uses one Email/Password form and routes the signed-in user according to their active Firestore role. Admin bootstrap remains restricted to the designated first Auth UID and is completed in `admin.html`.
 - Only an already active, email-verified Admin can create or change other Admin, Teacher and Student role records.
 - Users cannot grant themselves Admin or Teacher permissions from their browser.
 - Teachers can read students in assigned classes and submit attendance/results only for those students.
