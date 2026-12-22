@@ -61,6 +61,19 @@ document.getElementById("portalYear").textContent=new Date().getFullYear();
 onAuthStateChanged(auth,async user=>{
  if(!user){location.replace("student-login.html");return;}
  try{
+  const adminPreview = new URLSearchParams(location.search).get("adminPreview")==="1";
+  if(adminPreview){
+   const previewAdmin = await getDoc(doc(db,"admins",user.uid));
+   if(!previewAdmin.exists() || previewAdmin.data().role!=="admin" || String(previewAdmin.data().status||"").toLowerCase()!=="active") throw new Error("ADMIN_PREVIEW_NOT_ALLOWED");
+   document.getElementById("userEmail").textContent=user.email||"Admin";
+   document.getElementById("welcomeName").textContent="Admin — শিক্ষার্থী পোর্টালের প্রিভিউ।";
+   document.getElementById("adminShortcut").hidden=false;
+   document.getElementById("adminPortalSwitcher").hidden=false;
+   document.getElementById("studentProfile").hidden=true;
+   document.getElementById("studentAcademicSnapshot").hidden=true;
+   document.querySelectorAll(".portal-card[href='student-attendance.html'],.portal-card[href='result.html']").forEach(el=>el.hidden=true);
+   return;
+  }
   const isVerifiedPasswordUser = user.emailVerified && user.providerData.some(p=>p.providerId==="password");
   const isVerifiedGoogleUser = user.emailVerified && user.providerData.some(p=>p.providerId==="google.com");
   if(!isVerifiedPasswordUser && !isVerifiedGoogleUser)throw new Error("UNVERIFIED");
@@ -100,9 +113,10 @@ onAuthStateChanged(auth,async user=>{
   if(isGuardian)document.querySelectorAll(".portal-card[href='student-attendance.html'],.portal-card[href='result.html']").forEach(el=>el.hidden=true);
  }catch(error){
   console.error("Student portal authorization failed:",error);
-  await signOut(auth);
-  const reason=error.message==="NO_STUDENT_ROLE"?"?access=not-approved":"?access=verification";
-  location.replace("student-login.html"+reason);
+  const welcome=document.getElementById("welcomeName");
+  welcome.textContent = error.message==="NO_STUDENT_ROLE"
+    ? "এই Google Account-এ এখনো শিক্ষার্থী/অভিভাবক প্রোফাইল যুক্ত নেই। Admin-এর সঙ্গে যোগাযোগ করুন।"
+    : "পোর্টাল যাচাই করা যায়নি: "+(error.code||error.message)+"। লগইন সেশন চালু আছে; Admin-এর সহায়তা নিন।";
  }
 });
 document.getElementById("logoutBtn").addEventListener("click",async()=>{if(!confirm("আপনি কি লগআউট করতে চান?"))return;await signOut(auth);location.replace("student-login.html");});
