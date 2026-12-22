@@ -12,6 +12,7 @@ onAuthStateChanged(auth,async user=>{
   if(adminSnap.exists()&&adminSnap.data().role==="admin"&&adminSnap.data().status==="active"){
    document.getElementById("welcomeName").textContent="Admin — শিক্ষার্থী পোর্টালের প্রিভিউ।";
    document.getElementById("adminShortcut").hidden=false;
+   document.getElementById("adminPortalSwitcher").hidden=false;
    return;
   }
   const studentSnap=await getDoc(doc(db,"students",user.uid));
