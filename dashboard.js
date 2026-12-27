@@ -6,7 +6,7 @@ const c={apiKey:"AIzaSyDYKfabHaqiUrX7__NT-M1IwOREXl9XIBA",authDomain:"al-haramai
 
 function safeStudentPhoto(value) {
   const input = String(value || "").trim();
-  const driveId = input.match(/(?:\\/file\\/d\\/|[?&]id=)([A-Za-z0-9_-]+)/);
+  const driveId = input.match(/(?:\/file\/d\/|[?&]id=)([A-Za-z0-9_-]+)/);
   if (driveId) return "https://drive.google.com/thumbnail?id=" + driveId[1] + "&sz=w500";
   try { const url = new URL(input); return url.protocol === "https:" ? url.href : ""; }
   catch { return ""; }
