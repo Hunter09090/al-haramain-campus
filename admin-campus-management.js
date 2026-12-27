@@ -180,9 +180,9 @@ $("reportClass").addEventListener("change",renderReports);
 $("reportMonth").addEventListener("change",renderReports);
 $("exportReport").addEventListener("click",()=>{
   if(!reportRows.length)return;
-  const cell=v=>{let t=String(v??"");if(/^\\s*[=+\\-@]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"';};
+  const cell=v=>{let t=String(v??"");if(/^\s*[=+\-@]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"';};
   const rows=[["শ্রেণি",$("reportClass").value||"সব"],["উপস্থিতির মাস",$("reportMonth").value||"সব"],["সূচক","সংখ্যা"],...reportRows];
-  const blob=new Blob(["\\uFEFF"+rows.map(row=>row.map(cell).join(",")).join("\\r\\n")],{type:"text/csv;charset=utf-8"});
+  const blob=new Blob(["\uFEFF"+rows.map(row=>row.map(cell).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"});
   const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="campus-report.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
 $("printReport").addEventListener("click",()=>window.print());
