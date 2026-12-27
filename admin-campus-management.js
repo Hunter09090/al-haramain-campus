@@ -116,7 +116,7 @@ async function loadFees() {
       + " · জমা ৳" + Number(fee.paidAmount || 0).toLocaleString("en-US")
       + " · বকেয়া ৳" + Number(fee.dueAmount || 0).toLocaleString("en-US")
       + " · " + fee.status;
-    host.append(makeRecord(fee.studentName, detail, "জমা আপডেট", async () => {
+    const row = makeRecord(fee.studentName, detail, "জমা আপডেট", async () => {
       const input = prompt("এ পর্যন্ত মোট কত টাকা জমা হয়েছে?", String(fee.paidAmount || 0));
       if (input === null) return;
       const paidAmount = Number(input);
@@ -138,8 +138,34 @@ async function loadFees() {
         console.error("Fee payment update failed:", error);
         showMessage("feeMessage", "জমার তথ্য আপডেট করা যায়নি।", true);
       }
-    }));
+    });
+    const print = document.createElement("button");
+    print.type = "button"; print.textContent = "বিবরণী";
+    print.addEventListener("click", () => printFeeStatement(fee));
+    row.append(print); host.append(row);
   });
+}
+
+function printFeeStatement(fee) {
+  const sheet = $("feePrintSheet");
+  sheet.replaceChildren();
+  const heading = document.createElement("h1");
+  heading.textContent = "Al-Haramain Model Madrasa — ফি বিবরণী";
+  sheet.append(heading);
+  const money = value => "৳" + Number(value || 0).toLocaleString("bn-BD");
+  const fields = [
+    ["শিক্ষার্থী", fee.studentName], ["শ্রেণি", fee.className],
+    ["রোল", fee.roll], ["মাস / খাত", fee.month], ["শিক্ষাবর্ষ", fee.academicYear],
+    ["মোট নির্ধারিত", money(fee.totalAmount)], ["এ পর্যন্ত জমা", money(fee.paidAmount)],
+    ["বকেয়া", money(fee.dueAmount)], ["বিবরণ", fee.note]
+  ];
+  for (const [label, value] of fields) {
+    const p = document.createElement("p"); p.textContent = label + ": " + (value || "—"); sheet.append(p);
+  }
+  const note = document.createElement("p");
+  note.textContent = "এটি বর্তমান ফি রেকর্ডের বিবরণী; পৃথক লেনদেনের রসিদ নয়।";
+  sheet.append(note); sheet.hidden = false;
+  try { window.print(); } finally { sheet.hidden = true; }
 }
 
 let reportData=null, reportRows=[];
