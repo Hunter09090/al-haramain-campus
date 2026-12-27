@@ -3,7 +3,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/fireba
 import { getFirestore, collection, getDocs, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyDYKfabHaqiUrX7__NT-M1IwOREXl9IBA",
+  apiKey: "AIzaSyDYKfabHaqiUrX7__NT-M1IwOREXlX9IBA",
   authDomain: "al-haramain-digital-campus.firebaseapp.com",
   projectId: "al-haramain-digital-campus",
   storageBucket: "al-haramain-digital-campus.firebasestorage.app",
