@@ -238,7 +238,11 @@ if (googleButton) {
         "auth/popup-closed-by-user": "Google Login বাতিল করা হয়েছে।",
         "auth/popup-blocked": "Browser popup বন্ধ করেছে। আবার চেষ্টা করুন।",
         "auth/operation-not-allowed": "Firebase Console-এ Google Sign-In চালু করতে হবে।",
-        "auth/account-exists-with-different-credential": "এই ইমেইলে অন্য Login পদ্ধতি আছে। Admin-এর সাহায্য নিন।",
+        "auth/account-exists-with-different-credential": "এই ইমেইলে অন্য Login পদ্ধতি আছে। বিদ্যমান Email/Password দিয়ে যাচাই করে Google যুক্ত করুন।",
+        "auth/wrong-password": "বিদ্যমান Email/Password অ্যাকাউন্টের পাসওয়ার্ড সঠিক নয়।",
+        "auth/invalid-credential": "বিদ্যমান Email/Password অ্যাকাউন্টের ইমেইল বা পাসওয়ার্ড সঠিক নয়।",
+        GOOGLE_LINK_PASSWORD_REQUIRED: "এই ইমেইলে আগে থেকেই Email/Password অ্যাকাউন্ট আছে। ইমেইল ও সেই অ্যাকাউন্টের পাসওয়ার্ড লিখে আবার Google দিয়ে প্রবেশ করুন; তখন একই Firebase UID-তে Google যুক্ত হবে।",
+        GOOGLE_UID_ALREADY_LINKED: "এই Google UID অন্য Firebase অ্যাকাউন্টে যুক্ত আছে। নিরাপত্তার জন্য স্বয়ংক্রিয়ভাবে দুই UID এক করা হয়নি; Admin-কে UID যাচাই করে role record ঠিক করতে বলুন।",
         GOOGLE_EMAIL_UNVERIFIED: "Google ইমেইল যাচাই করা যায়নি।",
         GOOGLE_ROLE_NOT_ALLOWED: "Google Login শুধু Student ও Guardian Portal-এ চালু।",
         GOOGLE_ROLE_NOT_APPROVED: "এই Google UID-তে সক্রিয় Student বা Guardian অনুমতি নেই। Admin-কে Google UID দিন, Admin সেটি অনুমোদন করলে আবার চেষ্টা করুন।"
