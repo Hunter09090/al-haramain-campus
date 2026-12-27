@@ -24,6 +24,26 @@ async function initTeacherDirectory() {
     return String(value || "").trim().toLocaleLowerCase("bn");
   }
 
+function setTeacherDriveImage(image, value, size = "w1200") {
+    const input = String(value || "").trim();
+    const match = input.match(/(?:\\/file\\/d\\/|\\/d\\/|[?&]id=)([A-Za-z0-9_-]+)/);
+    const candidates = match
+      ? [
+          "https://drive.google.com/thumbnail?id=" + match[1] + "&sz=" + size,
+          "https://drive.google.com/uc?export=view&id=" + match[1],
+          "https://lh3.googleusercontent.com/d/" + match[1]
+        ]
+      : [input];
+    let index = 0;
+    image.addEventListener("error", (event) => {
+      if (index + 1 < candidates.length) {
+        event.stopImmediatePropagation();
+        image.src = candidates[++index];
+      }
+    }, true);
+    image.src = candidates[0] || "";
+  }
+
   function safeImageUrl(value) {
     try {
       const url = new URL(String(value || ""), window.location.href);
@@ -51,7 +71,7 @@ async function initTeacherDirectory() {
 
     if (imageUrl) {
       const image = document.createElement("img");
-      image.src = imageUrl;
+      setTeacherDriveImage(image, imageUrl);
       image.alt = (teacher.name || "শিক্ষক") + " - ছবি";
       image.loading = "lazy";
       image.addEventListener("error", () => photo.replaceChildren(createPlaceholder()), { once: true });
