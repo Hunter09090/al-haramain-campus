@@ -602,3 +602,20 @@ footer h2, footer h3, footer strong, footer a, footer p,
   opacity: 1 !important;
   visibility: visible !important;
 }
+
+
+/* Director message: ensure actual glyph fill matches the dark panel. */
+.director-section .director-card .director-content,
+.director-section .director-card .director-content * {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+.director-section .director-card .director-content {
+  background: #075b45 !important;
+}
+.director-section .director-card #directorMessage {
+  display: block !important;
+  line-height: 1.95 !important;
+}
