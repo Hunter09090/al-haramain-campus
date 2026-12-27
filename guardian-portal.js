@@ -208,6 +208,7 @@ onAuthStateChanged(auth, async (user) => {
       }
       $("familyStatus").textContent = "Admin Workspace · সব সক্রিয় Guardian Link ও সংশ্লিষ্ট শিক্ষার্থীর তথ্য।";
       $("adminPortalSwitcher").hidden = false;
+      $("adminControlPanel").hidden = false;
       await loadGuardianChildren(user, true);
       return;
     } catch (error) {
