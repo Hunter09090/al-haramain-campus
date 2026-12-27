@@ -143,7 +143,7 @@ function makeTeacherRow(teacher) {
     document.getElementById("teacherSubjects").value = (teacher.subjects || []).join(", ");
     form.scrollIntoView({ behavior: "smooth", block: "center" });
   });
-  const remove = makeRemoveButton("অনুমতি মুছুন", async () => {
+  const remove = makeRemoveButton("শিক্ষক অনুমতি মুছুন", async () => {
     await deleteDoc(doc(db, "teacherAccounts", teacher.uid));
     await deleteDoc(doc(db, "publicTeachers", teacher.uid));
     message(listMessage, "শিক্ষক পোর্টাল অনুমতি ও পাবলিক প্রোফাইল মুছে ফেলা হয়েছে।");
