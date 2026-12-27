@@ -45,6 +45,11 @@ if(!read("portal-login.js").includes("linkWithCredential")||!read("portal-login.
 if(!read("admin-users.js").includes("শিক্ষার্থী অনুমতি মুছুন")||!read("admin-users.js").includes("শিক্ষক অনুমতি মুছুন")||!read("admin-users.js").includes("Admin অনুমতি মুছুন"))failures.push("Admin role removal controls are incomplete");
 if(!exists("tests/firestore.rules.test.mjs")||!exists("package.json")||!exists(".github/workflows/firestore-security.yml"))failures.push("Firestore emulator security test harness is missing");
 if(!read("tests/firestore.rules.test.mjs").includes("Unapproved Google UID cannot read private student records")||!read("tests/firestore.rules.test.mjs").includes("Guardian can read linked child records"))failures.push("Firestore cross-user authorization regression tests are incomplete");
+if(!rules.includes("request.auth.token.firebase.sign_in_provider == 'password'"))failures.push("Firestore Admin/Teacher password-provider enforcement is missing");
+if(!rules.includes("data.email == request.auth.token.email"))failures.push("Firestore role email-to-UID binding is missing");
+if(!rules.includes("'paymentHistory'")||!rules.includes("paymentHistory.size() <= 250"))failures.push("Firestore incremental fee payment history schema is missing");
+if(!read("tests/firestore.rules.test.mjs").includes("Admin privileges require verified Email/Password")||!read("tests/firestore.rules.test.mjs").includes("Admin can append incremental fee payment history")||!read("tests/firestore.rules.test.mjs").includes("Unknown collections remain denied"))failures.push("Firestore provider, fee-history or default-deny regression tests are missing");
+if(!exists("FIRESTORE_RULES_DEPLOYMENT.md"))failures.push("Firestore rules deployment and maintenance guide is missing");
 
 if(!read("teacher-academics.html").includes("saveAttendance")||!read("teacher-academics.js").includes("attendance"))failures.push("Teacher daily attendance workflow is missing");
 if(!read("student-attendance.js").includes("record.note")||!read("guardian-portal.js").includes("record.note"))failures.push("Teacher comments are not visible to students and guardians");
