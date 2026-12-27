@@ -228,3 +228,68 @@ test("Only the designated verified password UID can bootstrap the first Admin ro
     role: "admin", status: "active", createdAt: now
   }));
 });
+
+
+test("Departments are publicly readable, while only an active Admin can manage them", async () => {
+  const anonymous = env.unauthenticatedContext().firestore();
+  await assertSucceeds(getDocs(collection(anonymous, "departments")));
+
+  const adminDb = signed("admin-1");
+  const departmentRef = doc(adminDb, "departments", "nurani");
+  await assertSucceeds(setDoc(departmentRef, {
+    name: "নূরানী বিভাগ",
+    description: "শুদ্ধ কুরআন শিক্ষা",
+    icon: "📖",
+    active: true,
+    order: 1,
+    createdAt: now,
+    updatedAt: now
+  }));
+  await assertSucceeds(updateDoc(departmentRef, { active: false, updatedAt: now }));
+  await assertSucceeds(deleteDoc(departmentRef));
+
+  const unapproved = signed("unapproved-user");
+  await assertFails(setDoc(doc(unapproved, "departments", "blocked"), {
+    name: "Blocked", description: "No admin", active: true
+  }));
+});
+
+
+test("Admin can edit and delete exam schedules and fee records without bypassing validation", async () => {
+  const db = signed("admin-1");
+  const examRef = doc(db, "exams", "exam-1");
+  await assertSucceeds(setDoc(examRef, {
+    title: "অর্ধবার্ষিক পরীক্ষা",
+    className: "Class 5",
+    academicYear: "2026",
+    startDate: "2026-06-01",
+    endDate: "2026-06-10",
+    subjects: ["বাংলা", "গণিত"],
+    status: "draft",
+    createdAt: now,
+    updatedAt: now
+  }));
+  await assertSucceeds(updateDoc(examRef, {
+    title: "বার্ষিক পরীক্ষা",
+    status: "published",
+    updatedAt: now
+  }));
+  await assertSucceeds(deleteDoc(examRef));
+
+  const feeRef = doc(db, "fees", "fee-student-1");
+  await assertSucceeds(updateDoc(feeRef, {
+    totalAmount: 1200,
+    dueAmount: 700,
+    paidAmount: 500,
+    status: "partial",
+    updatedAt: now
+  }));
+  await assertSucceeds(deleteDoc(feeRef));
+
+  const studentDb = signed("student-1");
+  await assertFails(updateDoc(doc(studentDb, "fees", "fee-student-1"), {
+    totalAmount: 1500,
+    dueAmount: 1000,
+    updatedAt: now
+  }));
+});

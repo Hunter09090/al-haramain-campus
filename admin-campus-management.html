@@ -74,6 +74,7 @@
           <label for="examStatus">প্রকাশের অবস্থা</label>
           <select id="examStatus"><option value="draft">খসড়া — শুধু Admin/অনুমোদিত শিক্ষক</option><option value="published">প্রকাশিত — শিক্ষার্থী ও সবার জন্য দৃশ্যমান</option></select>
           <button class="action-btn" id="saveExam" type="submit">পরীক্ষার সময়সূচি সংরক্ষণ</button>
+          <button class="action-btn" id="cancelExamEdit" type="button" hidden>সম্পাদনা বাতিল</button>
           <p id="examMessage" class="status-line" role="status"></p>
         </form>
         <div id="examList" class="record-list">পরীক্ষার তালিকা লোড হচ্ছে…</div>
@@ -94,6 +95,7 @@
           <label for="feeNote">বিবরণ (ঐচ্ছিক)</label>
           <input id="feeNote" maxlength="300" placeholder="যেমন: মাসিক বেতন">
           <button class="action-btn" id="saveFee" type="submit">ফি রেকর্ড সংরক্ষণ</button>
+          <button class="action-btn" id="cancelFeeEdit" type="button" hidden>সম্পাদনা বাতিল</button>
           <p id="feeMessage" class="status-line" role="status"></p>
         </form>
         <div id="feeList" class="record-list">ফি রেকর্ড লোড হচ্ছে…</div>

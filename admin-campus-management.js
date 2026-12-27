@@ -27,6 +27,8 @@ const collectionsForBackup = [
 let students = [];
 let exams = [];
 let fees = [];
+let editingFeeId = null;
+let editingFeeOriginal = null;
 
 function showMessage(id, message, error = false) {
   $(id).textContent = message;
@@ -83,22 +85,78 @@ async function loadExams() {
     return;
   }
   exams.forEach((exam) => {
-    host.append(makeRecord(
+    const row = makeRecord(
       exam.title,
       [exam.className, exam.academicYear, exam.startDate + " – " + exam.endDate, exam.status === "published" ? "প্রকাশিত" : "খসড়া"].join(" · "),
-      "মুছুন",
-      async () => {
-        if (!confirm("এই পরীক্ষার সময়সূচি মুছে ফেলতে চান?")) return;
-        try {
-          await deleteDoc(doc(db, "exams", exam.id));
-          await loadExams();
-        } catch (error) {
-          console.error(error);
-          showMessage("examMessage", "সময়সূচি মুছতে ব্যর্থ হয়েছে।", true);
-        }
+      "সম্পাদনা",
+      () => editExam(exam)
+    );
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.textContent = "মুছুন";
+    remove.addEventListener("click", async () => {
+      if (!confirm("এই পরীক্ষার সময়সূচি স্থায়ীভাবে মুছে ফেলতে চান?")) return;
+      try {
+        await deleteDoc(doc(db, "exams", exam.id));
+        if (editingExamId === exam.id) resetExamForm();
+        await loadExams();
+      } catch (error) {
+        console.error(error);
+        showMessage("examMessage", "সময়সূচি মুছতে ব্যর্থ হয়েছে।", true);
       }
-    ));
+    });
+    row.append(remove);
+    host.append(row);
   });
+}
+
+let editingExamId = null;
+function editExam(exam) {
+  editingExamId = exam.id;
+  $("examTitle").value = exam.title || "";
+  $("examClass").value = exam.className || "";
+  $("examYear").value = exam.academicYear || "";
+  $("examStart").value = exam.startDate || "";
+  $("examEnd").value = exam.endDate || "";
+  $("examSubjects").value = Array.isArray(exam.subjects) ? exam.subjects.join(", ") : "";
+  $("examStatus").value = exam.status || "draft";
+  $("saveExam").textContent = "পরিবর্তন সংরক্ষণ";
+  $("cancelExamEdit").hidden = false;
+  $("examForm").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+function resetExamForm() {
+  editingExamId = null;
+  $("examForm").reset();
+  $("saveExam").textContent = "পরীক্ষার সময়সূচি সংরক্ষণ";
+  $("cancelExamEdit").hidden = true;
+}
+
+function editFee(fee) {
+  editingFeeId = fee.id;
+  editingFeeOriginal = fee;
+  $("feeStudent").value = fee.studentUid || "";
+  $("feeStudent").disabled = true;
+  $("feeMonth").value = fee.month || "";
+  $("feeYear").value = fee.academicYear || "";
+  $("feeTotal").value = Number(fee.totalAmount || 0);
+  $("feePaid").value = Number(fee.paidAmount || 0);
+  $("feePaid").disabled = true;
+  $("feeNote").value = fee.note || "";
+  $("saveFee").textContent = "ফি রেকর্ড আপডেট";
+  $("cancelFeeEdit").hidden = false;
+  $("feeForm").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+function resetFeeForm() {
+  editingFeeId = null;
+  editingFeeOriginal = null;
+  $("feeForm").reset();
+  $("feeStudent").disabled = false;
+  $("feePaid").disabled = false;
+  $("feePaid").value = "0";
+  $("saveFee").textContent = "ফি রেকর্ড সংরক্ষণ";
+  $("cancelFeeEdit").hidden = true;
 }
 
 async function loadFees() {
@@ -161,6 +219,29 @@ async function loadFees() {
     print.type = "button"; print.textContent = "বিবরণী";
     print.addEventListener("click", () => printFeeStatement(fee));
     row.append(print);
+
+    const edit = document.createElement("button");
+    edit.type = "button";
+    edit.textContent = "সম্পাদনা";
+    edit.addEventListener("click", () => editFee(fee));
+    row.append(edit);
+
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.textContent = "রেকর্ড মুছুন";
+    remove.addEventListener("click", async () => {
+      if (!confirm("এই ফি রেকর্ড ও এর পেমেন্ট হিস্ট্রি স্থায়ীভাবে মুছে ফেলবেন?")) return;
+      try {
+        await deleteDoc(doc(db, "fees", fee.id));
+        if (editingFeeId === fee.id) resetFeeForm();
+        showMessage("feeMessage", "ফি রেকর্ড মুছে ফেলা হয়েছে।");
+        await loadFees();
+      } catch (error) {
+        console.error(error);
+        showMessage("feeMessage", "ফি রেকর্ড মুছতে ব্যর্থ হয়েছে।", true);
+      }
+    });
+    row.append(remove);
     const ledger = document.createElement("details");
     ledger.style.cssText = "flex-basis:100%;margin:0 0 10px 12px;padding:10px 12px;border:1px solid var(--campus-border);border-radius:10px;background:var(--campus-surface)";
     const summary = document.createElement("summary");
@@ -338,22 +419,25 @@ $("examForm").addEventListener("submit", async (event) => {
     showMessage("examMessage", "তারিখের সীমা এবং ১–৩০টি বিষয় সঠিকভাবে দিন।", true);
     return;
   }
+  const data = {
+    title: $("examTitle").value.trim(),
+    className: $("examClass").value.trim(),
+    academicYear: $("examYear").value.trim(),
+    startDate, endDate, subjects,
+    status: $("examStatus").value,
+    updatedAt: serverTimestamp()
+  };
   const button = $("saveExam");
   button.disabled = true;
   try {
-    await addDoc(collection(db, "exams"), {
-      title: $("examTitle").value.trim(),
-      className: $("examClass").value.trim(),
-      academicYear: $("examYear").value.trim(),
-      startDate,
-      endDate,
-      subjects,
-      status: $("examStatus").value,
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp()
-    });
-    $("examForm").reset();
-    showMessage("examMessage", "পরীক্ষার সময়সূচি সংরক্ষণ হয়েছে।");
+    if (editingExamId) {
+      await updateDoc(doc(db, "exams", editingExamId), data);
+      showMessage("examMessage", "পরীক্ষার সময়সূচি আপডেট হয়েছে।");
+    } else {
+      await addDoc(collection(db, "exams"), { ...data, createdAt: serverTimestamp() });
+      showMessage("examMessage", "পরীক্ষার সময়সূচি সংরক্ষণ হয়েছে।");
+    }
+    resetExamForm();
     await loadExams();
   } catch (error) {
     console.error("Exam schedule save failed:", error);
@@ -362,25 +446,26 @@ $("examForm").addEventListener("submit", async (event) => {
     button.disabled = false;
   }
 });
+$("cancelExamEdit").addEventListener("click", resetExamForm);
 
 $("feeForm").addEventListener("submit", async (event) => {
   event.preventDefault();
-  const student = students.find((item) => item.uid === $("feeStudent").value);
+  const student = editingFeeOriginal || students.find((item) => item.uid === $("feeStudent").value);
   const totalAmount = Number($("feeTotal").value);
-  const paidAmount = Number($("feePaid").value);
-  if (!student || !Number.isInteger(totalAmount) || !Number.isInteger(paidAmount) || totalAmount < 0 || paidAmount < 0 || paidAmount > totalAmount) {
-    showMessage("feeMessage", "শিক্ষার্থী ও টাকার পরিমাণ সঠিকভাবে নির্বাচন করুন।", true);
+  const paidAmount = editingFeeOriginal ? Number(editingFeeOriginal.paidAmount || 0) : Number($("feePaid").value);
+  if (!student || !Number.isInteger(totalAmount) || !Number.isInteger(paidAmount) || totalAmount < paidAmount || paidAmount < 0) {
+    showMessage("feeMessage", "শিক্ষার্থী ও টাকার পরিমাণ সঠিকভাবে দিন। মোট ফি পূর্বে জমা টাকার কম হতে পারবে না।", true);
     return;
   }
   const button = $("saveFee");
   button.disabled = true;
   try {
     const dueAmount = totalAmount - paidAmount;
-    await addDoc(collection(db, "fees"), {
-      studentUid: student.uid,
-      studentName: student.name || "",
-      className: student.className || "",
-      roll: String(student.roll || ""),
+    const data = {
+      studentUid: editingFeeOriginal?.studentUid || student.uid,
+      studentName: editingFeeOriginal?.studentName || student.name || "",
+      className: editingFeeOriginal?.className || student.className || "",
+      roll: String(editingFeeOriginal?.roll || student.roll || ""),
       month: $("feeMonth").value.trim(),
       academicYear: $("feeYear").value.trim(),
       totalAmount,
@@ -388,11 +473,20 @@ $("feeForm").addEventListener("submit", async (event) => {
       dueAmount,
       status: dueAmount === 0 ? "paid" : paidAmount > 0 ? "partial" : "due",
       note: $("feeNote").value.trim(),
-      createdAt: serverTimestamp(),
       updatedAt: serverTimestamp()
-    });
-    $("feeForm").reset();
-    showMessage("feeMessage", "ফি রেকর্ড সংরক্ষণ হয়েছে।");
+    };
+    if (!data.month || !data.academicYear) {
+      showMessage("feeMessage", "মাস/খাত ও শিক্ষাবর্ষ পূরণ করুন।", true);
+      return;
+    }
+    if (editingFeeId) {
+      await updateDoc(doc(db, "fees", editingFeeId), data);
+      showMessage("feeMessage", "ফি রেকর্ড আপডেট হয়েছে। পূর্বের পেমেন্ট হিস্ট্রি অক্ষত আছে।");
+    } else {
+      await addDoc(collection(db, "fees"), { ...data, createdAt: serverTimestamp() });
+      showMessage("feeMessage", "ফি রেকর্ড সংরক্ষণ হয়েছে।");
+    }
+    resetFeeForm();
     await loadFees();
   } catch (error) {
     console.error("Fee record save failed:", error);
@@ -401,6 +495,7 @@ $("feeForm").addEventListener("submit", async (event) => {
     button.disabled = false;
   }
 });
+$("cancelFeeEdit").addEventListener("click", resetFeeForm);
 
 $("refreshReports").addEventListener("click", () => {
   loadReports().then(() => showMessage("reportMessage", "রিপোর্ট আপডেট হয়েছে."))
@@ -426,7 +521,7 @@ onAuthStateChanged(auth, async (user) => {
       throw new Error("Verified Email/Password sign-in required");
     }
     const admin = await getDoc(doc(db, "admins", user.uid));
-    if (!admin.exists() || admin.data().role !== "admin" || String(admin.data().status).toLowerCase() !== "active") {
+    if (!admin.exists() || admin.data().role !== "admin" || String(admin.data().status).toLowerCase() !== "active" || admin.data().email !== user.email) {
       throw new Error("Active Admin role required");
     }
     $("adminMeta").textContent = (admin.data().name || user.email) + " · Admin access verified";
