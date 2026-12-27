@@ -161,6 +161,7 @@ onAuthStateChanged(auth,async user=>{
    document.getElementById("welcomeName").textContent="Admin — শিক্ষার্থী পোর্টালের প্রিভিউ।";
    document.getElementById("adminShortcut").hidden=false;
    document.getElementById("adminPortalSwitcher").hidden=false;
+   document.getElementById("adminControlPanel").hidden=false;
    document.getElementById("studentProfile").hidden=true;
    document.getElementById("studentAcademicSnapshot").hidden=true;
    return;
@@ -174,6 +175,7 @@ onAuthStateChanged(auth,async user=>{
    document.getElementById("welcomeName").textContent="Admin — শিক্ষার্থী পোর্টালের প্রিভিউ।";
    document.getElementById("adminShortcut").hidden=false;
    document.getElementById("adminPortalSwitcher").hidden=false;
+   document.getElementById("adminControlPanel").hidden=false;
    return;
   }
   const studentSnap=await getDoc(doc(db,"students",user.uid));
