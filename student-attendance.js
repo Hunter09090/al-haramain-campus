@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
-import { getFirestore, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+import { getFirestore, collection, query, where, getDocs, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
 const config = {
   apiKey: "AIzaSyDYKfabHaqiUrX7__NT-M1IwOREXl9XIBA",
@@ -32,17 +32,26 @@ onAuthStateChanged(auth, async (user) => {
   }
 
   try {
-    if (!user.emailVerified || !user.providerData.some((item) => item.providerId === "password")) {
+    if (!user.emailVerified || !user.providerData.some((item) => ["password", "google.com"].includes(item.providerId))) {
       throw new Error("UNVERIFIED");
     }
 
     const host = $("attendanceRecords");
     host.replaceChildren();
 
+    const adminSnap = await getDoc(doc(db, "admins", user.uid));
+    const adminMode = adminSnap.exists()
+      && adminSnap.data().role === "admin"
+      && String(adminSnap.data().status || "").toLowerCase() === "active";
     const [quarterly, daily] = await Promise.all([
-      getDocs(query(collection(db, "quarterlyAttendance"), where("kind", "==", "student"), where("personId", "==", user.uid))),
-      getDocs(query(collection(db, "attendance"), where("studentUid", "==", user.uid)))
+      adminMode
+        ? getDocs(collection(db, "quarterlyAttendance"))
+        : getDocs(query(collection(db, "quarterlyAttendance"), where("kind", "==", "student"), where("personId", "==", user.uid))),
+      adminMode
+        ? getDocs(collection(db, "attendance"))
+        : getDocs(query(collection(db, "attendance"), where("studentUid", "==", user.uid)))
     ]);
+    if (adminMode) $("attendanceStatus").textContent = "Admin Workspace · সব শিক্ষার্থীর উপস্থিতি রেকর্ড";
 
     const quarterRows = quarterly.docs.map((item) => item.data())
       .sort((a, b) => b.year - a.year || b.quarter - a.quarter);

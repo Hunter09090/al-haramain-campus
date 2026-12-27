@@ -23,7 +23,11 @@ if(!read("stats.js").includes("departmentCount: 5")||!read("stats.js").includes(
 if(!read("script.js").includes('.stat-card[data-count] .counter[data-stat]'))failures.push("Statistics counter must animate the inner counter span");
 if((portal.match(/class="gateway-card"/g)||[]).length!==3)failures.push("Campus Portal must contain exactly three login cards");
 if(!/href="portal-login[.]html(?:[?][^"]*)?"/.test(portal))failures.push("Campus Portal is missing the unified login route");
-if(!read("portal-login.js").includes("signInWithPopup")||!read("portal-login.js").includes("GoogleAuthProvider"))failures.push("Student Google sign-in is missing from unified login");
+if(!read("portal-login.js").includes("signInWithPopup")||!read("portal-login.js").includes("GoogleAuthProvider")||!read("portal-login.js").includes("isActiveGuardian")||!read("portal-login.js").includes("GOOGLE_ROLE_NOT_APPROVED"))failures.push("Student/Guardian Google sign-in or role verification is missing");
+if(!read("portal-login.js").includes("teacher-dashboard.html?adminPreview=1")||!read("portal-login.js").includes("guardian-portal.html?adminPreview=1"))failures.push("Admin role-based workspace routing is incomplete");
+if(!read("teacher-academics.js").includes("const isAdmin")||!read("teacher-academics.js").includes("সব শ্রেণির উপস্থিতি"))failures.push("Admin full-class academic desk access is missing");
+if(read("teacher-academics.js").includes("retired Firestore academic module")||read("teacher-academics.js").includes("Apps Script সংযোগ চালু হলে"))failures.push("Teacher academic controls are still globally disabled");
+if(!read("guardian-portal.js").includes("loadGuardianChildren(user, true)")||!read("guardian-portal.js").includes("google.com"))failures.push("Guardian Google login or Admin guardian overview is missing");
 if(!read("student-login.html").includes("portal=student")||!read("teacher-login.html").includes("portal=teacher"))failures.push("Portal-specific login selection is missing");
 if(!exists("portal-login.html")||!exists("portal-login.js"))failures.push("Unified role-based login assets are missing");
 if(portal.includes("guardian-login.html"))failures.push("Guardian must not have a separate login route");

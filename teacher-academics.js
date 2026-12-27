@@ -121,50 +121,64 @@ async function loadStudents(className, updateAttendance = true, updateResults = 
 
 onAuthStateChanged(auth, async (user) => {
   if (!user) {
-    location.replace("portal-login.html");
+    location.replace("portal-login.html?portal=teacher");
     return;
   }
 
   try {
     if (!user.emailVerified || !user.providerData.some((item) => item.providerId === "password")) {
-      throw new Error("UNVERIFIED");
+      throw new Error("EMAIL_PASSWORD_ONLY");
     }
 
-    const snapshot = await getDoc(doc(db, "teacherAccounts", user.uid));
-    if (!snapshot.exists()) throw new Error("NO_ROLE");
+    const adminSnap = await getDoc(doc(db, "admins", user.uid));
+    const isAdmin = adminSnap.exists()
+      && adminSnap.data().role === "admin"
+      && String(adminSnap.data().status || "").toLowerCase() === "active";
 
-    teacher = snapshot.data();
-    if (
-      String(teacher.status || "").toLowerCase() !== "active" ||
-      !Array.isArray(teacher.allowedClasses) ||
-      !teacher.allowedClasses.length
-    ) {
-      throw new Error("NO_CLASSES");
+    if (isAdmin) {
+      // Admin has full academic-desk access across every active class.
+      const students = await getDocs(collection(db, "students"));
+      const classes = [...new Set(students.docs
+        .map((item) => String(item.data().className || "").trim())
+        .filter(Boolean))].sort((a, b) => a.localeCompare(b, "bn"));
+      teacher = { name: "Admin", allowedClasses: classes, subjects: [] };
+      $("teacherMeta").textContent = "Admin Workspace · সব শ্রেণির উপস্থিতি ও ফলাফল পরিচালনার অনুমতি সক্রিয়।";
+    } else {
+      const snapshot = await getDoc(doc(db, "teacherAccounts", user.uid));
+      if (!snapshot.exists()) throw new Error("NO_ROLE");
+      teacher = snapshot.data();
+      if (
+        String(teacher.status || "").toLowerCase() !== "active" ||
+        String(teacher.email || "").trim().toLowerCase() !== String(user.email || "").trim().toLowerCase() ||
+        !Array.isArray(teacher.allowedClasses) ||
+        !teacher.allowedClasses.length
+      ) {
+        throw new Error("NO_CLASSES");
+      }
+      $("teacherMeta").textContent =
+        (teacher.name || user.email) + " · অনুমোদিত শ্রেণি: " + teacher.allowedClasses.join(", ");
     }
 
-    $("teacherMeta").textContent =
-      (teacher.name || user.email) + " · অনুমোদিত শ্রেণি: " + teacher.allowedClasses.join(", ");
-
-    // Attendance and results are intentionally reserved for the Google Sheets + Apps Script workflow.
-    // Keep the teacher signed in, but prevent writes to the retired Firestore academic module.
-    ["attendanceClass","resultClass","attendanceDate","attendanceStudents","resultStudent","examType","resultSubject","resultValue","saveAttendance","saveResult"]
+    if (!teacher.allowedClasses.length) throw new Error("NO_CLASSES");
+    fillClasses();
+    $("attendanceDate").value = localDateValue();
+    await loadStudents(teacher.allowedClasses[0], true, true);
+    showMessage("attendanceMessage", "শ্রেণি ও শিক্ষার্থী তালিকা প্রস্তুত।");
+    showMessage("resultMessage", "ফলাফল এন্ট্রির জন্য শ্রেণি ও শিক্ষার্থী নির্বাচন করুন।");
+  } catch (error) {
+    console.error("Academic desk access failed:", error);
+    $("teacherMeta").textContent = error.message === "NO_ROLE"
+      ? "এই অ্যাকাউন্টে Teacher অনুমতি পাওয়া যায়নি। Admin-এর সঙ্গে যোগাযোগ করুন।"
+      : error.message === "NO_CLASSES"
+        ? "এই অ্যাকাউন্টে এখনো কোনো শ্রেণি বরাদ্দ বা সক্রিয় শিক্ষার্থী পাওয়া যায়নি।"
+        : error.message === "EMAIL_PASSWORD_ONLY"
+          ? "Teacher ও Admin একাডেমিক ডেস্কে শুধু Email/Password ব্যবহার করতে পারবেন।"
+          : "তথ্য যাচাই বা লোড করা যায়নি। Firebase Rules ও সংযোগ পরীক্ষা করুন।";
+    ["attendanceClass", "resultClass", "attendanceDate", "attendanceStudents", "resultStudent", "examType", "resultSubject", "resultValue", "saveAttendance", "saveResult"]
       .forEach((id) => {
         const element = $(id);
         if (element) element.disabled = true;
       });
-    showMessage("attendanceMessage", "উপস্থিতি Google Sheets থেকে পরিচালিত হবে। Apps Script সংযোগ চালু হলে এই অংশ সক্রিয় হবে।");
-    showMessage("resultMessage", "ফলাফল Google Sheets থেকে পরিচালিত হবে। Apps Script সংযোগ চালু হলে এই অংশ সক্রিয় হবে।");
-  } catch (error) {
-    console.error("Teacher academic access failed:", error);
-    $("teacherMeta").textContent = error.message === "NO_ROLE"
-      ? "এই অ্যাকাউন্টে Teacher অনুমতি পাওয়া যায়নি। লগইন সেশন চালু আছে; Admin-এর সঙ্গে যোগাযোগ করুন।"
-      : error.message === "NO_CLASSES"
-        ? "এই শিক্ষক অ্যাকাউন্টে এখনো কোনো শ্রেণি বরাদ্দ করা হয়নি। লগইন সেশন চালু আছে।"
-        : "Teacher তথ্য যাচাই বা লোড করা যায়নি। লগইন সেশন চালু আছে; কিছুক্ষণ পর আবার চেষ্টা করুন।";
-    ["attendanceClass","resultClass","saveAttendance","saveResult"].forEach((id) => {
-      const element = $(id);
-      if (element) element.disabled = true;
-    });
   }
 });
 

@@ -98,12 +98,12 @@ Read [FIREBASE_AUTH_DEPLOYMENT_GUIDE.md](FIREBASE_AUTH_DEPLOYMENT_GUIDE.md) for 
 
 ## Role-based authentication
 
-- Unified entry: `portal-login.html` — one Email/Password login for Admin, Teacher, Student and Parent; the app resolves the verified active role and routes to the matching portal.
-- Admin: active `admins/{uid}` document; the Admin workspace includes verified read-only previews for Teacher, Student and Parent portals.
+- Unified entry: `portal-login.html` — one role-aware login flow; Admin and Teacher use Email/Password, while Student and Guardian can use Email/Password or Google; the active UID-linked role selects the destination.
+- Admin: the designated active `admins/{uid}` account uses Email/Password and can open all role workspaces; Admin academic and attendance/result views include all classes and students.
 - Teacher: active `teacherAccounts/{uid}` document with matching email and assigned classes.
 - Student: active `students/{uid}` document. Parent: one or more active `guardianLinks` records linked to the verified guardian UID.
 - Legacy `teacher-login.html` and `student-login.html` URLs redirect to the unified login page. Admin bootstrap remains available in `admin.html` for the fixed first Admin UID.
-- Google Login is not offered for campus roles. No Cloud Functions are required for role provisioning.
+- Google Login is enabled only for approved Student and Guardian roles. Teacher and Admin remain Email/Password only. No Cloud Functions are required for role provisioning.
 - Follow [Firebase role access setup](FIREBASE_AUTH_DEPLOYMENT_GUIDE.md) to create the role documents and publish the reviewed Firestore Rules. GitHub Pages does not deploy Firebase Rules or create Firebase Authentication accounts.
 
 ## Full Digital Campus Management scope

@@ -55,24 +55,27 @@ function printGuardianFeeReceipt(fee, payment) {
   window.print();
 }
 
-async function loadGuardianChildren(user) {
+async function loadGuardianChildren(user, adminMode = false) {
   const host = $("children");
   host.replaceChildren();
 
-  const links = await getDocs(query(
-    collection(db, "guardianLinks"),
-    where("guardianUid", "==", user.uid),
-    where("status", "==", "active")
-  ));
+  const links = adminMode
+    ? await getDocs(collection(db, "guardianLinks"))
+    : await getDocs(query(
+      collection(db, "guardianLinks"),
+      where("guardianUid", "==", user.uid),
+      where("status", "==", "active")
+    ));
+  const activeLinks = links.docs.filter((item) => String(item.data().status || "").toLowerCase() === "active");
 
-  if (links.empty) {
+  if (!activeLinks.length) {
     $("familyStatus").textContent = "এই অ্যাকাউন্টের সঙ্গে কোনো শিক্ষার্থী এখনো সংযুক্ত করা হয়নি। মাদ্রাসা অফিসের সঙ্গে যোগাযোগ করুন।";
     return;
   }
 
-  $("familyStatus").textContent = links.size + " জন শিক্ষার্থীর তথ্য পাওয়া গেছে।";
+  $("familyStatus").textContent = activeLinks.length + " জন শিক্ষার্থীর তথ্য পাওয়া গেছে।";
 
-  for (const link of links.docs) {
+  for (const link of activeLinks) {
     const child = link.data();
     const card = document.createElement("section");
     card.className = "child-card";
@@ -187,13 +190,13 @@ async function loadGuardianChildren(user) {
 
 onAuthStateChanged(auth, async (user) => {
   if (!user) {
-    location.replace("portal-login.html");
+    location.replace("portal-login.html?portal=parent");
     return;
   }
 
-  if (!user.emailVerified || !user.providerData.some((item) => item.providerId === "password")) {
+  if (!user.emailVerified || !user.providerData.some((item) => ["password", "google.com"].includes(item.providerId))) {
     await signOut(auth);
-    location.replace("portal-login.html?access=verification");
+    location.replace("portal-login.html?portal=parent&access=verification");
     return;
   }
 
@@ -203,9 +206,9 @@ onAuthStateChanged(auth, async (user) => {
       if (!admin.exists() || admin.data().role !== "admin" || String(admin.data().status).toLowerCase() !== "active") {
         throw new Error("Admin preview not permitted");
       }
-      $("familyStatus").textContent = "Admin Preview: Parent Portal-এর কাঠামো দেখা যাচ্ছে। কোনো অভিভাবক বা শিক্ষার্থীর ব্যক্তিগত তথ্য এই Preview-তে দেখানো হবে না।";
-      $("children").replaceChildren();
+      $("familyStatus").textContent = "Admin Workspace · সব সক্রিয় Guardian Link ও সংশ্লিষ্ট শিক্ষার্থীর তথ্য।";
       $("adminPortalSwitcher").hidden = false;
+      await loadGuardianChildren(user, true);
       return;
     } catch (error) {
       console.error(error);

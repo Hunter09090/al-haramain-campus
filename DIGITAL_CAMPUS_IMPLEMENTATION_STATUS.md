@@ -74,3 +74,23 @@ This document tracks the full requested scope. All work in this branch is a draf
 - Added a shared, lightweight motion layer to the professional design system used across the standalone pages: subtle page entrance, hero image drift, hover lift, image zoom, and progressive scroll-linked reveals.
 - Scroll-linked animation is progressive enhancement; browsers without support keep content visible. Reduced-motion preferences disable nonessential motion.
 - Remaining release gates: real Drive-file image tests, authenticated Admin/Teacher/Student/Guardian workflow tests, Firestore Rules emulator/permission tests, and responsive/PWA checks on physical devices. These require browser/device and Firebase project access and are not represented as completed here.
+
+
+## Role-based login and Admin workspace correction (27 December 2026)
+
+- Unified login now respects the requested portal instead of allowing an unrelated role to redirect the user to Admin.
+- The designated active Admin UID uses Email/Password and can open Admin, Teacher, Student and Guardian workspaces. Admin access is verified from the active `admins/{uid}` document, never by Gmail domain or email text alone.
+- Teacher access is Email/Password only and requires an active `teacherAccounts/{uid}` record whose email matches the signed-in account.
+- Student and Guardian access supports Email/Password and Google. Google access requires an active student record or an active guardian link for the authenticated UID; unapproved Google accounts are signed out instead of receiving a public student workspace.
+- Legacy Teacher and Student login URLs continue to route to the unified role-aware login.
+- Restored the Teacher academic desk: active teachers load their assigned classes; Admin loads all active classes and can save attendance/comments and results using existing Admin-authorized Firestore Rules.
+- Admin can review all guardian-linked children, all attendance records and all student results from the corresponding workspaces.
+- Service worker cache advanced to v31.
+
+### External Firebase release checks still required
+
+- Enable Google as an Authentication provider in Firebase Console and add the GitHub Pages domain to Authorized domains.
+- Confirm the designated Admin Auth UID is the intended account and has an active `admins/{uid}` role.
+- Ensure every Teacher has an active `teacherAccounts/{uid}` document with the same email as Firebase Authentication and assigned classes.
+- Link each Student UID in `students/{uid}`; link each Guardian's Google/Email Auth UID through an active `guardianLinks` record.
+- Test real Admin, Teacher, Student and Guardian accounts. GitHub Actions can validate source and architecture, but cannot sign into the private Firebase project or deploy Firebase Console settings.
