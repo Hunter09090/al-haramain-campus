@@ -267,7 +267,15 @@ $("logoutBtn").addEventListener("click", async () => {
 
 onAuthStateChanged(auth, async (user) => {
   if (!user) {
-    window.location.replace("admin.html");
+    // Do not create an automatic login/redirect loop. Keep the reason visible.
+    setControlsEnabled(false);
+    showMessage("Admin লগইন সেশন পাওয়া যায়নি। একই ব্রাউজারে Admin Login করে আবার এই পৃষ্ঠায় আসুন।", true);
+    departmentList.replaceChildren();
+    const loginLink = document.createElement("a");
+    loginLink.href = "admin.html";
+    loginLink.textContent = "Admin Login-এ যান";
+    loginLink.className = "back-btn";
+    departmentList.append(loginLink);
     return;
   }
 
