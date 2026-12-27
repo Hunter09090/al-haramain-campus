@@ -206,6 +206,48 @@ test("Unknown collections remain denied and public content remains readable", as
   await assertSucceeds(getDoc(doc(anonymous, "notices", "notice-1")));
 });
 
+test("Existing Admin can repair only their own legacy email and missing active status", async () => {
+  await env.withSecurityRulesDisabled(async context => {
+    await setDoc(doc(context.firestore(), "admins", "legacy-admin"), {
+      uid: "legacy-admin", email: "old-address@example.test", role: "admin"
+    });
+    await setDoc(doc(context.firestore(), "admins", "inactive-admin"), {
+      uid: "inactive-admin", email: "inactive-admin@example.test", role: "admin", status: "inactive"
+    });
+  });
+
+  const legacy = env.authenticatedContext("legacy-admin", {
+    email: "verified-admin@example.test",
+    email_verified: true,
+    firebase: { sign_in_provider: "password" }
+  }).firestore();
+
+  await assertSucceeds(updateDoc(doc(legacy, "admins", "legacy-admin"), {
+    email: "verified-admin@example.test",
+    status: "active"
+  }));
+  await assertSucceeds(getDoc(doc(legacy, "admins", "legacy-admin")));
+
+  await assertFails(updateDoc(doc(legacy, "admins", "admin-1"), {
+    email: "verified-admin@example.test",
+    status: "active"
+  }));
+  await assertFails(updateDoc(doc(legacy, "admins", "legacy-admin"), {
+    email: "attacker@example.test",
+    status: "active"
+  }));
+
+  const inactive = env.authenticatedContext("inactive-admin", {
+    email: "inactive-admin@example.test",
+    email_verified: true,
+    firebase: { sign_in_provider: "password" }
+  }).firestore();
+  await assertFails(updateDoc(doc(inactive, "admins", "inactive-admin"), {
+    email: "inactive-admin@example.test",
+    status: "active"
+  }));
+});
+
 test("Only the designated verified password UID can bootstrap the first Admin role", async () => {
   const ownerUid = "3ZlMh6d0ImRhKyZ7tQeZXo6h2jj1";
   const owner = env.authenticatedContext(ownerUid, {
