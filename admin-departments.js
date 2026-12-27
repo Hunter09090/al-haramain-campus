@@ -4,7 +4,8 @@ import {
   doc, getDoc, writeBatch, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 import {
-  getAuth, onAuthStateChanged, signOut
+  getAuth, onAuthStateChanged, signOut, signInWithEmailAndPassword,
+  setPersistence, browserLocalPersistence
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 
 const firebaseConfig = {
@@ -40,10 +41,19 @@ const formTitle = $("formTitle");
 const formMessage = $("formMessage");
 const departmentList = $("departmentList");
 const departmentTotal = $("departmentTotal");
+const authPanel = $("departmentAuthPanel");
+const loginForm = $("departmentLoginForm");
+const loginMessage = $("departmentLoginMessage");
 
 let editingId = null;
 let editingData = null;
 let departments = [];
+
+// Explicitly use the same origin-wide local persistence as the Admin dashboard.
+const persistenceReady = setPersistence(auth, browserLocalPersistence).catch((error) => {
+  console.warn("Could not set local Admin auth persistence:", error);
+  return error;
+});
 
 function showMessage(message, error = false) {
   formMessage.textContent = message;
@@ -259,6 +269,35 @@ form.addEventListener("submit", async (event) => {
   }
 });
 
+loginForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const button = loginForm.querySelector('button[type="submit"]');
+  button.disabled = true;
+  loginMessage.textContent = "Admin অ্যাকাউন্ট যাচাই হচ্ছে…";
+  loginMessage.className = "message success";
+  try {
+    await setPersistence(auth, browserLocalPersistence);
+    const credential = await signInWithEmailAndPassword(
+      auth,
+      $("departmentLoginEmail").value.trim(),
+      $("departmentLoginPassword").value
+    );
+    if (!credential.user.emailVerified ||
+        !credential.user.providerData.some((provider) => provider.providerId === "password")) {
+      await signOut(auth);
+      throw new Error("যাচাইকৃত Email/Password Admin অ্যাকাউন্ট ব্যবহার করুন।");
+    }
+    loginMessage.textContent = "Login সফল। Admin অনুমতি যাচাই করে সম্পাদনা চালু করা হচ্ছে…";
+    loginMessage.className = "message success";
+  } catch (error) {
+    console.error("Department-page Admin login failed:", error);
+    loginMessage.textContent = error.message || "Login সম্পন্ন হয়নি। ইমেইল ও পাসওয়ার্ড পরীক্ষা করুন।";
+    loginMessage.className = "message error";
+  } finally {
+    button.disabled = false;
+  }
+});
+
 cancelBtn.addEventListener("click", resetForm);
 $("logoutBtn").addEventListener("click", async () => {
   await signOut(auth);
@@ -266,10 +305,12 @@ $("logoutBtn").addEventListener("click", async () => {
 });
 
 onAuthStateChanged(auth, async (user) => {
+  await persistenceReady;
   if (!user) {
-    // Do not create an automatic login/redirect loop. Keep the reason visible.
+    // Keep the page usable: authenticate here if the browser did not restore the dashboard session.
     setControlsEnabled(false);
-    showMessage("Admin লগইন সেশন পাওয়া যায়নি। একই ব্রাউজারে Admin Login করে আবার এই পৃষ্ঠায় আসুন।", true);
+    authPanel.hidden = false;
+    showMessage("Admin সেশন পাওয়া যায়নি। নিচে একই অনুমোদিত Admin Email ও Password দিয়ে প্রবেশ করুন।", true);
     departmentList.replaceChildren();
     const loginLink = document.createElement("a");
     loginLink.href = "admin.html";
@@ -279,6 +320,8 @@ onAuthStateChanged(auth, async (user) => {
     return;
   }
 
+  authPanel.hidden = true;
+  setControlsEnabled(false);
   try {
     const hasPasswordProvider = user.providerData.some((provider) => provider.providerId === "password");
     if (!user.emailVerified || !hasPasswordProvider) {
@@ -309,12 +352,14 @@ onAuthStateChanged(auth, async (user) => {
     }
 
     setControlsEnabled(true);
+    authPanel.hidden = true;
     const seeded = await seedCurrentWebsiteDepartments();
     if (seeded) showMessage("বর্তমান ওয়েবসাইটের ৪টি বিভাগ Firestore-এ যোগ করা হয়েছে। এখন এগুলো সম্পাদনা ও প্রকাশ নিয়ন্ত্রণ করতে পারবেন।");
     await loadDepartments();
   } catch (error) {
     console.error("Admin department access check failed:", error);
     setControlsEnabled(false);
+    authPanel.hidden = false;
     showMessage(error.message || "Admin অনুমতি যাচাই করা যায়নি।", true);
     departmentList.textContent = "এই পৃষ্ঠায় প্রবেশের জন্য সক্রিয়, যাচাইকৃত Admin Email/Password অ্যাকাউন্ট প্রয়োজন।";
   }
