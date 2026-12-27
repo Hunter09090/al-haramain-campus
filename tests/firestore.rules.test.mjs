@@ -203,7 +203,7 @@ test("Admin can append incremental fee payment history", async () => {
 test("Unknown collections remain denied and public content remains readable", async () => {
   const anonymous = env.unauthenticatedContext().firestore();
   await assertFails(getDoc(doc(anonymous, "futurePrivateCollection", "record-1")));
-  await assertSucceeds(getDoc(doc(anonymous, "notices", "notice-1")).catch(() => Promise.reject(new Error("missing fixture"))).catch(() => Promise.resolve()));
+  await assertSucceeds(getDoc(doc(anonymous, "notices", "notice-1")));
 });
 
 test("Only the designated verified password UID can bootstrap the first Admin role", async () => {
