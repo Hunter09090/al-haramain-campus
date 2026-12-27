@@ -45,6 +45,10 @@ The professional information architecture and shared visual foundation are docum
 - The merge does **not** deploy Firestore Rules or change Firebase data. Teacher-specific role mapping, complete bilingual content, live Firebase end-to-end tests and full visual/device regression testing remain outstanding.
 - Do not treat the remaining items as completed merely because the website structure is now published.
 
+## Firestore Security Rules
+
+The complete role-based ruleset is maintained in [`firestore.rules`](./firestore.rules). See [`FIRESTORE_RULES_DEPLOYMENT.md`](./FIRESTORE_RULES_DEPLOYMENT.md) for the role matrix, Emulator test commands, safe deployment procedure and rules-maintenance policy. Firestore Rules must be deployed separately to Firebase; GitHub Pages deployment does not publish them.
+
 ## Firebase security — free tier
 
 This project intentionally uses Firebase Authentication and Cloud Firestore only. No Cloud Functions, paid backend, or Blaze billing plan is required.
