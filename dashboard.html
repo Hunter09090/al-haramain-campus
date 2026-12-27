@@ -36,7 +36,18 @@
       <p id="welcomeName">আপনার ডিজিটাল ক্যাম্পাসে স্বাগতম।</p><div id="studentProfile" class="portal-profile" hidden></div>
     </section>
 
-    <section id="studentDigitalId" class="digital-id-section" hidden>
+    <section id="adminControlPanel" class="portal-profile" hidden aria-label="Admin management shortcuts">
+      <h2>Admin Control Workspace</h2>
+      <p>এখান থেকে সব পোর্টালের অনুমতি, শিক্ষার্থী-শিক্ষক, Guardian সংযোগ, উপস্থিতি, ফলাফল, ফি ও পরীক্ষা পরিচালনা করুন।</p>
+      <div class="portal-grid">
+        <a class="portal-card" href="admin-users.html"><span>👥</span><h2>অ্যাকাউন্ট ও Role CRUD</h2><p>Admin, Teacher ও Student অনুমতি তৈরি, সম্পাদনা ও বাতিল।</p></a>
+        <a class="portal-card" href="admin-campus-operations.html"><span>🔗</span><h2>Guardian ও Attendance</h2><p>Guardian UID সংযোগ, বাতিল ও উপস্থিতি পর্যালোচনা।</p></a>
+        <a class="portal-card" href="admin-campus-management.html"><span>📚</span><h2>ফি ও পরীক্ষা</h2><p>ফি, পেমেন্ট, পরীক্ষার সময়সূচি ও রিপোর্ট পরিচালনা।</p></a>
+        <a class="portal-card" href="teacher-academics.html"><span>📝</span><h2>Academic Desk</h2><p>সব শ্রেণির উপস্থিতি ও ফলাফল পরিচালনা।</p></a>
+        <a class="portal-card" href="admin-site-settings.html"><span>⚙️</span><h2>সাইট সেটিংস</h2><p>প্রতিষ্ঠানের প্রকাশিত তথ্য ও সেটিংস সম্পাদনা।</p></a>
+      </div>
+    </section>
+        <section id="studentDigitalId" class="digital-id-section" hidden>
       <div class="digital-id-heading"><div><span>STUDENT IDENTITY</span><h2>আমার ডিজিটাল আইডি কার্ড</h2></div><button type="button" onclick="window.print()">প্রিন্ট / PDF</button></div>
       <article class="digital-id-card">
         <header class="digital-id-top"><span class="digital-id-emblem">🕌</span><div><strong>আল-হারামাইন মডেল মাদ্রাসা</strong><small>AL-HARAMAIN MODEL MADRASA</small><b>শিক্ষার্থী পরিচয়পত্র</b></div></header>
