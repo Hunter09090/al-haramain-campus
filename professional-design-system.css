@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap");
 /* Al-Haramain Professional Design System — shared visual foundation */
 :root{
   --campus-brand:#0b4938;--campus-brand-strong:#07382c;--campus-brand-soft:#e8f2ed;
@@ -206,4 +207,275 @@ body.bg-emerald-900 button{border-radius:12px!important;background:var(--campus-
   .gallery-item:hover img, .teacher-card:hover img, .achievement-card:hover img {
     transform: none !important;
   }
+}
+
+
+/* =========================================================
+   PREMIUM CAMPUS VISUAL SYSTEM — 2026
+   Visual-only refinement. Existing content and interactions remain unchanged.
+========================================================= */
+:root {
+  --campus-brand: #103f33;
+  --campus-brand-strong: #092f27;
+  --campus-brand-soft: #eaf2ed;
+  --campus-accent: #c7a66a;
+  --campus-accent-soft: #f7f1e5;
+  --campus-ink: #172a23;
+  --campus-muted: #6d7b74;
+  --campus-page: #f5f7f4;
+  --campus-surface: #ffffff;
+  --campus-border: #e4e9e3;
+  --campus-danger: #a33b37;
+  --campus-radius: 22px;
+  --campus-shadow: 0 12px 36px rgba(16, 48, 37, .065);
+  --campus-shadow-hover: 0 22px 54px rgba(16, 48, 37, .12);
+  --campus-content: 1240px;
+  --campus-font: "Hind Siliguri", "Noto Sans Bengali", system-ui, sans-serif;
+}
+
+html { scroll-padding-top: 104px; }
+body {
+  background:
+    radial-gradient(ellipse at 8% 0%, rgba(199,166,106,.075), transparent 28rem),
+    var(--campus-page);
+  color: var(--campus-ink);
+  font-family: var(--campus-font);
+  letter-spacing: -.008em;
+  line-height: 1.72;
+}
+h1, h2, h3, h4, p { text-wrap: pretty; }
+h1, h2, h3 { color: var(--campus-brand-strong); letter-spacing: -.025em; }
+h1 { line-height: 1.2; }
+h2 { line-height: 1.3; }
+p { color: var(--campus-muted); }
+.container, .dashboard-main, .portal-main {
+  width: min(var(--campus-content), calc(100% - 48px));
+  margin-inline: auto;
+}
+section[id] { scroll-margin-top: 108px; }
+
+/* Refined shared navigation */
+.site-header, .portal-header, .admin-header, .topbar {
+  background: rgba(255,255,255,.91) !important;
+  border-bottom: 1px solid rgba(20,64,49,.09) !important;
+  box-shadow: 0 8px 28px rgba(17,49,37,.055) !important;
+  backdrop-filter: blur(20px) saturate(145%);
+  -webkit-backdrop-filter: blur(20px) saturate(145%);
+}
+.site-header { z-index: 1000; }
+.header-inner { min-height: 88px; }
+.brand-logo {
+  border-radius: 18px !important;
+  box-shadow: 0 8px 24px rgba(16,63,51,.12) !important;
+}
+.brand-text strong { font-weight: 700; letter-spacing: -.02em; }
+.main-nav .nav-link {
+  border-radius: 999px;
+  padding: 10px 14px;
+  font-weight: 600;
+  transition: color .2s ease, background .2s ease, transform .2s ease;
+}
+.main-nav .nav-link:hover, .main-nav .nav-link.active {
+  color: var(--campus-brand) !important;
+  background: var(--campus-brand-soft) !important;
+}
+.header-whatsapp, .website-btn, .login-btn, .save-btn, .ops-form button,
+.portal-user button, .btn-primary {
+  background: linear-gradient(135deg, #174f3e, #0b382c) !important;
+  border: 1px solid rgba(199,166,106,.26) !important;
+  border-radius: 999px !important;
+  box-shadow: 0 9px 22px rgba(11,56,44,.16) !important;
+  color: #fff !important;
+  font-weight: 650;
+  transition: transform .22s ease, box-shadow .22s ease, filter .22s ease;
+}
+.header-whatsapp:hover, .website-btn:hover, .login-btn:hover, .save-btn:hover,
+.ops-form button:hover, .portal-user button:hover, .btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px rgba(11,56,44,.22) !important;
+  filter: brightness(1.04);
+}
+.mobile-menu-btn, .theme-toggle {
+  border: 1px solid var(--campus-border) !important;
+  border-radius: 14px !important;
+  background: #fff !important;
+}
+
+/* Stronger editorial hero hierarchy */
+.hero-section { isolation: isolate; }
+.hero-section h1 {
+  max-width: 900px;
+  font-size: clamp(2.4rem, 5.4vw, 5rem);
+  font-weight: 700;
+  line-height: 1.16;
+}
+.hero-section p { max-width: 720px; line-height: 1.9; }
+.hero-slide::after {
+  background: linear-gradient(90deg, rgba(4,29,23,.82), rgba(4,29,23,.48) 58%, rgba(4,29,23,.12)) !important;
+}
+.section-padding { padding-block: clamp(76px, 8vw, 116px); }
+.section-title, .section-heading, .section-header { margin-bottom: 34px; }
+.section-title h2, .section-heading h2, .section-header h2 {
+  font-size: clamp(1.8rem, 3.2vw, 2.65rem);
+  font-weight: 700;
+}
+.section-title > span, .section-heading > span, .section-kicker {
+  color: #a47b3d;
+  font-size: .76rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+/* Unified elevated surfaces */
+.card, .stat-card, .manage-card, .portal-card, .form-card, .login-box,
+.department-card, .teacher-card, .notice-card, .achievement-card,
+.gallery-item, .ops-card, .child-card, .list-section, .management,
+.value-card, .contact-card, .result-card, .routine-card {
+  border: 1px solid var(--campus-border) !important;
+  border-radius: var(--campus-radius) !important;
+  background: rgba(255,255,255,.96) !important;
+  box-shadow: var(--campus-shadow) !important;
+}
+.stat-card, .manage-card, .portal-card, .department-card, .teacher-card,
+.notice-card, .achievement-card, .value-card, .contact-card {
+  transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+.stat-card:hover, .manage-card:hover, .portal-card:hover, .department-card:hover,
+.teacher-card:hover, .notice-card:hover, .achievement-card:hover, .value-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(199,166,106,.48) !important;
+  box-shadow: var(--campus-shadow-hover) !important;
+}
+.manage-card { padding: 22px !important; gap: 18px; }
+.manage-icon, .stat-icon, .department-icon {
+  border-radius: 17px !important;
+  box-shadow: inset 0 0 0 1px rgba(199,166,106,.16);
+}
+.stat-card { padding: 24px !important; }
+.stat-card strong { color: var(--campus-brand-strong); font-variant-numeric: tabular-nums; }
+.department-card, .teacher-card, .achievement-card, .notice-card { overflow: hidden; }
+.department-card h3, .teacher-card h3, .achievement-card h3, .notice-card h3 {
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+/* Forms and controls */
+input:not([type="checkbox"]):not([type="radio"]), select, textarea {
+  min-height: 48px;
+  border: 1px solid #dce5de !important;
+  border-radius: 13px !important;
+  background: #fbfcfa !important;
+  color: var(--campus-ink) !important;
+  padding: 12px 15px !important;
+  transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+}
+textarea { min-height: 120px; line-height: 1.8; }
+input:focus, select:focus, textarea:focus {
+  border-color: var(--campus-accent) !important;
+  background: #fff !important;
+  box-shadow: 0 0 0 4px rgba(199,166,106,.17) !important;
+  outline: none !important;
+}
+label { color: #354b40; font-weight: 650; }
+button, .btn { font-family: var(--campus-font); }
+button:disabled { opacity: .58; cursor: not-allowed; }
+
+/* Admin workspace refinement */
+.admin-workspace { gap: 22px; }
+.admin-sidebar {
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 22px;
+  background: linear-gradient(165deg, #123f33, #092d25) !important;
+  box-shadow: 0 18px 42px rgba(8,42,32,.16);
+}
+.admin-sidebar .sidebar-heading { padding: 22px 18px; }
+.admin-sidebar .sidebar-link {
+  margin: 3px 9px;
+  border-radius: 12px;
+  color: rgba(255,255,255,.82);
+  transition: background .2s ease, color .2s ease, transform .2s ease;
+}
+.admin-sidebar .sidebar-link:hover, .admin-sidebar .sidebar-link.active {
+  background: rgba(255,255,255,.12) !important;
+  color: #fff !important;
+  transform: translateX(2px);
+}
+.admin-sidebar .sidebar-group { color: #d5bd8a; letter-spacing: .1em; }
+.dashboard-main { padding-block: 34px 60px; }
+.welcome {
+  padding: clamp(26px, 4vw, 42px);
+  border: 1px solid rgba(199,166,106,.25);
+  border-radius: 26px;
+  background:
+    radial-gradient(circle at 88% 12%, rgba(199,166,106,.2), transparent 16rem),
+    linear-gradient(125deg, #123f33, #0a3027);
+  box-shadow: 0 20px 50px rgba(10,48,39,.16);
+  color: #fff;
+}
+.welcome h1, .welcome p { color: #fff !important; }
+.management { padding: clamp(22px, 3vw, 34px); }
+.management-grid { gap: 16px; }
+
+/* Admin department page: same premium visual language */
+.topbar {
+  min-height: 76px;
+  padding-inline: clamp(16px, 4vw, 42px) !important;
+}
+.topbar .brand strong { color: var(--campus-brand-strong); }
+.container:has(#departmentForm) { width: min(1120px, calc(100% - 40px)); padding-block: 42px 76px; }
+.page-title { margin-bottom: 30px; }
+.page-title h1 { font-size: clamp(2rem, 4vw, 3rem); font-weight: 750; }
+.page-title p { font-size: 1.04rem; max-width: 700px; line-height: 1.9; }
+.form-card, .list-section { padding: clamp(22px, 3vw, 34px) !important; }
+.form-card h2, .list-heading h2 { font-size: 1.45rem; font-weight: 700; }
+.department-card { padding: 22px !important; margin-bottom: 14px; }
+.department-actions { gap: 10px; flex-wrap: wrap; }
+.department-actions button, .back-btn, .logout-btn, .cancel-btn {
+  border-radius: 999px !important;
+  padding: 10px 16px !important;
+  font-weight: 650;
+}
+.edit-btn { background: #edf3ef !important; color: #174b3b !important; }
+.delete-btn { background: #fff0ef !important; color: #9b3430 !important; }
+.status { border-radius: 999px !important; padding: 6px 12px !important; font-weight: 700; }
+
+/* Tables and dense data screens */
+table { border-collapse: separate; border-spacing: 0; }
+thead th { background: #edf3ef; color: #23483a; font-weight: 700; }
+th, td { border-color: var(--campus-border); }
+tbody tr:hover { background: #f8faf7; }
+
+/* Footer and subtle finishing details */
+footer, .site-footer {
+  background: linear-gradient(145deg, #0c352b, #08271f) !important;
+}
+footer h2, footer h3, footer strong, footer a, footer p,
+.site-footer h2, .site-footer h3, .site-footer strong, .site-footer a, .site-footer p {
+  color: rgba(255,255,255,.88);
+}
+::selection { background: #c7a66a; color: #102d24; }
+
+@media (max-width: 900px) {
+  .container, .dashboard-main, .portal-main { width: min(100% - 32px, 760px); }
+  .admin-workspace { display: block; }
+  .admin-sidebar { margin: 14px; }
+  .dashboard-main { padding-top: 24px; }
+}
+@media (max-width: 640px) {
+  .header-inner { min-height: 72px; }
+  .brand-logo { width: 48px; height: 48px; flex-basis: 48px; }
+  .brand-text strong { font-size: .92rem; }
+  .hero-section h1 { font-size: clamp(2.1rem, 10vw, 3.2rem); }
+  .section-padding { padding-block: 64px; }
+  .manage-card { padding: 16px !important; border-radius: 18px !important; }
+  .stat-card { padding: 16px !important; }
+  .container:has(#departmentForm) { width: calc(100% - 24px); padding-block: 24px 48px; }
+  .topbar { gap: 8px; }
+  .topbar .back-btn, .topbar .logout-btn { font-size: .78rem; padding: 8px 11px !important; }
+  .topbar .brand strong { font-size: .82rem; }
+  .department-actions button { flex: 1 1 120px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }

@@ -4,7 +4,7 @@ import {
   doc, getDoc, writeBatch, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 import {
-  getAuth, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence
+  getAuth, onAuthStateChanged, signOut
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 
 const firebaseConfig = {
@@ -44,8 +44,6 @@ const departmentTotal = $("departmentTotal");
 let editingId = null;
 let editingData = null;
 let departments = [];
-
-await setPersistence(auth, browserLocalPersistence);
 
 function showMessage(message, error = false) {
   formMessage.textContent = message;
@@ -282,9 +280,24 @@ onAuthStateChanged(auth, async (user) => {
     const adminSnapshot = await getDoc(doc(db, "admins", user.uid));
     if (!adminSnapshot.exists()) throw new Error("এই অ্যাকাউন্টটি Admin হিসেবে অনুমোদিত নয়।");
 
-    const admin = adminSnapshot.data();
+    let admin = adminSnapshot.data();
+    const status = String(admin.status || "").toLowerCase();
+    if (admin.role !== "admin" || (status && status !== "active")) {
+      throw new Error("এই অ্যাকাউন্টের Admin অনুমোদন সক্রিয় নেই।");
+    }
+
+    // Match the dashboard's legacy-account repair so both Admin entry points behave identically.
+    if (!admin.status || admin.email !== user.email) {
+      await updateDoc(doc(db, "admins", user.uid), {
+        status: "active",
+        email: user.email
+      });
+      const repaired = await getDoc(doc(db, "admins", user.uid));
+      if (!repaired.exists()) throw new Error("Admin প্রোফাইল যাচাই করা যায়নি।");
+      admin = repaired.data();
+    }
     if (admin.role !== "admin" || String(admin.status || "").toLowerCase() !== "active" || admin.email !== user.email) {
-      throw new Error("Admin role সক্রিয় নয় অথবা Auth email-এর সঙ্গে Admin email মিলছে না।");
+      throw new Error("Admin পরিচয় যাচাই সম্পন্ন হয়নি।");
     }
 
     setControlsEnabled(true);

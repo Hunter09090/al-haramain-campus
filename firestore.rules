@@ -17,6 +17,24 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.email == request.auth.token.email;
     }
 
+    // Allow an already-provisioned Admin to repair only their own legacy identity fields.
+    // This cannot grant an Admin role, reactivate an inactive account, or change another UID.
+    function canRepairOwnAdminProfile(uid) {
+      return signedIn()
+        && request.auth.uid == uid
+        && request.auth.token.email_verified == true
+        && request.auth.token.firebase.sign_in_provider == 'password'
+        && exists(/databases/$(database)/documents/admins/$(uid))
+        && get(/databases/$(database)/documents/admins/$(uid)).data.role == 'admin'
+        && (!('status' in get(/databases/$(database)/documents/admins/$(uid)).data)
+          || get(/databases/$(database)/documents/admins/$(uid)).data.status in ['active', 'Active', 'ACTIVE'])
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.status == 'active'
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['email', 'status']);
+    }
+
     // One-time bootstrap is restricted to the already-created, verified owner account.
     function isFirstAdminBootstrap(uid) {
       return signedIn()
@@ -123,12 +141,13 @@ service cloud.firestore {
         && (isAdmin() || request.resource.data.email == request.auth.token.email)
         && request.resource.data.role == 'admin'
         && request.resource.data.status in ['active', 'inactive'];
-      allow update: if isAdmin()
+      allow update: if (isAdmin()
         && request.resource.data.uid == resource.data.uid
         && request.resource.data.email == resource.data.email
         && request.resource.data.role == 'admin'
         && request.resource.data.status in ['active', 'inactive']
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'status']);
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'status']))
+        || canRepairOwnAdminProfile(uid);
       allow delete: if isAdmin() && uid != request.auth.uid;
     }
 

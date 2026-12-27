@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, signOut } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
-import { getFirestore, collection, getCountFromServer, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+import { getFirestore, collection, getCountFromServer, doc, getDoc, setDoc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
 const config = {
   apiKey: "AIzaSyDYKfabHaqiUrX7__NT-M1IwOREXlX9IBA",
@@ -180,9 +180,24 @@ onAuthStateChanged(auth, async (user) => {
       adminUid.hidden = true;
       throw new Error("ADMIN_NOT_APPROVED");
     }
-    const data = adminAccess.data();
-    if (data.role !== "admin" || String(data.status || "active").toLowerCase() !== "active") {
+    let data = adminAccess.data();
+    const status = String(data.status || "").toLowerCase();
+    if (data.role !== "admin" || (status && status !== "active")) {
       throw new Error("ADMIN_NOT_APPROVED");
+    }
+
+    // Repair legacy Admin documents created before status/email binding was enforced.
+    if (!data.status || data.email !== user.email) {
+      await updateDoc(doc(db, "admins", user.uid), {
+        status: "active",
+        email: user.email
+      });
+      const repaired = await getDoc(doc(db, "admins", user.uid));
+      if (!repaired.exists()) throw new Error("ADMIN_PROFILE_REPAIR_FAILED");
+      data = repaired.data();
+    }
+    if (data.role !== "admin" || String(data.status || "").toLowerCase() !== "active" || data.email !== user.email) {
+      throw new Error("ADMIN_PROFILE_REPAIR_FAILED");
     }
     adminUid.hidden = true;
     showDashboard(true);
@@ -194,7 +209,9 @@ onAuthStateChanged(auth, async (user) => {
       ? "এই অ্যাকাউন্টটি Admin হিসেবে অনুমোদিত নয়। শুধু নির্ধারিত প্রথম Admin অ্যাকাউন্টটি একবার নিজে অনুমোদন চালু করতে পারবে; অন্য Admin কেবল সক্রিয় Admin অনুমোদন দিতে পারবেন।"
       : error.message === "EMAIL_PASSWORD_ONLY"
         ? "Admin পোর্টালে Google Login অনুমোদিত নয়। ইমেইল ও পাসওয়ার্ড ব্যবহার করুন।"
-        : "Admin অনুমোদন যাচাই করা যায়নি। Firebase Firestore Rules ও সংযোগ পরীক্ষা করুন।";
+        : error.message === "ADMIN_PROFILE_REPAIR_FAILED"
+          ? "Admin প্রোফাইল স্বয়ংক্রিয়ভাবে ঠিক করা যায়নি। Admin UID, যাচাইকৃত Email এবং Firestore Rules পরীক্ষা করুন।"
+          : "Admin অনুমোদন যাচাই করা যায়নি। Firebase Firestore Rules ও সংযোগ পরীক্ষা করুন।";
     showMessage(text, true);
     await signOut(auth);
   } finally {
