@@ -1,4 +1,4 @@
-name: Firestore security tests
+name: Firestore security tests and role-isolation regression suite
 
 on:
   push:
