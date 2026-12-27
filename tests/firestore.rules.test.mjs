@@ -253,3 +253,43 @@ test("Departments are publicly readable, while only an active Admin can manage t
     name: "Blocked", description: "No admin", active: true
   }));
 });
+
+
+test("Admin can edit and delete exam schedules and fee records without bypassing validation", async () => {
+  const db = signed("admin-1");
+  const examRef = doc(db, "exams", "exam-1");
+  await assertSucceeds(setDoc(examRef, {
+    title: "অর্ধবার্ষিক পরীক্ষা",
+    className: "Class 5",
+    academicYear: "2026",
+    startDate: "2026-06-01",
+    endDate: "2026-06-10",
+    subjects: ["বাংলা", "গণিত"],
+    status: "draft",
+    createdAt: now,
+    updatedAt: now
+  }));
+  await assertSucceeds(updateDoc(examRef, {
+    title: "বার্ষিক পরীক্ষা",
+    status: "published",
+    updatedAt: now
+  }));
+  await assertSucceeds(deleteDoc(examRef));
+
+  const feeRef = doc(db, "fees", "fee-student-1");
+  await assertSucceeds(updateDoc(feeRef, {
+    totalAmount: 1200,
+    dueAmount: 700,
+    paidAmount: 500,
+    status: "partial",
+    updatedAt: now
+  }));
+  await assertSucceeds(deleteDoc(feeRef));
+
+  const studentDb = signed("student-1");
+  await assertFails(updateDoc(doc(studentDb, "fees", "fee-student-1"), {
+    totalAmount: 1500,
+    dueAmount: 1000,
+    updatedAt: now
+  }));
+});
