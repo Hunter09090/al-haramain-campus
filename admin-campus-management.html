@@ -90,8 +90,14 @@
       <section class="module-card wide">
         <h2>রিপোর্ট ও অ্যানালিটিক্স</h2>
         <p>বর্তমান Firestore রেকর্ড থেকে Admin-এর জন্য সারসংক্ষেপ তৈরি হবে।</p>
-        <div id="reportStats" class="stat-grid"><div class="stat">রিপোর্ট লোড হচ্ছে…</div></div>
+        <div class="field-grid">
+<div><label for="reportClass">শ্রেণি</label><select id="reportClass"><option value="">সব শ্রেণি</option></select></div>
+<div><label for="reportMonth">উপস্থিতির মাস</label><input id="reportMonth" type="month"></div>
+</div><p>শ্রেণি ফিল্টার শিক্ষার্থী, উপস্থিতি ও ফি-তে প্রযোজ্য। মাস ফিল্টার শুধু দৈনিক উপস্থিতিতে প্রযোজ্য; অন্য মোট অপরিবর্তিত থাকে।</p>
+<div id="reportStats" class="stat-grid"><div class="stat">রিপোর্ট লোড হচ্ছে…</div></div>
         <button class="action-btn" id="refreshReports" type="button">রিপোর্ট রিফ্রেশ</button>
+        <button class="action-btn" id="exportReport" type="button" disabled>CSV রিপোর্ট</button>
+        <button class="action-btn" id="printReport" type="button" disabled>প্রিন্ট / PDF</button>
         <p id="reportMessage" class="status-line" role="status"></p>
       </section>
 
