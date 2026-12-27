@@ -15,8 +15,8 @@ function render(){
  if(!ready)return;
  const p=params(), host=$("rows");host.replaceChildren();
  if(!$("year").checkValidity()||!p.year){status("সঠিক শিক্ষাবর্ষ লিখুন।");return;}
- const cls=$("classFilter").value,term=norm($("search").value);
- const items=roster.filter(x=>x.kind===p.kind&&(x.kind!=="student"||!/^\d{4}$/.test(x.academicYear)||x.academicYear===String(p.year))&&(!cls||p.kind==="teacher"||x.className===cls)&&norm([x.name,x.roll,x.className,x.designation].join(" ")).includes(term));
+ const cls=$("classFilter").value,term=digits($("search").value);
+ const items=roster.filter(x=>x.kind===p.kind&&(x.kind!=="student"||!/^\d{4}$/.test(x.academicYear)||x.academicYear===String(p.year))&&(!cls||p.kind==="teacher"||x.className===cls)&&digits([x.name,x.roll,x.className,x.designation].join(" ")).includes(term));
  status(items.length+" জন পাওয়া গেছে। সর্বোচ্চ "+maxDays(p.year,p.quarter)+" দিন।");
  for(const x of items){
   const id=key(p,x.id),old=records.get(id),row=node("article","");row.className="record";
@@ -60,8 +60,8 @@ onAuthStateChanged(auth,async u=>{if(!u){location.replace("admin.html");return;}
 
 $("exportCsv").addEventListener("click",()=>{
  if(!ready)return;
- const p=params(),cls=$("classFilter").value,term=norm($("search").value);
- const items=roster.filter(x=>x.kind===p.kind&&(x.kind!=="student"||!/^\d{4}$/.test(x.academicYear)||x.academicYear===String(p.year))&&(!cls||p.kind==="teacher"||x.className===cls)&&norm([x.name,x.roll,x.className,x.designation].join(" ")).includes(term));
+ const p=params(),cls=$("classFilter").value,term=digits($("search").value);
+ const items=roster.filter(x=>x.kind===p.kind&&(x.kind!=="student"||!/^\d{4}$/.test(x.academicYear)||x.academicYear===String(p.year))&&(!cls||p.kind==="teacher"||x.className===cls)&&digits([x.name,x.roll,x.className,x.designation].join(" ")).includes(term));
  const cell=v=>{let t=String(v??"");if(/^[\s]*[=+\-@]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"';};
  const rows=[["নাম","ধরন","শ্রেণি","রোল","পদবি","বছর","ত্রৈমাসিক","মোট উপস্থিত দিন"],...items.map(x=>[x.name,p.kind==="student"?"শিক্ষার্থী":"শিক্ষক",x.className,x.roll,x.designation,p.year,p.quarter,records.get(key(p,x.id))?.days??""])];
  const blob=new Blob(["\uFEFF"+rows.map(r=>r.map(cell).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"});
