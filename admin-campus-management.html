@@ -32,7 +32,14 @@
     .stat{background:var(--campus-soft,#f0f5f1);border-radius:12px;padding:13px}.stat strong{display:block;font-size:1.4rem}.stat span{font-size:.82rem;color:var(--campus-muted,#60736a)}
     .wide{grid-column:1/-1}.notice-box{padding:12px;background:#fff8e8;border:1px solid #f0dfb5;border-radius:10px;color:#71561b;font-size:.9rem;line-height:1.6}
     @media(max-width:720px){.management-grid{grid-template-columns:1fr}.field-grid{grid-template-columns:1fr}.stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.management-shell{padding:18px 12px 42px}}
-  </style>
+  @media print {
+  body{background:white!important;color:black!important}
+  .management-top,.management-heading,.module-card:not(:has(#reportStats)),.module-card:has(#reportStats) .field-grid,.module-card:has(#reportStats) button,#reportMessage{display:none!important}
+  .management-shell,.module-card{padding:0!important;margin:0!important;border:0!important;box-shadow:none!important}
+  .management-grid,.stat-grid{display:block!important}
+  .stat{display:inline-block!important;border:1px solid #bbb;margin:5px;break-inside:avoid}
+}
+</style>
 </head>
 <body>
   <main class="management-shell">
