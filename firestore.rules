@@ -28,7 +28,10 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/admins/$(uid)).data.role == 'admin'
         && (!('status' in get(/databases/$(database)/documents/admins/$(uid)).data)
           || get(/databases/$(database)/documents/admins/$(uid)).data.status in ['active', 'Active', 'ACTIVE'])
-        && request.resource.data.uid == resource.data.uid
+        // Older Admin documents may not contain a uid field. The document path
+        // already binds this update to the signed-in UID, and the affected-key
+        // allowlist below prevents adding or changing uid during self-repair.
+        && (!('uid' in resource.data) || request.resource.data.uid == resource.data.uid)
         && request.resource.data.role == resource.data.role
         && request.resource.data.status == 'active'
         && request.resource.data.email == request.auth.token.email
