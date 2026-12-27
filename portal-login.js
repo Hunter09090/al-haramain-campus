@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, linkWithCredential, sendPasswordResetEmail, sendEmailVerification, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
-import { getFirestore, doc, getDoc, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+import { getFirestore, doc, getDoc, updateDoc, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDYKfabHaqiUrX7__NT-M1IwOREXlX9IBA",
@@ -70,10 +70,24 @@ function getAuthErrorMessage(error) {
 
 async function readActiveAdmin(user) {
   if (!user.emailVerified || !user.providerData.some((provider) => provider.providerId === "password")) return false;
-  const snap = await getDoc(doc(db, "admins", user.uid));
+  const adminRef = doc(db, "admins", user.uid);
+  const snap = await getDoc(adminRef);
   if (!snap.exists()) return false;
-  const data = snap.data();
-  return data.role === "admin" && String(data.status || "").toLowerCase() === "active";
+
+  let data = snap.data();
+  const status = String(data.status || "").toLowerCase();
+  if (data.role !== "admin" || (status && status !== "active")) return false;
+
+  // Apply the same narrowly scoped legacy profile repair as admin.js.
+  if (!data.status || data.email !== user.email) {
+    await updateDoc(adminRef, { status: "active", email: user.email });
+    const repaired = await getDoc(adminRef);
+    if (!repaired.exists()) return false;
+    data = repaired.data();
+  }
+  return data.role === "admin"
+    && String(data.status || "").toLowerCase() === "active"
+    && data.email === user.email;
 }
 
 async function isActiveTeacher(user) {
