@@ -1,6 +1,7 @@
 /* =========================================================
    ADMIN GALLERY MANAGEMENT
 ========================================================= */
+import { normalizeDriveImageUrl, setDriveImage } from "./drive-image.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 import {
@@ -69,7 +70,7 @@ urlInput.addEventListener("input", () => {
     previewPlaceholder.hidden = false;
     return;
   }
-  preview.src = url;
+  setDriveImage(preview, url);
   preview.hidden = false;
   previewPlaceholder.hidden = true;
 });
@@ -130,7 +131,7 @@ function createGalleryCard(item) {
 
   const image = document.createElement("img");
   const imageUrl = validImageUrl(item.imageUrl || item.image || item.photo || item.url || "");
-  if (imageUrl) image.src = imageUrl;
+  if (imageUrl) setDriveImage(image, imageUrl);
   else image.hidden = true;
   image.alt = item.title || "মাদ্রাসার ছবি";
   image.loading = "lazy";
@@ -159,7 +160,7 @@ function createGalleryCard(item) {
     urlInput.value = item.imageUrl || item.image || item.photo || item.url || "";
     descriptionInput.value = item.description || "";
     const safePreviewUrl = validImageUrl(urlInput.value);
-    if (safePreviewUrl) preview.src = safePreviewUrl;
+    if (safePreviewUrl) setDriveImage(preview, safePreviewUrl);
     preview.hidden = !safePreviewUrl;
     previewPlaceholder.hidden = Boolean(safePreviewUrl);
     formTitle.textContent = "ছবির তথ্য সম্পাদনা";
