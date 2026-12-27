@@ -82,6 +82,45 @@
 #director .director-content h2, #director .director-content .section-kicker, #director .director-info strong, #director .director-info span {color:#173b30 !important;-webkit-text-fill-color:#173b30 !important;}
 #director #directorMessage, #director #directorMessage p {color:#173b30 !important;-webkit-text-fill-color:#173b30 !important;background:#ffffff !important;opacity:1 !important;visibility:visible !important;display:block !important;text-shadow:none !important;}
 </style>
+
+<style id="premium-home-header">
+/* Compact, readable brand and directional header */
+.site-header { position:fixed!important; top:0!important; left:0!important; right:0!important; z-index:1000!important; transition:transform .3s ease,box-shadow .3s ease!important; }
+.site-header.header-away { transform:translateY(-110%)!important; }
+.site-header .header-inner { display:flex!important; align-items:center!important; gap:10px!important; min-height:76px!important; padding:8px 0!important; }
+.site-header .brand { display:flex!important; align-items:center!important; flex:0 1 auto!important; min-width:0!important; gap:10px!important; }
+.site-header .brand-logo { flex:0 0 48px!important; width:48px!important; height:48px!important; }
+.site-header .brand-text { display:flex!important; flex-direction:column!important; min-width:0!important; gap:1px!important; }
+.site-header #brandNameBn,.site-header #brandNameEn,.site-header .brand-registration { display:block!important; white-space:nowrap!important; overflow:visible!important; text-overflow:clip!important; max-width:none!important; line-height:1.25!important; }
+.site-header #brandNameBn { font-size:clamp(17px,1.8vw,25px)!important; font-weight:700!important; }
+.site-header #brandNameEn { font-size:clamp(12px,1.2vw,17px)!important; font-weight:600!important; }
+.site-header .brand-registration { font-size:11px!important; }
+.site-header .public-language-toggle { font-size:12px!important; padding:5px 8px!important; min-width:0!important; white-space:nowrap!important; flex-shrink:0!important; }
+.site-header .main-nav { gap:clamp(3px,.5vw,8px)!important; }
+.site-header .nav-link { padding:7px 5px!important; font-size:13px!important; }
+@media(max-width:1100px) {
+ .site-header .header-inner { min-height:72px!important; }
+ .site-header .brand { flex:1 1 auto!important; }
+}
+@media(max-width:768px) {
+ .site-header { min-height:0!important; }
+ .site-header .header-inner { min-height:72px!important; width:calc(100% - 16px)!important; gap:5px!important; padding:7px 0!important; align-items:center!important; }
+ .site-header .brand { flex:1 1 0!important; gap:5px!important; align-items:center!important; }
+ .site-header .brand-logo { flex:0 0 32px!important; width:32px!important; height:32px!important; }
+ .site-header .brand-text { flex:1 1 0!important; }
+ .site-header #brandNameBn { font-size:clamp(12px,3.55vw,22px)!important; }
+ .site-header #brandNameEn { font-size:clamp(9px,2.65vw,15px)!important; }
+ .site-header .brand-registration { font-size:9px!important; }
+ .site-header .mobile-menu-btn { width:32px!important; height:34px!important; flex:0 0 32px!important; margin:0!important; align-self:center!important; }
+ .site-header .public-language-toggle { font-size:10px!important; padding:4px!important; }
+}
+@media(max-width:380px) {
+ .site-header .brand-logo { flex-basis:25px!important; width:25px!important; height:25px!important; }
+ .site-header #brandNameBn { font-size:12px!important; }
+ .site-header #brandNameEn { font-size:9px!important; }
+}
+@media(prefers-reduced-motion:reduce) { .site-header { transition:none!important; } }
+</style>
 </head>
 
 <body>
@@ -2512,5 +2551,17 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
 
 <script type="module" src="site-settings.js"></script>
 <script src="public-language.js"></script>
+
+<script>
+(()=>{const h=document.querySelector('.site-header');if(!h)return;
+let last=window.scrollY, ticking=false;
+function update(){const y=Math.max(0,window.scrollY);const menu=h.querySelector('.mobile-menu-btn');const open=menu&&menu.getAttribute('aria-expanded')==='true';
+if(y<100||open||y<last-3)h.classList.remove('header-away');
+else if(y>last+3&&y>150)h.classList.add('header-away');
+last=y;ticking=false;}
+window.addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(update)}},{passive:true});
+h.addEventListener('focusin',()=>h.classList.remove('header-away'));
+})();
+</script>
 </body>
 </html>
