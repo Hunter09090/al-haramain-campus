@@ -16,7 +16,14 @@
 .digital-id-section{margin:22px 0}.digital-id-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.digital-id-heading span{font-size:11px;letter-spacing:2px;color:#a47a2b;font-weight:800}.digital-id-heading h2{font-size:20px;margin:2px 0}.digital-id-heading button{background:#0b6048;color:#fff;padding:10px 14px;border-radius:9px;font-weight:700}.digital-id-card{max-width:560px;margin:auto;padding:18px;border:2px solid #c5a45e;border-radius:18px;background:linear-gradient(135deg,#fffdf5,#eef7f1);color:#173d30;box-shadow:0 12px 30px #153c2c18}.digital-id-top{display:flex;align-items:center;gap:12px;padding-bottom:13px;border-bottom:1px solid #d8c99f}.digital-id-emblem{font-size:34px}.digital-id-top strong,.digital-id-top small,.digital-id-top b{display:block}.digital-id-top strong{font-size:17px}.digital-id-top small{font:10px Arial;letter-spacing:1px;color:#6e765e}.digital-id-top b{font-size:13px;color:#9a742e;margin-top:3px}.digital-id-content{display:flex;gap:18px;align-items:center;padding:18px 0}.digital-id-photo{width:104px;height:122px;flex:0 0 104px;border:2px solid #c5a45e;border-radius:10px;background:#e4eee7;display:grid;place-items:center;font-size:40px;overflow:hidden}.digital-id-photo img{width:100%;height:100%;object-fit:cover}.digital-id-details h3{font-size:20px;margin:0 0 7px}.digital-id-details p{font-size:13px;margin:3px 0}.digital-id-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px dashed #c5b98e;padding-top:12px}.digital-id-bottom strong,.digital-id-bottom small{display:block}.digital-id-bottom strong{font:700 10px Arial;letter-spacing:1px}.digital-id-bottom small{font-size:10px;margin-top:4px}.digital-id-qr{width:88px;height:88px;background:#fff;padding:4px;display:grid;place-items:center}.digital-id-qr img,.digital-id-qr canvas{max-width:80px;max-height:80px}.digital-id-note{text-align:center;font-size:12px;color:#6b786f;margin-top:8px}@media(max-width:480px){.digital-id-heading{align-items:flex-start;flex-direction:column}.digital-id-card{padding:13px}.digital-id-content{gap:11px}.digital-id-photo{width:86px;height:105px;flex-basis:86px}.digital-id-details h3{font-size:17px}.digital-id-details p{font-size:12px}.digital-id-top strong{font-size:15px}}@media print{body *{visibility:hidden!important}.digital-id-card,.digital-id-card *{visibility:visible!important}.digital-id-card{position:absolute;left:0;top:0;width:100%;max-width:560px;box-shadow:none!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.digital-id-heading,.digital-id-note{display:none!important}}
 </style>
 
-</head>
+<style>
+#studentFeeSnapshot .fee-ledger{margin:12px 0;padding:12px;border:1px solid #dce7df;border-radius:12px;background:#f8fbf9}
+#studentFeeSnapshot .fee-ledger summary{cursor:pointer;font-weight:700}
+#studentFeeSnapshot .fee-payment{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 0;border-top:1px solid #e2ebe5}
+#studentFeeSnapshot .fee-payment button{border:1px solid #b8cbbf;border-radius:8px;padding:7px 10px;background:#fff;color:#164735;font-weight:700}
+#studentFeeReceipt{display:none}
+@media print{body:has(#studentFeeReceipt:not(:empty)) *{visibility:hidden!important}#studentFeeReceipt,#studentFeeReceipt *{visibility:visible!important}#studentFeeReceipt{display:block!important;position:absolute;inset:0;padding:28px;background:#fff;color:#111;font:16px/1.7 sans-serif}#studentFeeReceipt h1{font-size:22px}#studentFeeReceipt p{border-bottom:1px solid #ddd;padding:7px 0}}
+</style></head>
 <body>
   <header class="portal-header">
     <a href="index.html" class="portal-brand"><span class="brand-mark">🕌</span><span><strong>আল-হারামাইন মডেল মাদ্রাসা</strong><small>Campus Portal</small></span></a>
@@ -55,6 +62,7 @@
     </section>
     <a id="adminShortcut" class="admin-shortcut" href="admin.html" hidden>Admin Dashboard খুলুন →</a>
   </main>
+  <section id="studentFeeReceipt" aria-label="ফি পেমেন্ট রসিদ"></section>
   <footer class="portal-footer">© <span id="portalYear"></span> Al-Haramain Model Madrasa</footer>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
   <script type="module" src="dashboard.js"></script>
