@@ -17,7 +17,7 @@ const db=getFirestore(app);
 const form=document.getElementById("resultForm");
 const loginNotice=document.getElementById("loginNotice");
 const output=document.getElementById("resultOutput");
-let currentUser=null,ownResults=[];
+let currentUser=null,ownResults=[],adminMode=false;
 
 function showMessage(message,isError=false){
   const box=document.createElement("div");
@@ -64,7 +64,7 @@ form.addEventListener("submit",async event=>{
   if(Object.values(filters).some(value=>!value)){showMessage("সব তথ্য পূরণ করুন।",true);return;}
   showMessage("ফলাফল খোঁজা হচ্ছে...");
   try{
-    // Query is scoped to the signed-in student's UID; other students' records remain private.
+    // Non-admin queries are scoped to the signed-in student; Admin can search all records.
     const match=ownResults.find(item=>
       String(item.roll||"")===filters.roll&&
       String(item.className||"")===filters.className&&
@@ -86,7 +86,12 @@ onAuthStateChanged(auth,async user=>{
   if(!user)return;
   document.getElementById("resultUser").textContent=user.email||"সাইন ইন করা শিক্ষার্থী";
   try{
-    const resultsSnapshot=await getDocs(query(collection(db,"results"),where("studentUid","==",currentUser.uid)));
+    const adminSnap=await getDoc(doc(db,"admins",user.uid));
+    adminMode=adminSnap.exists()&&adminSnap.data().role==="admin"&&String(adminSnap.data().status||"").toLowerCase()==="active";
+    const resultsSnapshot=adminMode
+      ? await getDocs(collection(db,"results"))
+      : await getDocs(query(collection(db,"results"),where("studentUid","==",currentUser.uid)));
+    document.getElementById("resultUser").textContent=adminMode?"Admin · সব শিক্ষার্থীর ফলাফল":(user.email||"সাইন ইন করা শিক্ষার্থী");
     ownResults=resultsSnapshot.docs.map(item=>item.data());
     const examSelect=document.getElementById("resultExam");
     const availableExams=[...new Set(ownResults.map(item=>String(item.examType||"").trim()).filter(Boolean))];
@@ -95,8 +100,8 @@ onAuthStateChanged(auth,async user=>{
       const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="পরীক্ষা নির্বাচন";examSelect.append(placeholder);
       availableExams.forEach(value=>{const option=document.createElement("option");option.value=value;option.textContent=value;examSelect.append(option);});
     }
-    const profile=await getDoc(doc(db,"students",user.uid));
-    if(profile.exists()&&profile.data().status==="active"){
+    const profile=adminMode?null:await getDoc(doc(db,"students",user.uid));
+    if(profile&&profile.exists()&&profile.data().status==="active"){
       const data=profile.data(),classSelect=document.getElementById("resultClass");
       const classValue=String(data.className||"").trim();
       if(classValue&&!Array.from(classSelect.options).some(option=>option.value===classValue)){
