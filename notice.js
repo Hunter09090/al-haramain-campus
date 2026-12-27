@@ -425,6 +425,10 @@ function formatDate(value) {
   }
 
 
+  if (Number.isNaN(date.getTime())) {
+    return { day: "—", month: "", full: "তারিখ পাওয়া যায়নি" };
+  }
+
   const months = [
 
     "জানুয়ারি",
@@ -527,5 +531,8 @@ function showEmpty(message = "বর্তমানে প্রদর্শন�
   await loadFooter();
 
   await loadNotices();
+
+  // Apply a search already entered while notices were loading.
+  if (noticeSearch.value.trim()) noticeSearch.dispatchEvent(new Event("input"));
 
 })();
