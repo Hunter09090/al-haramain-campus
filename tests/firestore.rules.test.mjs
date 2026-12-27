@@ -53,7 +53,7 @@ beforeEach(async () => {
     await setDoc(doc(db, "students", "student-1"), activeStudent("student-1"));
     await setDoc(doc(db, "students", "student-2"), activeStudent("student-2", "Class 6"));
     await setDoc(doc(db, "teacherAccounts", "teacher-1"), {
-      uid: "teacher-1", name: "Teacher", email: "teacher@example.test",
+      uid: "teacher-1", name: "Teacher", email: "teacher-1@example.test",
       designation: "Teacher", department: "General", status: "active",
       allowedClasses: ["Class 5"], subjects: ["Math"]
     });
