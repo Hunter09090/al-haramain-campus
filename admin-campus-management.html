@@ -39,6 +39,10 @@
   .management-grid,.stat-grid{display:block!important}
   .stat{display:inline-block!important;border:1px solid #bbb;margin:5px;break-inside:avoid}
 }
+@media print {
+  body:has(#feePrintSheet:not([hidden])) .management-shell{display:none!important}
+  #feePrintSheet:not([hidden]){display:block!important;color:#000;background:#fff;padding:24px;font:16px/1.6 sans-serif}
+}
 </style>
 </head>
 <body>
@@ -120,6 +124,7 @@
       </section>
     </div>
   </main>
+  <section id="feePrintSheet" hidden aria-label="ফি বিবরণী"></section>
   <script type="module" src="admin-campus-management.js"></script>
 </body>
 </html>
