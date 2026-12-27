@@ -61,8 +61,10 @@ If an email already has an Auth account, enter that account's UID rather than cr
 ## Student Google Sign-In and one Auth account for multiple portals
 
 - Enable **Authentication → Sign-in method → Google** in Firebase Console and set the project support email.
-- Student entry opens `portal-login.html?portal=student`; Google sign-in is shown only on this student entry.
-- Google access is granted only when the Google Auth UID has an active `students/{UID}` record. Matching an email address alone never grants Student access.
+- Student/Guardian entry uses `portal-login.html?portal=student` (or `?portal=parent`). Both Email/Password and Google sign-in are available on these entries.
+- Google access is granted only when the Google Auth UID has an active `students/{UID}` record or an active `guardianLinks` record whose `guardianUid` is that UID. Matching an email address alone never grants Student/Guardian access.
+- Teacher entry uses `portal-login.html?portal=teacher` and accepts Email/Password only. Admin entry uses `portal-login.html?portal=admin` and accepts only the designated, active Admin UID with Email/Password.
+- The role requested by the portal link is respected. An active Admin can open Admin, Teacher, Student and Guardian workspaces; the Teacher academic desk exposes all active classes to Admin. Admin-only access is verified by the Firestore `admins/{UID}` role document, not by a Gmail domain or an email string.
 - If a student first signs in with Google, the page displays the Firebase Auth UID when no active student role is linked. Admin can add that existing UID to the student's record in **অ্যাকাউন্ট ও ভূমিকা**.
 - To use one Email/Password Auth account for Admin, Teacher and Student, assign the same Firebase Auth UID to each required role document: `admins/{UID}`, `teacherAccounts/{UID}`, and/or `students/{UID}`. Use the portal-specific entry links so the requested role is selected after login. Do not create duplicate Auth accounts for the same email.
 - Role assignment remains Admin-only. A shared password does not grant access to another role unless the corresponding active role document exists.
