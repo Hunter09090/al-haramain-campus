@@ -585,3 +585,20 @@ footer h2, footer h3, footer strong, footer a, footer p,
   text-shadow: none !important;
 }
 .director-section #directorMessage p { margin: 0 0 14px !important; }
+
+/* Director message: white text on a dark green content panel. */
+.director-section .director-card .director-content {
+  background: #075b45 !important;
+  color: #ffffff !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+.director-section .director-card .director-content h2,
+.director-section .director-card #directorMessage,
+.director-section .director-card #directorMessage p,
+.director-section .director-card .director-info strong,
+.director-section .director-card .director-info span {
+  color: #ffffff !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
