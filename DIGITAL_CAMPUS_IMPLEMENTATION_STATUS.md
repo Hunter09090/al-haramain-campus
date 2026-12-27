@@ -31,7 +31,14 @@ This document tracks the full requested scope. All work in this branch is a draf
 5. Review the backup contents and test restore against a non-production test dataset before enabling restore.
 6. Merge only after review and explicit approval. Production `main` remains unchanged until then.
 
-## Free-tier operating policy\n\n- Keep the public site on GitHub Pages free hosting.\n- Keep Firebase on the no-cost Spark plan; use only features and quotas available without billing.\n- Do not add paid plugins, premium themes, paid APIs, paid hosting, or services that require a subscription.\n- If a feature cannot operate within free-tier limits, document the limitation and propose a no-cost alternative before implementation.\n\n## Follow-up draft changes
+## Free-tier operating policy
+
+- Keep the public site on GitHub Pages free hosting.
+- Keep Firebase on the no-cost Spark plan; use only features and quotas available without billing.
+- Do not add paid plugins, premium themes, paid APIs, paid hosting, or services that require a subscription.
+- If a feature cannot operate within free-tier limits, document the limitation and propose a no-cost alternative before implementation.
+
+## Follow-up draft changes
 - Daily attendance overview: date, class and status filters over the latest 100 records.
 - Report summary: class and attendance-month filters, CSV download and print layout. Month applies only to attendance; class filters require matching className fields.
 - Backup: local format validation and record-count preview only. Restore writes remain disabled pending test-dataset validation and explicit approval.
