@@ -58,3 +58,19 @@ This document tracks the full requested scope. All work in this branch is a draf
 - Existing fee records without a paymentHistory array remain readable; old aggregate paid balances are not converted into invented historical transactions.
 - Receipt layouts use browser print/PDF only; no paid PDF service is required.
 - Changes are committed to `campus-roster-search`; production `main` has not been changed. Student/guardian receipt rendering and real Firebase reads/writes still require account-based browser testing.
+
+## Google Drive image-link compatibility
+- Added a shared Drive image URL resolver for `/file/d/FILE_ID/view`, `open?id=FILE_ID`, `uc?id=FILE_ID`, thumbnail links and bare file IDs.
+- Admin gallery, student photo, teacher photo, student profile, dashboard, public gallery and public roster image rendering now try Drive thumbnail, view and Googleusercontent delivery endpoints in sequence when an image fails to load.
+- Admin image-link fields now explain that Google Drive sharing must be set to Anyone with the link / Viewer. The original share URL is retained in the record; the display URL is normalized at render time.
+- Homepage image handling also retries alternate Drive endpoints. Service-worker cache is bumped to v29 and includes the shared resolver.
+- Drive files still must be image files and individually shared as Viewer. A public sharing setting cannot make a deleted, restricted, non-image, or quota-blocked file display; such files need a direct image host or re-upload.
+- Browser tests against representative real Drive files and mobile devices remain required before treating the change as fully verified.
+
+
+## Professional visual and motion refinement (27 December 2026)
+- Restored the complete public teacher-directory workflow after the previous Drive-image change accidentally truncated the script. The verified JSON register, search, category filters, optional Google Sheets source, and optional Firestore live sync are retained.
+- Public teacher photos now accept Google Drive share links and bare Drive file IDs, with thumbnail, view, and Googleusercontent fallback endpoints.
+- Added a shared, lightweight motion layer to the professional design system used across the standalone pages: subtle page entrance, hero image drift, hover lift, image zoom, and progressive scroll-linked reveals.
+- Scroll-linked animation is progressive enhancement; browsers without support keep content visible. Reduced-motion preferences disable nonessential motion.
+- Remaining release gates: real Drive-file image tests, authenticated Admin/Teacher/Student/Guardian workflow tests, Firestore Rules emulator/permission tests, and responsive/PWA checks on physical devices. These require browser/device and Firebase project access and are not represented as completed here.

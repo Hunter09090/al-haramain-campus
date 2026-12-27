@@ -1,6 +1,7 @@
 /* =========================================================
    PUBLIC GALLERY PAGE
 ========================================================= */
+import { setDriveImage } from "./drive-image.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 import { getFirestore, collection, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
@@ -54,7 +55,7 @@ function createGalleryCard(data) {
   card.tabIndex = 0;
 
   const image = document.createElement("img");
-  image.src = url;
+  setDriveImage(image, url);
   image.alt = data.title || "আল-হারামাইন মডেল মাদ্রাসার ছবি";
   image.loading = "lazy";
 
@@ -72,11 +73,11 @@ function createGalleryCard(data) {
 
   const label = data.title || data.description || "মাদ্রাসার গ্যালারির ছবি";
   card.append(image, caption);
-  card.addEventListener("click", () => openLightbox(url, label));
+  card.addEventListener("click", () => openLightbox(image.currentSrc || image.src || url, label));
   card.addEventListener("keydown", (event) => {
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
-      openLightbox(url, label);
+      openLightbox(image.currentSrc || image.src || url, label);
     }
   });
   return card;

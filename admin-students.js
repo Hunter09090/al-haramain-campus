@@ -2,6 +2,7 @@
    ADMIN PUBLIC STUDENT CARD DIRECTORY
    Stores only the limited fields used by public ID lookup.
 ========================================================= */
+import { setDriveImage } from "./drive-image.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 import { getFirestore, collection, addDoc, getDocs, updateDoc, deleteDoc, doc, getDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
@@ -61,7 +62,7 @@ document.getElementById("studentPhoto").addEventListener("input", () => {
     placeholder.hidden = false;
     return;
   }
-  preview.src = url;
+  setDriveImage(preview, url, "w500");
   preview.hidden = false;
   placeholder.hidden = true;
 });
@@ -93,7 +94,7 @@ function renderStudents() {
     const photoUrl = validPhotoUrl(student.photoUrl);
     if (photoUrl) {
       const image = document.createElement("img");
-      image.src = photoUrl;
+      setDriveImage(image, photoUrl, "w500");
       image.alt = "";
       image.loading = "lazy";
       row.appendChild(image);
@@ -127,7 +128,7 @@ function renderStudents() {
       document.getElementById("studentId").value = student.studentId || "";
       document.getElementById("studentPhoto").value = student.photoUrl || "";
       const url = validPhotoUrl(student.photoUrl);
-      if (url) preview.src = url;
+      if (url) setDriveImage(preview, url, "w500");
       preview.hidden = !url;
       placeholder.hidden = Boolean(url);
       document.getElementById("formTitle").textContent = "শিক্ষার্থীর তথ্য সম্পাদনা";

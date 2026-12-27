@@ -25,12 +25,48 @@ async function initTeacherDirectory() {
   }
 
   function safeImageUrl(value) {
+    const input = String(value || "").trim();
+    if (/^[A-Za-z0-9_-]{20,}$/.test(input)) return input;
     try {
-      const url = new URL(String(value || ""), window.location.href);
+      const url = new URL(input, window.location.href);
       return url.protocol === "https:" ? url.href : "";
     } catch {
       return "";
     }
+  }
+
+  function setTeacherDriveImage(image, value) {
+    const input = String(value || "").trim();
+    let fileId = /^[A-Za-z0-9_-]{20,}$/.test(input) ? input : "";
+    try {
+      const url = new URL(input);
+      if (["drive.google.com", "drive.usercontent.google.com"].includes(url.hostname.toLowerCase())) {
+        fileId = url.searchParams.get("id") || fileId;
+        if (!fileId) {
+          const match = url.pathname.match(/\/(?:file\/d|d)\/([A-Za-z0-9_-]+)/);
+          if (match) fileId = match[1];
+        }
+      }
+    } catch {
+      // A non-URL value is accepted only when it matches a Drive file ID.
+    }
+
+    const candidates = fileId
+      ? [
+          "https://drive.google.com/thumbnail?id=" + encodeURIComponent(fileId) + "&sz=w800",
+          "https://drive.google.com/uc?export=view&id=" + encodeURIComponent(fileId),
+          "https://lh3.googleusercontent.com/d/" + encodeURIComponent(fileId)
+        ]
+      : [safeImageUrl(input)].filter(Boolean);
+
+    let index = 0;
+    image.addEventListener("error", (event) => {
+      if (index + 1 < candidates.length) {
+        event.stopImmediatePropagation();
+        image.src = candidates[++index];
+      }
+    }, true);
+    image.src = candidates[0] || "";
   }
 
   function createPlaceholder() {
@@ -51,7 +87,7 @@ async function initTeacherDirectory() {
 
     if (imageUrl) {
       const image = document.createElement("img");
-      image.src = imageUrl;
+      setTeacherDriveImage(image, imageUrl);
       image.alt = (teacher.name || "শিক্ষক") + " - ছবি";
       image.loading = "lazy";
       image.addEventListener("error", () => photo.replaceChildren(createPlaceholder()), { once: true });

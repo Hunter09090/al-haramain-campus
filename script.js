@@ -335,39 +335,28 @@ document.addEventListener("DOMContentLoaded", () => {
         img.src = converted;
       }
 
-      img.addEventListener(
-        "error",
-        () => {
-          img.classList.add("image-error");
-
-          /*
-           * Prevent infinite error loops.
-           */
-          if (!img.dataset.errorHandled) {
-            img.dataset.errorHandled = "true";
-
-            img.src =
-              "data:image/svg+xml;charset=UTF-8," +
-              encodeURIComponent(`
-                <svg xmlns="http://www.w3.org/2000/svg"
-                     width="800"
-                     height="500"
-                     viewBox="0 0 800 500">
-                  <rect width="800" height="500" fill="#eef2f5"/>
-                  <text x="400"
-                        y="245"
-                        text-anchor="middle"
-                        font-family="Arial"
-                        font-size="26"
-                        fill="#64748b">
-                    Image unavailable
-                  </text>
-                </svg>
-              `);
-          }
-        },
-        { once: false }
-      );
+      const driveId = getGoogleDriveId(source);
+      const fallbacks = driveId
+        ? [
+            `https://drive.google.com/uc?export=view&id=${encodeURIComponent(driveId)}`,
+            `https://lh3.googleusercontent.com/d/${encodeURIComponent(driveId)}`
+          ]
+        : [];
+      let fallbackIndex = 0;
+      img.addEventListener("error", (event) => {
+        if (fallbackIndex < fallbacks.length) {
+          event.stopImmediatePropagation();
+          img.src = fallbacks[fallbackIndex++];
+          return;
+        }
+        img.classList.add("image-error");
+        if (!img.dataset.errorHandled) {
+          img.dataset.errorHandled = "true";
+          img.src = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500"><rect width="800" height="500" fill="#eef2f5"/><text x="400" y="245" text-anchor="middle" font-family="Arial" font-size="26" fill="#64748b">Image unavailable</text></svg>'
+          );
+        }
+      }, true);
     });
   }
 

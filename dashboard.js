@@ -1,3 +1,4 @@
+import{setDriveImage}from"./drive-image.js";
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 import{getAuth,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 import{getFirestore,doc,getDoc,collection,query,where,getDocs}from"https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
@@ -6,10 +7,8 @@ const c={apiKey:"AIzaSyDYKfabHaqiUrX7__NT-M1IwOREXl9XIBA",authDomain:"al-haramai
 
 function safeStudentPhoto(value) {
   const input = String(value || "").trim();
-  const driveId = input.match(/(?:\/file\/d\/|[?&]id=)([A-Za-z0-9_-]+)/);
-  if (driveId) return "https://drive.google.com/thumbnail?id=" + driveId[1] + "&sz=w500";
   try { const url = new URL(input); return url.protocol === "https:" ? url.href : ""; }
-  catch { return ""; }
+  catch { return /^[A-Za-z0-9_-]{20,}$/.test(input) ? input : ""; }
 }
 
 function renderDigitalIdCard(profile, uid) {
@@ -25,7 +24,7 @@ function renderDigitalIdCard(profile, uid) {
   const photoUrl = safeStudentPhoto(profile.photoUrl);
   if (photoUrl) {
     const img = document.createElement("img");
-    img.src = photoUrl; img.alt = "শিক্ষার্থীর ছবি"; img.referrerPolicy = "no-referrer";
+    setDriveImage(img, photoUrl, "w500"); img.alt = "শিক্ষার্থীর ছবি"; img.referrerPolicy = "no-referrer";
     img.onerror = () => { photo.textContent = "🎓"; };
     photo.append(img);
   } else photo.textContent = "🎓";
