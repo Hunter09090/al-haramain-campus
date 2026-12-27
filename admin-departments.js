@@ -1,7 +1,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 import {
   getFirestore, collection, getDocs, addDoc, updateDoc, deleteDoc,
-  doc, getDoc, setDoc, serverTimestamp
+  doc, getDoc, setDoc, writeBatch, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 import {
   getAuth, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence
@@ -68,9 +68,10 @@ async function seedCurrentWebsiteDepartments() {
   const snapshot = await getDocs(collection(db, "departments"));
   if (!snapshot.empty) return false;
 
+  const batch = writeBatch(db);
   for (const item of defaultDepartments) {
     const { id, ...data } = item;
-    await setDoc(doc(db, "departments", id), {
+    batch.set(doc(db, "departments", id), {
       ...data,
       active: true,
       createdAt: serverTimestamp(),
@@ -78,6 +79,7 @@ async function seedCurrentWebsiteDepartments() {
       source: "current-website-defaults"
     });
   }
+  await batch.commit();
   return true;
 }
 
