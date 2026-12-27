@@ -187,13 +187,13 @@ async function loadGuardianChildren(user) {
 
 onAuthStateChanged(auth, async (user) => {
   if (!user) {
-    location.replace("portal-login.html");
+    location.replace("portal-login.html?portal=parent");
     return;
   }
 
-  if (!user.emailVerified || !user.providerData.some((item) => item.providerId === "password")) {
+  if (!user.emailVerified || !user.providerData.some((item) => ["password", "google.com"].includes(item.providerId))) {
     await signOut(auth);
-    location.replace("portal-login.html?access=verification");
+    location.replace("portal-login.html?portal=parent&access=verification");
     return;
   }
 
