@@ -519,3 +519,40 @@ footer h2, footer h3, footer strong, footer a, footer p,
   :where(p,small,.muted,.description) {
   color: #52645a;
 }
+
+
+/* Targeted readability corrections for the homepage's two requested sections. */
+.values-section .section-heading h2 { color: #ffffff !important; }
+.values-section .section-heading p {
+  color: rgba(255, 255, 255, .94) !important;
+  opacity: 1 !important;
+  max-width: 760px;
+}
+.values-section .value-card {
+  background: #ffffff !important;
+  border-color: rgba(255, 255, 255, .72) !important;
+  color: #172a23 !important;
+}
+.values-section .value-card h3 { color: #103f33 !important; }
+.values-section .value-card p {
+  color: #40564b !important;
+  opacity: 1 !important;
+}
+.values-section .value-card > span {
+  color: #8a692f !important;
+  font-weight: 750;
+}
+.values-section .value-icon { color: #0e6048 !important; }
+.director-section .director-card { background: #ffffff !important; }
+.director-section .director-content h2 { color: #103f33 !important; }
+.director-section #directorMessage,
+.director-section #directorMessage p {
+  color: #34483e !important;
+  opacity: 1 !important;
+  line-height: 1.95;
+}
+.director-section .director-info strong { color: #103f33 !important; }
+.director-section .director-info span {
+  color: #52645a !important;
+  opacity: 1 !important;
+}
