@@ -32,7 +32,7 @@ onAuthStateChanged(auth, async (user) => {
   }
 
   try {
-    if (!user.emailVerified || !user.providerData.some((item) => item.providerId === "password")) {
+    if (!user.emailVerified || !user.providerData.some((item) => ["password", "google.com"].includes(item.providerId))) {
       throw new Error("UNVERIFIED");
     }
 
