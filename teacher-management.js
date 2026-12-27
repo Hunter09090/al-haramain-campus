@@ -22,12 +22,24 @@ let editingTeacherId = null;
 
 function setTeacherDriveImage(image, value, size = "w800") {
   const input = String(value || "").trim();
-  const match = input.match(/(?:\\/file\\/d\\/|\\/d\\/|[?&]id=)([A-Za-z0-9_-]+)/);
-  const candidates = match
+  let id = "";
+  try {
+    const url = new URL(input);
+    if (url.hostname === "drive.google.com" || url.hostname === "drive.usercontent.google.com") {
+      id = url.searchParams.get("id") || "";
+      if (!id) {
+        const parts = url.pathname.split("/").filter(Boolean);
+        const marker = parts.indexOf("d");
+        if (marker >= 0) id = parts[marker + 1] || "";
+      }
+    }
+  } catch {}
+  const safeId = encodeURIComponent(id);
+  const candidates = id
     ? [
-        "https://drive.google.com/thumbnail?id=" + match[1] + "&sz=" + size,
-        "https://drive.google.com/uc?export=view&id=" + match[1],
-        "https://lh3.googleusercontent.com/d/" + match[1]
+        "https://drive.google.com/thumbnail?id=" + safeId + "&sz=" + size,
+        "https://drive.google.com/uc?export=view&id=" + safeId,
+        "https://lh3.googleusercontent.com/d/" + safeId
       ]
     : [input];
   let index = 0;
@@ -39,7 +51,6 @@ function setTeacherDriveImage(image, value, size = "w800") {
   }, true);
   image.src = candidates[0] || "";
 }
-
 function safeTeacherImage(value) {
   try {
     const url = new URL(String(value || ""));
