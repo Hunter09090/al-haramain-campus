@@ -1,0 +1,149 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import test, { before, after, beforeEach } from "node:test";
+import assert from "node:assert/strict";
+import {
+  initializeTestEnvironment,
+  assertSucceeds,
+  assertFails
+} from "@firebase/rules-unit-testing";
+import {
+  collection,
+  deleteDoc,
+  doc,
+  getDoc,
+  getDocs,
+  query,
+  setDoc,
+  updateDoc,
+  where,
+  Timestamp
+} from "firebase/firestore";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const rules = fs.readFileSync(path.join(__dirname, "..", "firestore.rules"), "utf8");
+const projectId = "demo-al-haramain-campus";
+let env;
+
+const now = Timestamp.fromDate(new Date("2026-01-01T00:00:00.000Z"));
+const activeStudent = (uid, className = "Class 5") => ({
+  uid, name: uid, className, roll: "01", academicYear: "2026",
+  status: "active", createdAt: now
+});
+
+before(async () => {
+  env = await initializeTestEnvironment({
+    projectId,
+    firestore: { rules }
+  });
+});
+
+after(async () => {
+  await env?.cleanup();
+});
+
+beforeEach(async () => {
+  await env.clearFirestore();
+  await env.withSecurityRulesDisabled(async context => {
+    const db = context.firestore();
+    await setDoc(doc(db, "admins", "admin-1"), {
+      uid: "admin-1", email: "admin@example.test", role: "admin", status: "active"
+    });
+    await setDoc(doc(db, "students", "student-1"), activeStudent("student-1"));
+    await setDoc(doc(db, "students", "student-2"), activeStudent("student-2", "Class 6"));
+    await setDoc(doc(db, "teacherAccounts", "teacher-1"), {
+      uid: "teacher-1", name: "Teacher", email: "teacher@example.test",
+      designation: "Teacher", department: "General", status: "active",
+      allowedClasses: ["Class 5"], subjects: ["Math"]
+    });
+    await setDoc(doc(db, "guardianLinks", "guardian-1_student-1"), {
+      guardianUid: "guardian-1", studentUid: "student-1",
+      studentName: "Student One", className: "Class 5",
+      status: "active", createdAt: now
+    });
+    await setDoc(doc(db, "attendance", "student-1_2026-01-01"), {
+      studentUid: "student-1", studentName: "Student One", className: "Class 5",
+      date: "2026-01-01", status: "present", createdAt: now
+    });
+    await setDoc(doc(db, "fees", "fee-student-1"), {
+      studentUid: "student-1", studentName: "Student One", className: "Class 5",
+      roll: "01", month: "January", academicYear: "2026",
+      totalAmount: 1000, paidAmount: 500, dueAmount: 500,
+      status: "partial", createdAt: now, updatedAt: now
+    });
+    await setDoc(doc(db, "results", "result-student-1"), {
+      studentUid: "student-1", studentName: "Student One", className: "Class 5",
+      examType: "Annual", resultValue: "A", createdAt: now
+    });
+  });
+});
+
+const signed = (uid, extra = {}) => env.authenticatedContext(uid, {
+  email: uid + "@example.test",
+  email_verified: true,
+  ...extra
+}).firestore();
+
+test("active Admin can create, read, update and delete managed role records", async () => {
+  const db = signed("admin-1");
+  const studentRef = doc(db, "students", "student-3");
+  await assertSucceeds(setDoc(studentRef, activeStudent("student-3")));
+  await assertSucceeds(getDoc(studentRef));
+  await assertSucceeds(updateDoc(studentRef, { status: "inactive" }));
+  await assertSucceeds(deleteDoc(studentRef));
+
+  const guardianRef = doc(db, "guardianLinks", "guardian-2_student-2");
+  await assertSucceeds(setDoc(guardianRef, {
+    guardianUid: "guardian-2", studentUid: "student-2",
+    studentName: "Student Two", className: "Class 6",
+    status: "active", createdAt: now
+  }));
+  await assertSucceeds(updateDoc(guardianRef, { status: "active", updatedAt: now }));
+  await assertSucceeds(deleteDoc(guardianRef));
+});
+
+test("Student can read only own profile, attendance, fee and result", async () => {
+  const db = signed("student-1");
+  await assertSucceeds(getDoc(doc(db, "students", "student-1")));
+  await assertFails(getDoc(doc(db, "students", "student-2")));
+  await assertSucceeds(getDoc(doc(db, "attendance", "student-1_2026-01-01")));
+  await assertSucceeds(getDoc(doc(db, "fees", "fee-student-1")));
+  await assertSucceeds(getDoc(doc(db, "results", "result-student-1")));
+});
+
+test("Guardian can read linked child records but not another child's private data", async () => {
+  const db = signed("guardian-1");
+  await assertSucceeds(getDoc(doc(db, "guardianLinks", "guardian-1_student-1")));
+  await assertSucceeds(getDoc(doc(db, "attendance", "student-1_2026-01-01")));
+  await assertSucceeds(getDoc(doc(db, "fees", "fee-student-1")));
+  await assertFails(getDoc(doc(db, "fees", "fee-student-2")));
+  await assertFails(getDoc(doc(db, "attendance", "student-2_2026-01-01")));
+});
+
+test("Teacher can record attendance only for a student in an assigned class", async () => {
+  const db = signed("teacher-1");
+  await assertSucceeds(setDoc(doc(db, "attendance", "student-1_2026-01-02"), {
+    studentUid: "student-1", studentName: "Student One", className: "Class 5",
+    date: "2026-01-02", status: "late", note: "Late arrival",
+    createdAt: now, updatedAt: now
+  }));
+  await assertFails(setDoc(doc(db, "attendance", "student-2_2026-01-02"), {
+    studentUid: "student-2", studentName: "Student Two", className: "Class 6",
+    date: "2026-01-02", status: "present", createdAt: now
+  }));
+});
+
+test("Unapproved Google UID cannot read private student records", async () => {
+  const db = signed("unapproved-google-user", { firebase: { sign_in_provider: "google.com" } });
+  await assertFails(getDoc(doc(db, "students", "student-1")));
+  await assertFails(getDocs(collection(db, "fees")));
+});
+
+test("Inactive Admin loses administrative write access", async () => {
+  await env.withSecurityRulesDisabled(async context => {
+    await updateDoc(doc(context.firestore(), "admins", "admin-1"), { status: "inactive" });
+  });
+  const db = signed("admin-1");
+  await assertFails(setDoc(doc(db, "students", "student-4"), activeStudent("student-4")));
+});
