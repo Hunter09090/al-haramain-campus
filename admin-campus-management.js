@@ -338,3 +338,28 @@ onAuthStateChanged(auth, async (user) => {
     location.replace("portal-login.html?access=admin");
   }
 });
+
+$("backupFile").addEventListener("change",()=>{$("backupPreview").replaceChildren();showMessage("backupMessage","ফাইল নির্বাচন করে প্রিভিউ দেখুন।");});
+$("previewBackup").addEventListener("click",async()=>{
+ const file=$("backupFile").files[0],host=$("backupPreview");host.replaceChildren();
+ if(!file){showMessage("backupMessage","একটি JSON ফাইল নির্বাচন করুন।",true);return;}
+ if(file.size>20*1024*1024){showMessage("backupMessage","ফাইলটি ২০ MB-এর বেশি।",true);return;}
+ try{
+  const backup=JSON.parse(await file.text());
+  if(backup.product!=="Al-Haramain Digital Campus"||backup.formatVersion!==1||!backup.collections||typeof backup.collections!=="object"||Array.isArray(backup.collections))throw Error("Invalid backup format");
+  const allowed=new Set([...collectionsForBackup,"siteSettings","publicStats"]);
+  let total=0;const rows=[];
+  for(const [name,items] of Object.entries(backup.collections)){
+   if(!allowed.has(name)||!Array.isArray(items))throw Error("Unknown collection or invalid list: "+name);
+   const ids=new Set();
+   for(const item of items){
+    if(!item||typeof item.id!=="string"||!item.id||item.id.includes("/")||ids.has(item.id)||!item.data||typeof item.data!=="object"||Array.isArray(item.data))throw Error("Invalid or duplicate record in "+name);
+    ids.add(item.id);
+   }
+   total+=items.length;rows.push([name,items.length]);
+  }
+  if(!rows.length)throw Error("Empty backup");
+  for(const [name,count] of rows)host.append(makeRecord(name,count.toLocaleString("bn-BD")+"টি রেকর্ড"));
+  showMessage("backupMessage","ফরম্যাট যাচাই সম্পন্ন: "+total.toLocaleString("bn-BD")+"টি রেকর্ড। কোনো ডেটা পরিবর্তন করা হয়নি।");
+ }catch(error){host.replaceChildren();showMessage("backupMessage","ব্যাকআপ যাচাই ব্যর্থ: "+error.message,true);}
+});
