@@ -216,7 +216,7 @@ async function loadNotices() {
 
 
     noticesLoaded = true;
-    renderNotices(allNotices);
+    applyNoticeFilters();
 
 
   } catch (error) {
@@ -251,7 +251,7 @@ function renderNotices(notices) {
 
   if (!notices.length) {
 
-    showEmpty(noticeSearch.value.trim() ? "অনুসন্ধানে কোনো নোটিশ পাওয়া যায়নি।" : "বর্তমানে প্রদর্শনের জন্য কোনো নোটিশ নেই।");
+    showEmpty(document.getElementById("noticeUnreadOnly")?.checked ? "কোনো অপঠিত নোটিশ পাওয়া যায়নি।" : noticeSearch.value.trim() ? "অনুসন্ধানে কোনো নোটিশ পাওয়া যায়নি।" : "বর্তমানে প্রদর্শনের জন্য কোনো নোটিশ নেই।");
 
     return;
 
@@ -352,6 +352,7 @@ function renderNotices(notices) {
       markNoticeRead(notice.id);
       readButton.textContent = "পঠিত";
       readButton.disabled = true;
+      if (document.getElementById("noticeUnreadOnly")?.checked) applyNoticeFilters();
     });
     card.querySelector(".notice-page-content").appendChild(readButton);
     noticeList.appendChild(card);
@@ -366,59 +367,20 @@ function renderNotices(notices) {
    SEARCH
 ================================================ */
 
-noticeSearch.addEventListener(
-  "input",
-  () => {
-
-    if (!noticesLoaded) return;
-
-    const search =
-      noticeSearch.value
-        .trim()
-        .toLowerCase();
-
-
-    if (!search) {
-
-      renderNotices(
-        allNotices
-      );
-
-      return;
-
-    }
-
-
-    const filtered =
-      allNotices.filter(notice => {
-
-        const title =
-          (
-            notice.title || ""
-          ).toLowerCase();
-
-
-        const description =
-          (
-            notice.description ||
-            notice.text ||
-            ""
-          ).toLowerCase();
-
-
-        return (
-          title.includes(search) ||
-          description.includes(search)
-        );
-
-      });
-
-
-    renderNotices(filtered);
-
-  }
-);
-
+const unreadOnly = document.getElementById("noticeUnreadOnly");
+function applyNoticeFilters() {
+  if (!noticesLoaded) return;
+  const search = noticeSearch.value.trim().toLowerCase();
+  const filtered = allNotices.filter(notice => {
+    if (unreadOnly && unreadOnly.checked && readIds.has(notice.id)) return false;
+    return !search || [notice.title, notice.description || notice.text].some(
+      value => String(value || "").toLowerCase().includes(search)
+    );
+  });
+  renderNotices(filtered);
+}
+noticeSearch.addEventListener("input", applyNoticeFilters);
+if (unreadOnly) unreadOnly.addEventListener("change", applyNoticeFilters);
 
 
 /* ================================================
