@@ -30,3 +30,10 @@ This document tracks the full requested scope. All work in this branch is a draf
 4. Test Android/mobile layouts and PWA cache refresh.
 5. Review the backup contents and test restore against a non-production test dataset before enabling restore.
 6. Merge only after review and explicit approval. Production `main` remains unchanged until then.
+
+## Follow-up draft changes
+- Daily attendance overview: date, class and status filters over the latest 100 records.
+- Report summary: class and attendance-month filters, CSV download and print layout. Month applies only to attendance; class filters require matching className fields.
+- Backup: local format validation and record-count preview only. Restore writes remain disabled pending test-dataset validation and explicit approval.
+- Offline shell: cache version 27; tolerate unavailable assets and limit cache cleanup to campus caches.
+- JavaScript syntax checks passed for admin-campus-management.js, admin-campus-operations.js, notice.js and sw.js. These are not browser or Firebase integration tests.
