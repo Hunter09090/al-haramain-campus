@@ -48,12 +48,12 @@ beforeEach(async () => {
   await env.withSecurityRulesDisabled(async context => {
     const db = context.firestore();
     await setDoc(doc(db, "admins", "admin-1"), {
-      uid: "admin-1", email: "admin@example.test", role: "admin", status: "active"
+      uid: "admin-1", email: "admin-1@example.test", role: "admin", status: "active"
     });
     await setDoc(doc(db, "students", "student-1"), activeStudent("student-1"));
     await setDoc(doc(db, "students", "student-2"), activeStudent("student-2", "Class 6"));
     await setDoc(doc(db, "teacherAccounts", "teacher-1"), {
-      uid: "teacher-1", name: "Teacher", email: "teacher@example.test",
+      uid: "teacher-1", name: "Teacher", email: "teacher-1@example.test",
       designation: "Teacher", department: "General", status: "active",
       allowedClasses: ["Class 5"], subjects: ["Math"]
     });
@@ -82,6 +82,7 @@ beforeEach(async () => {
 const signed = (uid, extra = {}) => env.authenticatedContext(uid, {
   email: uid + "@example.test",
   email_verified: true,
+  firebase: { sign_in_provider: "password" },
   ...extra
 }).firestore();
 
@@ -146,4 +147,84 @@ test("Inactive Admin loses administrative write access", async () => {
   });
   const db = signed("admin-1");
   await assertFails(setDoc(doc(db, "students", "student-4"), activeStudent("student-4")));
+});
+
+
+test("Admin privileges require verified Email/Password and matching Admin email", async () => {
+  const googleAdmin = signed("admin-1", { firebase: { sign_in_provider: "google.com" } });
+  await assertFails(setDoc(doc(googleAdmin, "students", "blocked-google-admin"), activeStudent("blocked-google-admin")));
+
+  const wrongEmailAdmin = env.authenticatedContext("admin-1", {
+    email: "different@example.test", email_verified: true,
+    firebase: { sign_in_provider: "password" }
+  }).firestore();
+  await assertFails(setDoc(doc(wrongEmailAdmin, "students", "blocked-email-admin"), activeStudent("blocked-email-admin")));
+});
+
+test("Teacher privileges require verified Email/Password", async () => {
+  const googleTeacher = signed("teacher-1", { firebase: { sign_in_provider: "google.com" } });
+  await assertFails(setDoc(doc(googleTeacher, "attendance", "student-1_2026-01-03"), {
+    studentUid: "student-1", studentName: "Student One", className: "Class 5",
+    date: "2026-01-03", status: "present", createdAt: now
+  }));
+});
+
+test("Guardian Google UID can read only explicitly linked child records", async () => {
+  const db = signed("guardian-1", { firebase: { sign_in_provider: "google.com" } });
+  await assertSucceeds(getDoc(doc(db, "guardianLinks", "guardian-1_student-1")));
+  await assertSucceeds(getDoc(doc(db, "fees", "fee-student-1")));
+  await assertFails(getDoc(doc(db, "students", "student-1")));
+});
+
+test("Student Google UID can read only its own active student profile", async () => {
+  const db = signed("student-1", { firebase: { sign_in_provider: "google.com" } });
+  await assertSucceeds(getDoc(doc(db, "students", "student-1")));
+  await assertFails(getDoc(doc(db, "students", "student-2")));
+});
+
+test("Admin can append incremental fee payment history", async () => {
+  const db = signed("admin-1");
+  await assertSucceeds(updateDoc(doc(db, "fees", "fee-student-1"), {
+    paidAmount: 700,
+    dueAmount: 300,
+    status: "partial",
+    paymentHistory: [{
+      amount: 200,
+      date: "2026-01-02T10:00:00.000Z",
+      method: "Cash",
+      recordedBy: "admin@example.test",
+      paidTotalAfter: 700,
+      dueAfter: 300
+    }],
+    updatedAt: now
+  }));
+});
+
+test("Unknown collections remain denied and public content remains readable", async () => {
+  const anonymous = env.unauthenticatedContext().firestore();
+  await assertFails(getDoc(doc(anonymous, "futurePrivateCollection", "record-1")));
+  await assertSucceeds(getDoc(doc(anonymous, "notices", "notice-1")));
+});
+
+test("Only the designated verified password UID can bootstrap the first Admin role", async () => {
+  const ownerUid = "3ZlMh6d0ImRhKyZ7tQeZXo6h2jj1";
+  const owner = env.authenticatedContext(ownerUid, {
+    email: "owner@example.test", email_verified: true,
+    firebase: { sign_in_provider: "password" }
+  }).firestore();
+  await assertSucceeds(setDoc(doc(owner, "admins", ownerUid), {
+    uid: ownerUid, name: "Owner", email: "owner@example.test",
+    role: "admin", status: "active", createdAt: now
+  }));
+  await env.withSecurityRulesDisabled(async context => {
+    await deleteDoc(doc(context.firestore(), "admins", ownerUid));
+  });
+  const googleOwner = env.authenticatedContext(ownerUid, {
+    email: "owner@example.test", email_verified: true,
+    firebase: { sign_in_provider: "google.com" }
+  }).firestore();
+  await assertFails(setDoc(doc(googleOwner, "admins", ownerUid), {
+    uid: ownerUid, name: "Owner", email: "owner@example.test",
+    role: "admin", status: "active", createdAt: now
+  }));
 });
