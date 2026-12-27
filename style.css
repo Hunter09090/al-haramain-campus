@@ -5029,3 +5029,12 @@ footer a:hover {
   .site-header #brandNameBn { font-size:17px; }
   .site-header #brandNameEn { font-size:12px; }
 }
+
+
+/* Desktop floating contacts: keep Facebook clearly above WhatsApp with a visible gap. */
+@media (min-width: 769px) {
+  .floating-facebook {
+    bottom: 146px !important;
+    right: 18px !important;
+  }
+}
