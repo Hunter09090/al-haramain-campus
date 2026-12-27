@@ -248,6 +248,29 @@ test("Existing Admin can repair only their own legacy email and missing active s
   }));
 });
 
+test("Existing Admin without a legacy uid field can repair only email and active status", async () => {
+  await env.withSecurityRulesDisabled(async context => {
+    await setDoc(doc(context.firestore(), "admins", "legacy-no-uid"), {
+      email: "old-address@example.test", role: "admin"
+    });
+  });
+
+  const legacy = env.authenticatedContext("legacy-no-uid", {
+    email: "verified-admin@example.test",
+    email_verified: true,
+    firebase: { sign_in_provider: "password" }
+  }).firestore();
+
+  await assertSucceeds(updateDoc(doc(legacy, "admins", "legacy-no-uid"), {
+    email: "verified-admin@example.test",
+    status: "active"
+  }));
+  await assertSucceeds(getDoc(doc(legacy, "admins", "legacy-no-uid")));
+  await assertFails(updateDoc(doc(legacy, "admins", "legacy-no-uid"), {
+    uid: "attacker-controlled-uid"
+  }));
+});
+
 test("Only the designated verified password UID can bootstrap the first Admin role", async () => {
   const ownerUid = "3ZlMh6d0ImRhKyZ7tQeZXo6h2jj1";
   const owner = env.authenticatedContext(ownerUid, {
