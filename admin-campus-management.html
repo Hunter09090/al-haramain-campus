@@ -112,7 +112,11 @@
         <h2>ডেটা ব্যাকআপ</h2>
         <div class="notice-box">ব্যাকআপে শিক্ষার্থী, শিক্ষক, অভিভাবক সংযোগ, ফলাফল, উপস্থিতি ও আর্থিক তথ্য থাকতে পারে। ফাইলটি ব্যক্তিগতভাবে সংরক্ষণ করুন এবং অননুমোদিত কারও সঙ্গে শেয়ার করবেন না।</div>
         <button class="action-btn" id="downloadBackup" type="button">সম্পূর্ণ JSON Backup ডাউনলোড</button>
-        <p id="backupMessage" class="status-line" role="status">Restore সুবিধা পরবর্তী ধাপে যোগ হবে; আপাতত নিরাপদ Export চালু আছে।</p>
+        <label for="backupFile">JSON ব্যাকআপ যাচাই</label>
+        <input id="backupFile" type="file" accept=".json,application/json">
+        <button class="action-btn" id="previewBackup" type="button">ব্যাকআপ প্রিভিউ</button>
+        <div id="backupPreview" class="record-list"></div>
+        <p id="backupMessage" class="status-line" role="status">ব্যাকআপ ফাইল যাচাই করে প্রিভিউ দেখুন। এই ধাপে ডেটাবেজে Restore লেখা হবে না।</p>
       </section>
     </div>
   </main>
