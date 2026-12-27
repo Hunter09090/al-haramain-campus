@@ -116,34 +116,104 @@ async function loadFees() {
       + " · জমা ৳" + Number(fee.paidAmount || 0).toLocaleString("en-US")
       + " · বকেয়া ৳" + Number(fee.dueAmount || 0).toLocaleString("en-US")
       + " · " + fee.status;
-    const row = makeRecord(fee.studentName, detail, "জমা আপডেট", async () => {
-      const input = prompt("এ পর্যন্ত মোট কত টাকা জমা হয়েছে?", String(fee.paidAmount || 0));
-      if (input === null) return;
-      const paidAmount = Number(input);
-      if (!Number.isInteger(paidAmount) || paidAmount < 0 || paidAmount > Number(fee.totalAmount || 0)) {
-        showMessage("feeMessage", "জমার পরিমাণ পূর্ণ টাকা হতে হবে এবং মোট ফি অতিক্রম করা যাবে না।", true);
+    const history = Array.isArray(fee.paymentHistory) ? fee.paymentHistory : [];
+    const row = makeRecord(fee.studentName, detail + " · লেনদেন " + history.length + "টি", "নতুন জমা", async () => {
+      const dueBefore = Number(fee.dueAmount ?? (Number(fee.totalAmount || 0) - Number(fee.paidAmount || 0)));
+      if (dueBefore <= 0) {
+        showMessage("feeMessage", "এই ফি সম্পূর্ণ পরিশোধিত।", true);
         return;
       }
+      const input = prompt("আজ নতুন করে কত টাকা জমা হয়েছে? (বকেয়া: " + dueBefore + " টাকা)", "");
+      if (input === null) return;
+      const amount = Number(input);
+      if (!Number.isInteger(amount) || amount <= 0 || amount > dueBefore) {
+        showMessage("feeMessage", "জমার পরিমাণ ধনাত্মক পূর্ণ টাকা হতে হবে এবং বকেয়া অতিক্রম করা যাবে না।", true);
+        return;
+      }
+      const note = prompt("পেমেন্টের মাধ্যম/রেফারেন্স (ঐচ্ছিক):", "") || "";
+      const paidAmount = Number(fee.paidAmount || 0) + amount;
       const dueAmount = Number(fee.totalAmount || 0) - paidAmount;
+      const payment = {
+        amount,
+        date: new Date().toISOString(),
+        method: note.trim().slice(0, 100),
+        recordedBy: auth.currentUser?.email || ""
+      };
       try {
         await updateDoc(doc(db, "fees", fee.id), {
           paidAmount,
           dueAmount,
-          status: dueAmount === 0 ? "paid" : paidAmount > 0 ? "partial" : "due",
+          paymentHistory: [...history, payment],
+          status: dueAmount === 0 ? "paid" : "partial",
           updatedAt: serverTimestamp()
         });
-        showMessage("feeMessage", "জমার তথ্য আপডেট হয়েছে।");
+        showMessage("feeMessage", "নতুন জমা সংরক্ষিত হয়েছে। রসিদ প্রিন্ট করা যাবে।");
+        printPaymentReceipt(fee, payment, paidAmount, dueAmount);
         await loadFees();
       } catch (error) {
         console.error("Fee payment update failed:", error);
-        showMessage("feeMessage", "জমার তথ্য আপডেট করা যায়নি।", true);
+        showMessage("feeMessage", "জমার তথ্য সংরক্ষণ করা যায়নি।", true);
       }
     });
     const print = document.createElement("button");
     print.type = "button"; print.textContent = "বিবরণী";
     print.addEventListener("click", () => printFeeStatement(fee));
-    row.append(print); host.append(row);
+    row.append(print);
+    const ledger = document.createElement("details");
+    ledger.style.cssText = "flex-basis:100%;margin:0 0 10px 12px;padding:10px 12px;border:1px solid var(--campus-border);border-radius:10px;background:var(--campus-surface)";
+    const summary = document.createElement("summary");
+    summary.textContent = "পেমেন্ট হিস্ট্রি (" + history.length + ")";
+    ledger.append(summary);
+    if (!history.length) {
+      const empty = document.createElement("p");
+      empty.textContent = "এখনো কোনো পৃথক জমার লেনদেন সংরক্ষিত নেই।";
+      ledger.append(empty);
+    } else {
+      history.forEach((payment, index) => {
+        const entry = document.createElement("div");
+        entry.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--campus-border)";
+        const label = document.createElement("span");
+        const date = payment.date ? new Date(payment.date).toLocaleString("bn-BD") : "তারিখ নেই";
+        label.textContent = (index + 1).toLocaleString("bn-BD") + ". ৳" + Number(payment.amount || 0).toLocaleString("bn-BD") + " · " + date + (payment.method ? " · " + payment.method : "");
+        const receipt = document.createElement("button");
+        receipt.type = "button";
+        receipt.textContent = "রসিদ প্রিন্ট";
+        receipt.addEventListener("click", () => printPaymentReceipt(fee, payment, null, null));
+        entry.append(label, receipt);
+        ledger.append(entry);
+      });
+    }
+    host.append(row, ledger);
   });
+}
+
+function printPaymentReceipt(fee, payment, currentPaid, currentDue) {
+  const sheet = $("feePrintSheet");
+  sheet.replaceChildren();
+  const heading = document.createElement("h1");
+  heading.textContent = "Al-Haramain Model Madrasa — পেমেন্ট রসিদ";
+  sheet.append(heading);
+  const money = value => "৳" + Number(value || 0).toLocaleString("bn-BD");
+  const fields = [
+    ["রসিদ নম্বর", fee.id + "-" + String((fee.paymentHistory || []).length + (currentPaid === null ? 0 : 1))],
+    ["শিক্ষার্থী", fee.studentName], ["শ্রেণি", fee.className], ["রোল", fee.roll],
+    ["মাস / খাত", fee.month], ["শিক্ষাবর্ষ", fee.academicYear],
+    ["জমার তারিখ", payment.date ? new Date(payment.date).toLocaleString("bn-BD") : "—"],
+    ["এইবার জমা", money(payment.amount)],
+    ["মোট জমা", money(currentPaid ?? fee.paidAmount)],
+    ["বর্তমান বকেয়া", money(currentDue ?? fee.dueAmount)],
+    ["মাধ্যম / রেফারেন্স", payment.method || "—"]
+  ];
+  for (const [label, value] of fields) {
+    const p = document.createElement("p");
+    p.textContent = label + ": " + (value || "—");
+    sheet.append(p);
+  }
+  const footer = document.createElement("p");
+  footer.textContent = "মাদ্রাসার হিসাব শাখা · সংরক্ষিত ডিজিটাল পেমেন্ট রেকর্ড";
+  sheet.append(footer);
+  sheet.hidden = false;
+  try { window.print(); } finally { sheet.hidden = true; }
 }
 
 function printFeeStatement(fee) {
