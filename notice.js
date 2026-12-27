@@ -20,6 +20,7 @@ const noticeSearch =
 
 
 let allNotices = [];
+let noticesLoaded = false;
 
 
 
@@ -201,6 +202,7 @@ async function loadNotices() {
     });
 
 
+    noticesLoaded = true;
     renderNotices(allNotices);
 
 
@@ -344,6 +346,8 @@ function renderNotices(notices) {
 noticeSearch.addEventListener(
   "input",
   () => {
+
+    if (!noticesLoaded) return;
 
     const search =
       noticeSearch.value
@@ -512,6 +516,8 @@ function escapeHTML(value) {
 function showEmpty(message = "বর্তমানে প্রদর্শনের জন্য কোনো নোটিশ নেই।") {
 
   noticeList.innerHTML = "";
+  const heading = noticeEmpty.querySelector("h3");
+  if (heading) heading.textContent = message.includes("যায়নি") || message.includes("যাচ্ছে না") ? "নোটিশ প্রদর্শন" : "কোনো নোটিশ পাওয়া যায়নি";
   const description = noticeEmpty.querySelector("p");
   if (description) description.textContent = message;
   noticeEmpty.hidden = false;
