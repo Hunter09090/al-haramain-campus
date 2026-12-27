@@ -479,3 +479,43 @@ footer h2, footer h3, footer strong, footer a, footer p,
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* =========================================================
+   ACCESSIBILITY FIX — text contrast on dark Emerald surfaces
+   Keep light text on dark panels; keep dark text on light cards.
+========================================================= */
+:where(.admin-sidebar,.welcome,.ops-header,.site-footer,footer,.hero-slide,.hero-section,.bg-emerald-900) {
+  color: #f8fbf8;
+}
+:where(.admin-sidebar,.welcome,.ops-header,.site-footer,footer,.hero-slide,.hero-section,.bg-emerald-900)
+  :where(h1,h2,h3,h4,h5,h6,p,span,strong,b,small,label,li,dt,dd,blockquote,figcaption) {
+  color: #f8fbf8;
+}
+:where(.admin-sidebar,.welcome,.ops-header,.site-footer,footer,.hero-slide,.hero-section,.bg-emerald-900)
+  :where(a:not(.btn):not(button),.sidebar-link) {
+  color: #f3dfb6;
+}
+:where(.admin-sidebar,.welcome,.ops-header,.site-footer,footer,.hero-slide,.hero-section,.bg-emerald-900)
+  :where(a:not(.btn):not(button):hover,.sidebar-link:hover,.sidebar-link.active) {
+  color: #ffffff;
+}
+:where(.admin-sidebar,.welcome,.ops-header,.site-footer,footer,.hero-slide,.hero-section,.bg-emerald-900)
+  :where(button,.btn,input[type="submit"],input[type="button"]) {
+  color: #ffffff;
+}
+/* Form fields and white cards remain dark-on-light even inside dark sections. */
+:where(.admin-sidebar,.welcome,.ops-header,.site-footer,footer,.hero-slide,.hero-section,.bg-emerald-900)
+  :where(input:not([type="checkbox"]):not([type="radio"]),select,textarea) {
+  color: #172a23 !important;
+  background: #ffffff !important;
+}
+:where(.admin-sidebar,.welcome,.ops-header,.site-footer,footer,.hero-slide,.hero-section,.bg-emerald-900)
+  :where(.card,.stat-card,.manage-card,.portal-card,.form-card,.login-box,.department-card,.teacher-card,.notice-card,.achievement-card,.list-section,.management,.value-card,.contact-card,.result-card,.routine-card)
+  :where(h1,h2,h3,h4,h5,h6,p,span,strong,b,small,label,li) {
+  color: #172a23;
+}
+:where(.admin-sidebar,.welcome,.ops-header,.site-footer,footer,.hero-slide,.hero-section,.bg-emerald-900)
+  :where(.card,.stat-card,.manage-card,.portal-card,.form-card,.login-box,.department-card,.teacher-card,.notice-card,.achievement-card,.list-section,.management,.value-card,.contact-card,.result-card,.routine-card)
+  :where(p,small,.muted,.description) {
+  color: #52645a;
+}
