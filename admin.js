@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, signOut } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 import { getFirestore, collection, getCountFromServer, doc, getDoc, setDoc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
 const config = {
@@ -93,6 +93,8 @@ form.addEventListener("submit", async (event) => {
   button.textContent = "যাচাই করা হচ্ছে…";
   showMessage("ইমেইল ও পাসওয়ার্ড যাচাই করা হচ্ছে…");
   try {
+    // Keep the Admin session available when navigating to the separate departments page.
+    await setPersistence(auth, browserLocalPersistence);
     const credential = await signInWithEmailAndPassword(
       auth,
       document.getElementById("adminEmail").value.trim(),
