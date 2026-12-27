@@ -137,7 +137,9 @@ async function loadFees() {
         amount,
         date: new Date().toISOString(),
         method: note.trim().slice(0, 100),
-        recordedBy: auth.currentUser?.email || ""
+        recordedBy: auth.currentUser?.email || "",
+        paidTotalAfter: paidAmount,
+        dueAfter: dueAmount
       };
       try {
         await updateDoc(doc(db, "fees", fee.id), {
@@ -200,8 +202,8 @@ function printPaymentReceipt(fee, payment, currentPaid, currentDue) {
     ["মাস / খাত", fee.month], ["শিক্ষাবর্ষ", fee.academicYear],
     ["জমার তারিখ", payment.date ? new Date(payment.date).toLocaleString("bn-BD") : "—"],
     ["এইবার জমা", money(payment.amount)],
-    ["মোট জমা", money(currentPaid ?? fee.paidAmount)],
-    ["বর্তমান বকেয়া", money(currentDue ?? fee.dueAmount)],
+    ["মোট জমা", money(currentPaid ?? payment.paidTotalAfter ?? fee.paidAmount)],
+    ["বর্তমান বকেয়া", money(currentDue ?? payment.dueAfter ?? fee.dueAmount)],
     ["মাধ্যম / রেফারেন্স", payment.method || "—"]
   ];
   for (const [label, value] of fields) {
