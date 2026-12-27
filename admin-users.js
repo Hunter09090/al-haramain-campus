@@ -199,6 +199,12 @@ async function loadAdmins() {
       const status=document.createElement("span");const active=record.status==="active";
       status.className="status "+(active?"active":"inactive");status.textContent=active?"সক্রিয়":"নিষ্ক্রিয়";
       details.append(name,meta,status);row.append(details);
+      const edit=makeEditButton("নাম সম্পাদনা",()=>{
+        document.getElementById("adminUidInput").value=record.uid;
+        document.getElementById("adminNameInput").value=record.name||"";
+        document.getElementById("adminEmailInput").value=record.email||"";
+        document.getElementById("adminAccountForm").scrollIntoView({behavior:"smooth",block:"center"});
+      });
       const toggle=document.createElement("button");toggle.type="button";toggle.className="secondary";
       toggle.textContent=active?"অনুমতি বন্ধ":"আবার চালু";
       toggle.disabled=record.uid===auth.currentUser?.uid;
@@ -255,7 +261,7 @@ async function loadStudents() {
         message(document.getElementById("roleListMessage"), "শিক্ষার্থী পোর্টাল অনুমতি ও সংশ্লিষ্ট Guardian links মুছে ফেলা হয়েছে; একাডেমিক ইতিহাস অক্ষত আছে।");
         await loadStudents();
       });
-      row.append(toggle, remove);host.append(row);
+      row.append(edit, toggle, remove);host.append(row);
     });
   } catch(error){console.error("Student list failed:",error);total.textContent="—";host.textContent="শিক্ষার্থী তালিকা লোড করা যায়নি। Firestore Rules পরীক্ষা করুন।";}
 }
@@ -275,15 +281,20 @@ document.getElementById("adminAccountForm").addEventListener("submit", async (ev
     const uid = requestedUid || (createdUser = await createAuthAccount(email, name)).uid;
     const ref = doc(db, "admins", uid);
     const existing = await getDoc(ref);
-    if (existing.exists()) throw new Error("ROLE_EXISTS");
-    await setDoc(ref, { uid, name, email, role: "admin", status: "active", createdAt: serverTimestamp() });
+    if (existing.exists()) {
+      if (existing.data().email !== email) throw new Error("ADMIN_EMAIL_IMMUTABLE");
+      await updateDoc(ref, { name });
+      message(target, "Admin-এর নাম হালনাগাদ হয়েছে; বিদ্যমান UID ও Email অপরিবর্তিত আছে।");
+    } else {
+      await setDoc(ref, { uid, name, email, role: "admin", status: "active", createdAt: serverTimestamp() });
+    }
     if (createdUser) {
       const sent = await sendSetupEmail(email);
       await signOut(provisioningAuth);
       message(target, sent
         ? "নতুন Admin account ও অনুমতি তৈরি হয়েছে। পাসওয়ার্ড সেট করার ইমেইল পাঠানো হয়েছে; ইমেইল যাচাই করে লগইন করুন।"
         : "Admin account ও অনুমতি তৈরি হয়েছে, তবে পাসওয়ার্ড সেটের ইমেইল পাঠানো যায়নি। Login পেজ থেকে পাসওয়ার্ড রিসেট চেষ্টা করুন।", !sent);
-    } else {
+    } else if (!existing.exists()) {
       message(target, "বিদ্যমান Auth UID-তে Admin অনুমতি সংরক্ষণ হয়েছে।");
     }
     event.target.reset();
@@ -292,6 +303,7 @@ document.getElementById("adminAccountForm").addEventListener("submit", async (ev
     console.error("Admin role provisioning failed:", error);
     if (createdUser) await cleanupProvisionedUser(createdUser);
     const text = error.message === "ROLE_EXISTS" ? "এই UID-তে আগে থেকেই Admin অনুমতি আছে।"
+      : error.message === "ADMIN_EMAIL_IMMUTABLE" ? "নিরাপত্তার জন্য বিদ্যমান Admin Email পরিবর্তন করা যাবে না; শুধু নাম সম্পাদনা করুন।"
       : error.message === "INVALID_UID" ? "সঠিক Firebase Auth UID দিন।"
       : error.code === "auth/email-already-in-use" ? "এই ইমেইলে Auth account আগে থেকেই আছে। বিদ্যমান UID ব্যবহার করুন।"
       : error.message === "ADMIN_SESSION_REQUIRED" ? "সক্রিয় Admin হিসেবে আবার লগইন করুন।"
