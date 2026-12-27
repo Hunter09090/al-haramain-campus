@@ -10,15 +10,18 @@ service cloud.firestore {
     function isAdmin() {
       return signedIn()
         && request.auth.token.email_verified == true
+        && request.auth.token.firebase.sign_in_provider == 'password'
         && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
         && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'admin'
-        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.status in ['active', 'Active', 'ACTIVE'];
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.status in ['active', 'Active', 'ACTIVE']
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.email == request.auth.token.email;
     }
 
     // One-time bootstrap is restricted to the already-created, verified owner account.
     function isFirstAdminBootstrap(uid) {
       return signedIn()
         && request.auth.token.email_verified == true
+        && request.auth.token.firebase.sign_in_provider == 'password'
         && request.auth.uid == '3ZlMh6d0ImRhKyZ7tQeZXo6h2jj1'
         && request.auth.uid == uid
         && !exists(/databases/$(database)/documents/admins/$(uid));
@@ -27,8 +30,10 @@ service cloud.firestore {
     function isActiveTeacher() {
       return signedIn()
         && request.auth.token.email_verified == true
+        && request.auth.token.firebase.sign_in_provider == 'password'
         && exists(/databases/$(database)/documents/teacherAccounts/$(request.auth.uid))
-        && get(/databases/$(database)/documents/teacherAccounts/$(request.auth.uid)).data.status in ['active', 'Active', 'ACTIVE'];
+        && get(/databases/$(database)/documents/teacherAccounts/$(request.auth.uid)).data.status in ['active', 'Active', 'ACTIVE']
+        && get(/databases/$(database)/documents/teacherAccounts/$(request.auth.uid)).data.email == request.auth.token.email;
     }
 
     function isActiveStudent() {
@@ -296,7 +301,7 @@ service cloud.firestore {
 
     // Full student records are always private.
     match /students/{documentId} {
-      allow get: if isAdmin() || (signedIn() && request.auth.uid == documentId);
+      allow get: if isAdmin() || (isActiveStudent() && request.auth.uid == documentId);
       // Teachers must query by an assigned class; student private records are not public.
       allow list: if isAdmin() || (teacherCanManageClass(resource.data.className) && resource.data.status == 'active');
       allow create, update, delete: if isAdmin();
@@ -348,7 +353,7 @@ service cloud.firestore {
         || (isActiveStudent() && resource.data.studentUid == request.auth.uid)
         || isLinkedGuardian(resource.data.studentUid);
       allow create, update: if isAdmin()
-        && request.resource.data.keys().hasOnly(['studentUid','studentName','className','roll','month','academicYear','totalAmount','paidAmount','dueAmount','status','note','createdAt','updatedAt'])
+        && request.resource.data.keys().hasOnly(['studentUid','studentName','className','roll','month','academicYear','totalAmount','paidAmount','dueAmount','status','note','paymentHistory','createdAt','updatedAt'])
         && request.resource.data.keys().hasAll(['studentUid','studentName','className','roll','month','academicYear','totalAmount','paidAmount','dueAmount','status','createdAt','updatedAt'])
         && request.resource.data.studentUid is string && request.resource.data.studentUid.size() > 0
         && request.resource.data.studentName is string && request.resource.data.studentName.size() > 0 && request.resource.data.studentName.size() <= 100
@@ -361,7 +366,9 @@ service cloud.firestore {
         && request.resource.data.dueAmount == request.resource.data.totalAmount - request.resource.data.paidAmount
         && request.resource.data.status in ['due','partial','paid']
         && request.resource.data.createdAt is timestamp && request.resource.data.updatedAt is timestamp
-        && (!('note' in request.resource.data) || (request.resource.data.note is string && request.resource.data.note.size() <= 300));
+        && (!('note' in request.resource.data) || (request.resource.data.note is string && request.resource.data.note.size() <= 300))
+        && (!('paymentHistory' in request.resource.data)
+          || (request.resource.data.paymentHistory is list && request.resource.data.paymentHistory.size() <= 250));
       allow delete: if isAdmin();
     }
 
