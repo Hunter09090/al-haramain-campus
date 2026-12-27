@@ -163,7 +163,6 @@ onAuthStateChanged(auth,async user=>{
    document.getElementById("adminPortalSwitcher").hidden=false;
    document.getElementById("studentProfile").hidden=true;
    document.getElementById("studentAcademicSnapshot").hidden=true;
-   document.querySelectorAll(".portal-card[href='student-attendance.html'],.portal-card[href='result.html']").forEach(el=>el.hidden=true);
    return;
   }
   const isVerifiedPasswordUser = user.emailVerified && user.providerData.some(p=>p.providerId==="password");
