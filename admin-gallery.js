@@ -1,7 +1,7 @@
 /* =========================================================
    ADMIN GALLERY MANAGEMENT
 ========================================================= */
-import { normalizeDriveImageUrl, setDriveImage } from "./drive-image.js";
+import { setDriveImage } from "./drive-image.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 import {
