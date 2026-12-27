@@ -216,6 +216,9 @@ test("Only the designated verified password UID can bootstrap the first Admin ro
     uid: ownerUid, name: "Owner", email: "owner@example.test",
     role: "admin", status: "active", createdAt: now
   }));
+  await env.withSecurityRulesDisabled(async context => {
+    await deleteDoc(doc(context.firestore(), "admins", ownerUid));
+  });
   const googleOwner = env.authenticatedContext(ownerUid, {
     email: "owner@example.test", email_verified: true,
     firebase: { sign_in_provider: "google.com" }
