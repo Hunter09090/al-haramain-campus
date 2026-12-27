@@ -147,7 +147,7 @@ async function loadNotices() {
 
   if (!window.noticeDB) {
 
-    showEmpty();
+    showEmpty("নোটিশ লোড করা যাচ্ছে না। পরে আবার চেষ্টা করুন।");
 
     return;
 
@@ -217,7 +217,7 @@ async function loadNotices() {
       এখনো না থাকে, website ভেঙে যাবে না।
     */
 
-    showEmpty();
+    showEmpty("নোটিশ লোড করা যায়নি। পরে আবার চেষ্টা করুন।");
 
   }
 
@@ -236,7 +236,7 @@ function renderNotices(notices) {
 
   if (!notices.length) {
 
-    showEmpty();
+    showEmpty(noticeSearch.value.trim() ? "অনুসন্ধানে কোনো নোটিশ পাওয়া যায়নি।" : "বর্তমানে প্রদর্শনের জন্য কোনো নোটিশ নেই।");
 
     return;
 
@@ -505,10 +505,11 @@ function escapeHTML(value) {
    EMPTY
 ================================================ */
 
-function showEmpty() {
+function showEmpty(message = "বর্তমানে প্রদর্শনের জন্য কোনো নোটিশ নেই।") {
 
   noticeList.innerHTML = "";
-
+  const description = noticeEmpty.querySelector("p");
+  if (description) description.textContent = message;
   noticeEmpty.hidden = false;
 
 }
