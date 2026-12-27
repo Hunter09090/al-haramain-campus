@@ -142,36 +142,50 @@ async function loadFees() {
   });
 }
 
-async function loadReports() {
-  const names = ["students", "teacherAccounts", "attendance", "fees", "exams", "results"];
-  const snapshots = await Promise.all(names.map((name) => getDocs(collection(db, name))));
-  const data = Object.fromEntries(names.map((name, index) => [name, snapshots[index].docs.map((item) => item.data())]));
-  const dueTotal = data.fees.reduce((sum, fee) => sum + Number(fee.dueAmount || 0), 0);
-  const absentCount = data.attendance.filter((record) => record.status === "absent").length;
-  const presentCount = data.attendance.filter((record) => record.status === "present").length;
-  const metrics = [
-    ["শিক্ষার্থী", data.students.length],
-    ["শিক্ষক অ্যাকাউন্ট", data.teacherAccounts.length],
-    ["পরীক্ষা", data.exams.length],
-    ["ফলাফল", data.results.length],
-    ["উপস্থিতি রেকর্ড", data.attendance.length],
-    ["অনুপস্থিতি", absentCount],
-    ["উপস্থিত", presentCount],
-    ["মোট বকেয়া", "৳" + dueTotal.toLocaleString("en-US")]
+let reportData=null, reportRows=[];
+function renderReports() {
+  if (!reportData) return;
+  const data=reportData, cls=$("reportClass").value, month=$("reportMonth").value;
+  const scoped=rows=>rows.filter(x=>!cls||x.className===cls);
+  const attendance=scoped(data.attendance).filter(x=>!month||String(x.date||"").startsWith(month+"-"));
+  const fees=scoped(data.fees);
+  const metrics=[
+    ["শিক্ষার্থী",scoped(data.students).length],["শিক্ষক অ্যাকাউন্ট",data.teacherAccounts.length],
+    ["পরীক্ষা",scoped(data.exams).length],["ফলাফল",scoped(data.results).length],
+    ["উপস্থিতি রেকর্ড",attendance.length],["অনুপস্থিত",attendance.filter(x=>x.status==="absent").length],
+    ["উপস্থিত",attendance.filter(x=>x.status==="present").length],
+    ["বিলম্বে উপস্থিত",attendance.filter(x=>x.status==="late").length],["ছুটি",attendance.filter(x=>x.status==="leave").length],
+    ["মোট বকেয়া (টাকা)",fees.reduce((sum,x)=>sum+Number(x.dueAmount||0),0)]
   ];
-  const host = $("reportStats");
-  host.replaceChildren();
-  metrics.forEach(([label, value]) => {
-    const card = document.createElement("div");
-    card.className = "stat";
-    const strong = document.createElement("strong");
-    strong.textContent = typeof value === "number" ? value.toLocaleString("bn-BD") : value;
-    const span = document.createElement("span");
-    span.textContent = label;
-    card.append(strong, span);
-    host.append(card);
-  });
+  reportRows=metrics;
+  const host=$("reportStats");host.replaceChildren();
+  for(const [label,value] of metrics){
+    const card=document.createElement("div");card.className="stat";
+    const strong=document.createElement("strong"),span=document.createElement("span");
+    strong.textContent=value.toLocaleString("bn-BD");span.textContent=label;card.append(strong,span);host.append(card);
+  }
+  $("exportReport").disabled=false;$("printReport").disabled=false;
 }
+async function loadReports() {
+  const names=["students","teacherAccounts","attendance","fees","exams","results"];
+  const snapshots=await Promise.all(names.map(name=>getDocs(collection(db,name))));
+  reportData=Object.fromEntries(names.map((name,i)=>[name,snapshots[i].docs.map(item=>item.data())]));
+  const select=$("reportClass"),previous=select.value;
+  select.replaceChildren(new Option("সব শ্রেণি",""));
+  const classes=[...new Set(["students","attendance","fees","exams","results"].flatMap(n=>reportData[n].map(x=>x.className)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"bn",{numeric:true}));
+  classes.forEach(c=>select.add(new Option(c,c)));select.value=classes.includes(previous)?previous:"";
+  renderReports();
+}
+$("reportClass").addEventListener("change",renderReports);
+$("reportMonth").addEventListener("change",renderReports);
+$("exportReport").addEventListener("click",()=>{
+  if(!reportRows.length)return;
+  const cell=v=>{let t=String(v??"");if(/^\\s*[=+\\-@]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"';};
+  const rows=[["শ্রেণি",$("reportClass").value||"সব"],["উপস্থিতির মাস",$("reportMonth").value||"সব"],["সূচক","সংখ্যা"],...reportRows];
+  const blob=new Blob(["\\uFEFF"+rows.map(row=>row.map(cell).join(",")).join("\\r\\n")],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="campus-report.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+$("printReport").addEventListener("click",()=>window.print());
 
 async function downloadBackup() {
   const button = $("downloadBackup");
