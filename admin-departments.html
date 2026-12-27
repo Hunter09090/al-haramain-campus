@@ -80,6 +80,20 @@
 
 
 
+  <!-- ADMIN AUTH FALLBACK: shown only when Firebase cannot restore the dashboard session. -->
+  <section id="departmentAuthPanel" class="department-auth-panel" hidden>
+    <h2>Admin Login প্রয়োজন</h2>
+    <p>এই পৃষ্ঠায় বিভাগ যোগ বা সম্পাদনা করতে অনুমোদিত Admin অ্যাকাউন্ট দিয়ে প্রবেশ করুন।</p>
+    <form id="departmentLoginForm">
+      <label for="departmentLoginEmail">Admin ইমেইল</label>
+      <input id="departmentLoginEmail" type="email" autocomplete="username" placeholder="অনুমোদিত Admin ইমেইল" required>
+      <label for="departmentLoginPassword">পাসওয়ার্ড</label>
+      <input id="departmentLoginPassword" type="password" autocomplete="current-password" placeholder="Admin পাসওয়ার্ড" required>
+      <button type="submit" class="save-btn">Admin হিসেবে প্রবেশ করুন</button>
+      <p id="departmentLoginMessage" class="message" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
   <!-- FORM -->
 
   <section class="form-card">
