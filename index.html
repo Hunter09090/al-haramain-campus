@@ -121,6 +121,25 @@
 }
 @media(prefers-reduced-motion:reduce) { .site-header { transition:none!important; } }
 </style>
+
+<style id="home-premium-motion">
+.site-header .public-language-toggle { border-radius:18px!important; font-weight:700!important; letter-spacing:0!important; }
+.site-header .main-nav .nav-link { transition:color .2s ease,background .2s ease,transform .2s ease!important; }
+.site-header .main-nav .nav-link:hover { transform:translateY(-2px); }
+@media(max-width:768px) {
+ .site-header .main-nav { top:72px!important; max-height:calc(100dvh - 84px)!important; overflow-y:auto!important; }
+ .site-header .brand-text { letter-spacing:0!important; }
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+ .department-card,.achievement-card,.value-card,.gallery-item { transition:transform .3s ease,box-shadow .3s ease!important; }
+ .department-card:hover,.achievement-card:hover,.value-card:hover,.gallery-item:hover { transform:translateY(-5px); box-shadow:0 12px 26px rgba(12,65,46,.16); }
+}
+@media(prefers-reduced-motion:no-preference) {
+ .home-motion-in { animation:homePremiumEnter .65s ease-out both; }
+ @keyframes homePremiumEnter { from { opacity:.65; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+}
+@media(prefers-reduced-motion:reduce) { .home-motion-in { animation:none!important; } }
+</style>
 </head>
 
 <body>
@@ -2561,6 +2580,14 @@ else if(y>last+3&&y>150)h.classList.add('header-away');
 last=y;ticking=false;}
 window.addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(update)}},{passive:true});
 h.addEventListener('focusin',()=>h.classList.remove('header-away'));
+})();
+</script>
+
+<script>
+(()=>{if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+const targets=document.querySelectorAll('.section-heading, .department-card, .achievement-card, .value-card, .gallery-item');
+const observer=new IntersectionObserver(entries=>{for(const e of entries){if(e.isIntersecting){e.target.classList.add('home-motion-in');observer.unobserve(e.target);}}},{threshold:.12});
+targets.forEach(el=>observer.observe(el));
 })();
 </script>
 </body>
