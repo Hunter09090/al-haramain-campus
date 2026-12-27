@@ -1,0 +1,15 @@
+{
+  "name": "al-haramain-digital-campus",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "validate": "node scripts/validate-architecture.mjs",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-al-haramain-campus \"node --test tests/firestore.rules.test.mjs\"",
+    "test": "npm run test:rules"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^4.0.1",
+    "firebase": "^11.10.0",
+    "firebase-tools": "^14.22.0"
+  }
+}
