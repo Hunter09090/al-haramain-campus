@@ -27,6 +27,15 @@ function message(target, value, isError = false) {
   target.className = "message" + (isError ? " error" : " success");
 }
 
+function makeEditButton(label, onEdit) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "secondary";
+  button.textContent = label;
+  button.addEventListener("click", onEdit);
+  return button;
+}
+
 function makeRemoveButton(label, onRemove, disabled = false) {
   const button = document.createElement("button");
   button.type = "button";
@@ -124,13 +133,23 @@ function makeTeacherRow(teacher) {
       toggle.disabled = false;
     }
   });
+  const edit = makeEditButton("তথ্য সম্পাদনা", () => {
+    document.getElementById("teacherUid").value = teacher.uid;
+    document.getElementById("teacherName").value = teacher.name || "";
+    document.getElementById("teacherEmail").value = teacher.email || "";
+    document.getElementById("teacherDesignation").value = teacher.designation || "";
+    document.getElementById("teacherDepartment").value = teacher.department || "";
+    document.getElementById("teacherClasses").value = (teacher.allowedClasses || []).join(", ");
+    document.getElementById("teacherSubjects").value = (teacher.subjects || []).join(", ");
+    form.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
   const remove = makeRemoveButton("অনুমতি মুছুন", async () => {
     await deleteDoc(doc(db, "teacherAccounts", teacher.uid));
     await deleteDoc(doc(db, "publicTeachers", teacher.uid));
     message(listMessage, "শিক্ষক পোর্টাল অনুমতি ও পাবলিক প্রোফাইল মুছে ফেলা হয়েছে।");
     await loadTeachers();
   });
-  row.append(avatar, details, toggle, remove);
+  row.append(avatar, details, toggle, edit, remove);
   return row;
 }
 
@@ -194,7 +213,7 @@ async function loadAdmins() {
         message(document.getElementById("roleListMessage"), "Admin অনুমতি মুছে ফেলা হয়েছে।");
         await loadAdmins();
       }, record.uid === auth.currentUser?.uid);
-      row.append(toggle, remove);host.append(row);
+      row.append(toggle, edit, remove);host.append(row);
     });
   } catch(error){console.error("Admin list failed:",error);total.textContent="—";host.textContent="Admin তালিকা লোড করা যায়নি। Firestore Rules পরীক্ষা করুন।";}
 }
@@ -220,6 +239,14 @@ async function loadStudents() {
         toggle.disabled=true;
         try{await updateDoc(doc(db,"students",record.uid),{status:active?"inactive":"active",updatedAt:serverTimestamp()});message(document.getElementById("roleListMessage"),"শিক্ষার্থী অ্যাকাউন্টের অবস্থা হালনাগাদ হয়েছে।");await loadStudents();}
         catch(error){console.error(error);message(document.getElementById("roleListMessage"),"শিক্ষার্থী অ্যাকাউন্ট পরিবর্তন করা যায়নি।",true);toggle.disabled=false;}
+      });
+      const edit = makeEditButton("তথ্য সম্পাদনা", () => {
+        document.getElementById("studentUidInput").value = record.uid;
+        document.getElementById("studentNameInput").value = record.name || "";
+        document.getElementById("studentRollInput").value = record.roll || "";
+        document.getElementById("studentClassInput").value = record.className || "";
+        document.getElementById("studentYearInput").value = record.academicYear || "";
+        document.getElementById("studentAccessForm").scrollIntoView({ behavior: "smooth", block: "center" });
       });
       const remove = makeRemoveButton("শিক্ষার্থী অনুমতি মুছুন", async () => {
         const links = await getDocs(query(collection(db, "guardianLinks"), where("studentUid", "==", record.uid)));
