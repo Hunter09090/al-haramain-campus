@@ -168,9 +168,6 @@ form.addEventListener("submit", async (event) => {
       return;
     }
 
-    if (portalIntent === "teacher" && user.uid !== FIRST_ADMIN_UID) {
-      // Teacher accounts are password-only and must have an active teacher role.
-    }
     const access = await resolveRole(user);
     if (!access) {
       showMessage(portalIntent === "admin"
