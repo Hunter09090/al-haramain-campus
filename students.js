@@ -1,4 +1,5 @@
 /* Private student roster — administrators only. */
+import { setDriveImage } from "./drive-image.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 import { getFirestore, collection, doc, getDoc, getDocs } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
@@ -23,11 +24,8 @@ let students = [];
 
 function photoUrl(value) {
   const input = String(value || "").trim();
-  if (!input) return "";
-  const driveId = input.match(/(?:\/file\/d\/|[?&]id=)([A-Za-z0-9_-]+)/);
-  if (driveId) return "https://drive.google.com/thumbnail?id=" + driveId[1] + "&sz=w400";
   try { const url = new URL(input); return url.protocol === "https:" ? url.href : ""; }
-  catch { return ""; }
+  catch { return /^[A-Za-z0-9_-]{20,}$/.test(input) ? input : ""; }
 }
 function addText(parent, tag, className, value) {
   const element = document.createElement(tag);
@@ -42,7 +40,7 @@ function createStudentCard(student) {
   const image = photoUrl(student.photoUrl);
   if (image) {
     const photo = document.createElement("img");
-    photo.className = "student-photo"; photo.src = image; photo.alt = "";
+    photo.className = "student-photo"; setDriveImage(photo, image, "w400"); photo.alt = "";
     photo.loading = "lazy"; photo.referrerPolicy = "no-referrer";
     photo.addEventListener("error", () => {
       const avatar = document.createElement("div");
