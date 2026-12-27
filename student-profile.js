@@ -1,4 +1,5 @@
 /* Private student lookup — only explicitly authorized admins may search. */
+import { setDriveImage } from "./drive-image.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 import {
@@ -29,14 +30,8 @@ function setMessage(text, isError = false) {
 
 function safePhotoUrl(value) {
   const input = String(value || "").trim();
-  const driveId = input.match(/(?:\/file\/d\/|[?&]id=)([A-Za-z0-9_-]+)/);
-  if (driveId) return "https://drive.google.com/thumbnail?id=" + driveId[1] + "&sz=w500";
-  try {
-    const url = new URL(input);
-    return url.protocol === "https:" ? url.href : "";
-  } catch {
-    return "";
-  }
+  try { const url = new URL(input); return url.protocol === "https:" ? url.href : ""; }
+  catch { return /^[A-Za-z0-9_-]{20,}$/.test(input) ? input : ""; }
 }
 
 function showCard(student) {
@@ -51,7 +46,7 @@ function showCard(student) {
   const imageUrl = safePhotoUrl(student.photoUrl);
   if (imageUrl) {
     const image = document.createElement("img");
-    image.src = imageUrl;
+    setDriveImage(image, imageUrl, "w500");
     image.alt = "শিক্ষার্থীর ছবি";
     image.referrerPolicy = "no-referrer";
     image.addEventListener("error", () => { photoWrap.textContent = "🎓"; }, { once: true });
