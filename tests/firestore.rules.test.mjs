@@ -228,3 +228,28 @@ test("Only the designated verified password UID can bootstrap the first Admin ro
     role: "admin", status: "active", createdAt: now
   }));
 });
+
+
+test("Departments are publicly readable, while only an active Admin can manage them", async () => {
+  const anonymous = env.unauthenticatedContext().firestore();
+  await assertSucceeds(getDocs(collection(anonymous, "departments")));
+
+  const adminDb = signed("admin-1");
+  const departmentRef = doc(adminDb, "departments", "nurani");
+  await assertSucceeds(setDoc(departmentRef, {
+    name: "নূরানী বিভাগ",
+    description: "শুদ্ধ কুরআন শিক্ষা",
+    icon: "📖",
+    active: true,
+    order: 1,
+    createdAt: now,
+    updatedAt: now
+  }));
+  await assertSucceeds(updateDoc(departmentRef, { active: false, updatedAt: now }));
+  await assertSucceeds(deleteDoc(departmentRef));
+
+  const unapproved = signed("unapproved-user");
+  await assertFails(setDoc(doc(unapproved, "departments", "blocked"), {
+    name: "Blocked", description: "No admin", active: true
+  }));
+});
