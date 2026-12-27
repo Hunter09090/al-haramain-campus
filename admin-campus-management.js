@@ -155,6 +155,7 @@ function renderReports() {
     ["উপস্থিতি রেকর্ড",attendance.length],["অনুপস্থিত",attendance.filter(x=>x.status==="absent").length],
     ["উপস্থিত",attendance.filter(x=>x.status==="present").length],
     ["বিলম্বে উপস্থিত",attendance.filter(x=>x.status==="late").length],["ছুটি",attendance.filter(x=>x.status==="leave").length],
+    ["উপস্থিতির হার (%)",attendance.filter(x=>["present","absent","late"].includes(x.status)).length ? Math.round(10000*attendance.filter(x=>["present","late"].includes(x.status)).length/attendance.filter(x=>["present","absent","late"].includes(x.status)).length)/100 : 0],
     ["মোট বকেয়া (টাকা)",fees.reduce((sum,x)=>sum+Number(x.dueAmount||0),0)]
   ];
   reportRows=metrics;
@@ -181,7 +182,7 @@ $("reportMonth").addEventListener("change",renderReports);
 $("exportReport").addEventListener("click",()=>{
   if(!reportRows.length)return;
   const cell=v=>{let t=String(v??"");if(/^\s*[=+\-@]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"';};
-  const rows=[["শ্রেণি",$("reportClass").value||"সব"],["উপস্থিতির মাস",$("reportMonth").value||"সব"],["সূচক","সংখ্যা"],...reportRows];
+  const rows=[["শ্রেণি",$("reportClass").value||"সব"],["উপস্থিতির মাস",$("reportMonth").value||"সব"],["হারের হিসাব","(উপস্থিত + বিলম্বে উপস্থিত) / (উপস্থিত + বিলম্বে উপস্থিত + অনুপস্থিত); ছুটি বাদ"],["সূচক","সংখ্যা"],...reportRows];
   const blob=new Blob(["\uFEFF"+rows.map(row=>row.map(cell).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"});
   const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="campus-report.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
