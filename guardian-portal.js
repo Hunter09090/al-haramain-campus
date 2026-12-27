@@ -27,6 +27,34 @@ function addText(parent, tag, text, className = "") {
   return element;
 }
 
+function printGuardianFeeReceipt(fee, payment) {
+  const sheet = $("guardianFeeReceipt");
+  sheet.replaceChildren();
+  const heading = document.createElement("h1");
+  heading.textContent = "Al-Haramain Model Madrasa — পেমেন্ট রসিদ";
+  sheet.append(heading);
+  const money = value => "৳" + Number(value || 0).toLocaleString("bn-BD");
+  const fields = [
+    ["শিক্ষার্থী", fee.studentName || "শিক্ষার্থী"],
+    ["শ্রেণি ও রোল", (fee.className || "—") + " · " + (fee.roll || "—")],
+    ["মাস / খাত", fee.month || "—"], ["শিক্ষাবর্ষ", fee.academicYear || "—"],
+    ["জমার তারিখ", payment.date ? new Date(payment.date).toLocaleString("bn-BD") : "—"],
+    ["এইবার জমা", money(payment.amount)],
+    ["মোট জমা", money(payment.paidTotalAfter ?? fee.paidAmount)],
+    ["বর্তমান বকেয়া", money(payment.dueAfter ?? fee.dueAmount)],
+    ["মাধ্যম / রেফারেন্স", payment.method || "—"]
+  ];
+  for (const [label, value] of fields) {
+    const line = document.createElement("p");
+    line.textContent = label + ": " + value;
+    sheet.append(line);
+  }
+  const footer = document.createElement("p");
+  footer.textContent = "ডিজিটাল পেমেন্ট রেকর্ড · Al-Haramain Model Madrasa";
+  sheet.append(footer);
+  window.print();
+}
+
 async function loadGuardianChildren(user) {
   const host = $("children");
   host.replaceChildren();
@@ -100,10 +128,39 @@ async function loadGuardianChildren(user) {
     if (!feeRows.length) {
       addText(card, "p", "এখনো কোনো ফি রেকর্ড প্রকাশ করা হয়নি।");
     } else {
-      feeRows.forEach((fee) => addText(card, "p",
-        fee.month + " · মোট ৳" + Number(fee.totalAmount || 0).toLocaleString("en-US")
-          + " · জমা ৳" + Number(fee.paidAmount || 0).toLocaleString("en-US")
-          + " · বকেয়া ৳" + Number(fee.dueAmount || 0).toLocaleString("en-US")));
+      feeRows.forEach((fee) => {
+        const feeCard = document.createElement("div");
+        feeCard.className = "fee-ledger";
+        addText(feeCard, "p",
+          fee.month + " · মোট ৳" + Number(fee.totalAmount || 0).toLocaleString("bn-BD")
+            + " · জমা ৳" + Number(fee.paidAmount || 0).toLocaleString("bn-BD")
+            + " · বকেয়া ৳" + Number(fee.dueAmount ?? (Number(fee.totalAmount || 0) - Number(fee.paidAmount || 0))).toLocaleString("bn-BD"));
+        const history = Array.isArray(fee.paymentHistory) ? fee.paymentHistory : [];
+        const ledger = document.createElement("details");
+        const summary = document.createElement("summary");
+        summary.textContent = "পেমেন্ট হিস্ট্রি (" + history.length.toLocaleString("bn-BD") + "টি)";
+        ledger.append(summary);
+        if (!history.length) {
+          addText(ledger, "p", "এই রেকর্ডে পৃথক লেনদেনের হিস্ট্রি নেই।");
+        } else {
+          history.slice().reverse().forEach((payment) => {
+            const entry = document.createElement("div");
+            entry.className = "fee-payment";
+            const info = document.createElement("span");
+            info.textContent = "৳" + Number(payment.amount || 0).toLocaleString("bn-BD")
+              + " · " + (payment.date ? new Date(payment.date).toLocaleString("bn-BD") : "তারিখ নেই")
+              + (payment.method ? " · " + payment.method : "");
+            const receipt = document.createElement("button");
+            receipt.type = "button";
+            receipt.textContent = "রসিদ প্রিন্ট";
+            receipt.addEventListener("click", () => printGuardianFeeReceipt(fee, payment));
+            entry.append(info, receipt);
+            ledger.append(entry);
+          });
+        }
+        feeCard.append(ledger);
+        card.append(feeCard);
+      });
     }
 
     addText(card, "h3", "ত্রৈমাসিক উপস্থিতি");

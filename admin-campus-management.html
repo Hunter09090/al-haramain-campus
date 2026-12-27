@@ -32,7 +32,18 @@
     .stat{background:var(--campus-soft,#f0f5f1);border-radius:12px;padding:13px}.stat strong{display:block;font-size:1.4rem}.stat span{font-size:.82rem;color:var(--campus-muted,#60736a)}
     .wide{grid-column:1/-1}.notice-box{padding:12px;background:#fff8e8;border:1px solid #f0dfb5;border-radius:10px;color:#71561b;font-size:.9rem;line-height:1.6}
     @media(max-width:720px){.management-grid{grid-template-columns:1fr}.field-grid{grid-template-columns:1fr}.stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.management-shell{padding:18px 12px 42px}}
-  </style>
+  @media print {
+  body{background:white!important;color:black!important}
+  .management-top,.management-heading,.module-card:not(:has(#reportStats)),.module-card:has(#reportStats) .field-grid,.module-card:has(#reportStats) button,#reportMessage{display:none!important}
+  .management-shell,.module-card{padding:0!important;margin:0!important;border:0!important;box-shadow:none!important}
+  .management-grid,.stat-grid{display:block!important}
+  .stat{display:inline-block!important;border:1px solid #bbb;margin:5px;break-inside:avoid}
+}
+@media print {
+  body:has(#feePrintSheet:not([hidden])) .management-shell{display:none!important}
+  #feePrintSheet:not([hidden]){display:block!important;color:#000;background:#fff;padding:24px;font:16px/1.6 sans-serif}
+}
+</style>
 </head>
 <body>
   <main class="management-shell">
@@ -70,6 +81,7 @@
 
       <section class="module-card">
         <h2>শিক্ষার্থীর ফি রেকর্ড</h2>
+        <p>প্রতিবারের জমা আলাদা লেনদেন হিসেবে সংরক্ষিত হবে; প্রতিটি লেনদেনের রসিদ প্রিন্ট ও পেমেন্ট হিস্ট্রি দেখা যাবে। পুরোনো রেকর্ডে পূর্বের লেনদেনের বিস্তারিত নাও থাকতে পারে।</p>
         <form id="feeForm">
           <label for="feeStudent">শিক্ষার্থী নির্বাচন</label>
           <select id="feeStudent" required><option value="">শিক্ষার্থী তালিকা লোড হচ্ছে…</option></select>
@@ -90,8 +102,14 @@
       <section class="module-card wide">
         <h2>রিপোর্ট ও অ্যানালিটিক্স</h2>
         <p>বর্তমান Firestore রেকর্ড থেকে Admin-এর জন্য সারসংক্ষেপ তৈরি হবে।</p>
-        <div id="reportStats" class="stat-grid"><div class="stat">রিপোর্ট লোড হচ্ছে…</div></div>
+        <div class="field-grid">
+<div><label for="reportClass">শ্রেণি</label><select id="reportClass"><option value="">সব শ্রেণি</option></select></div>
+<div><label for="reportMonth">উপস্থিতির মাস</label><input id="reportMonth" type="month"></div>
+</div><p>শ্রেণি ফিল্টার শিক্ষার্থী, উপস্থিতি ও ফি-তে প্রযোজ্য। মাস ফিল্টার শুধু দৈনিক উপস্থিতিতে প্রযোজ্য; অন্য মোট অপরিবর্তিত থাকে।</p>
+<div id="reportStats" class="stat-grid"><div class="stat">রিপোর্ট লোড হচ্ছে…</div></div>
         <button class="action-btn" id="refreshReports" type="button">রিপোর্ট রিফ্রেশ</button>
+        <button class="action-btn" id="exportReport" type="button" disabled>CSV রিপোর্ট</button>
+        <button class="action-btn" id="printReport" type="button" disabled>প্রিন্ট / PDF</button>
         <p id="reportMessage" class="status-line" role="status"></p>
       </section>
 
@@ -99,10 +117,15 @@
         <h2>ডেটা ব্যাকআপ</h2>
         <div class="notice-box">ব্যাকআপে শিক্ষার্থী, শিক্ষক, অভিভাবক সংযোগ, ফলাফল, উপস্থিতি ও আর্থিক তথ্য থাকতে পারে। ফাইলটি ব্যক্তিগতভাবে সংরক্ষণ করুন এবং অননুমোদিত কারও সঙ্গে শেয়ার করবেন না।</div>
         <button class="action-btn" id="downloadBackup" type="button">সম্পূর্ণ JSON Backup ডাউনলোড</button>
-        <p id="backupMessage" class="status-line" role="status">Restore সুবিধা পরবর্তী ধাপে যোগ হবে; আপাতত নিরাপদ Export চালু আছে।</p>
+        <label for="backupFile">JSON ব্যাকআপ যাচাই</label>
+        <input id="backupFile" type="file" accept=".json,application/json">
+        <button class="action-btn" id="previewBackup" type="button">ব্যাকআপ প্রিভিউ</button>
+        <div id="backupPreview" class="record-list"></div>
+        <p id="backupMessage" class="status-line" role="status">ব্যাকআপ ফাইল যাচাই করে প্রিভিউ দেখুন। এই ধাপে ডেটাবেজে Restore লেখা হবে না।</p>
       </section>
     </div>
   </main>
+  <section id="feePrintSheet" hidden aria-label="ফি বিবরণী"></section>
   <script type="module" src="admin-campus-management.js"></script>
 </body>
 </html>

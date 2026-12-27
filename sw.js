@@ -2,7 +2,7 @@
    AL-HARAMAIN SERVICE WORKER
    Network-first strategy with an offline homepage fallback.
 ========================================================= */
-const CACHE_NAME = "al-haramain-campus-v26";
+const CACHE_NAME = "al-haramain-campus-v28";
 
 const APP_SHELL = [
   "./",
@@ -59,13 +59,16 @@ const APP_SHELL = [
   "./logo.png.jpg",
   "./admin-campus-management.html",
   "./admin-campus-management.js",
+  "./notice.html",
+  "./notice.js",
+  "./notice.css",
   "./manifest.json"
 ];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(APP_SHELL))
+      .then((cache) => Promise.all(APP_SHELL.map(path => cache.add(path).catch(error => console.warn("Offline asset unavailable:", path, error)))))
       .then(() => self.skipWaiting())
   );
 });
@@ -74,7 +77,7 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(
-        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
+        keys.filter((key) => key.startsWith("al-haramain-campus-") && key !== CACHE_NAME).map((key) => caches.delete(key))
       ))
       .then(() => self.clients.claim())
   );
@@ -113,7 +116,7 @@ self.addEventListener("fetch", (event) => {
       }
       return response;
     } catch {
-      return cached;
+      return cached || Response.error();
     }
   })());
 });

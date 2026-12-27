@@ -20,6 +20,20 @@ const noticeSearch =
 
 
 let allNotices = [];
+let noticesLoaded = false;
+// Read markers are local to this browser, not synchronized to an account.
+const noticeReadKey = "campus-notices-read-v1";
+function readNoticeIds() {
+  try {
+    const value = JSON.parse(localStorage.getItem(noticeReadKey) || "[]");
+    return new Set(Array.isArray(value) ? value.filter(id => typeof id === "string") : []);
+  } catch { return new Set(); }
+}
+const readIds = readNoticeIds();
+function markNoticeRead(id) {
+  readIds.add(id);
+  try { localStorage.setItem(noticeReadKey, JSON.stringify([...readIds].slice(-1000))); } catch { /* storage unavailable */ }
+}
 
 
 
@@ -147,7 +161,7 @@ async function loadNotices() {
 
   if (!window.noticeDB) {
 
-    showEmpty();
+    showEmpty("নোটিশ লোড করা যাচ্ছে না। পরে আবার চেষ্টা করুন।");
 
     return;
 
@@ -201,7 +215,8 @@ async function loadNotices() {
     });
 
 
-    renderNotices(allNotices);
+    noticesLoaded = true;
+    applyNoticeFilters();
 
 
   } catch (error) {
@@ -217,7 +232,7 @@ async function loadNotices() {
       এখনো না থাকে, website ভেঙে যাবে না।
     */
 
-    showEmpty();
+    showEmpty("নোটিশ লোড করা যায়নি। পরে আবার চেষ্টা করুন।");
 
   }
 
@@ -236,7 +251,7 @@ function renderNotices(notices) {
 
   if (!notices.length) {
 
-    showEmpty();
+    showEmpty(document.getElementById("noticeUnreadOnly")?.checked ? "কোনো অপঠিত নোটিশ পাওয়া যায়নি।" : noticeSearch.value.trim() ? "অনুসন্ধানে কোনো নোটিশ পাওয়া যায়নি।" : "বর্তমানে প্রদর্শনের জন্য কোনো নোটিশ নেই।");
 
     return;
 
@@ -329,6 +344,17 @@ function renderNotices(notices) {
     `;
 
 
+    const readButton = document.createElement("button");
+    readButton.type = "button";
+    readButton.textContent = readIds.has(notice.id) ? "পঠিত" : "পঠিত হিসেবে চিহ্নিত করুন";
+    readButton.disabled = readIds.has(notice.id);
+    readButton.addEventListener("click", () => {
+      markNoticeRead(notice.id);
+      readButton.textContent = "পঠিত";
+      readButton.disabled = true;
+      if (document.getElementById("noticeUnreadOnly")?.checked) applyNoticeFilters();
+    });
+    card.querySelector(".notice-page-content").appendChild(readButton);
     noticeList.appendChild(card);
 
   });
@@ -341,57 +367,20 @@ function renderNotices(notices) {
    SEARCH
 ================================================ */
 
-noticeSearch.addEventListener(
-  "input",
-  () => {
-
-    const search =
-      noticeSearch.value
-        .trim()
-        .toLowerCase();
-
-
-    if (!search) {
-
-      renderNotices(
-        allNotices
-      );
-
-      return;
-
-    }
-
-
-    const filtered =
-      allNotices.filter(notice => {
-
-        const title =
-          (
-            notice.title || ""
-          ).toLowerCase();
-
-
-        const description =
-          (
-            notice.description ||
-            notice.text ||
-            ""
-          ).toLowerCase();
-
-
-        return (
-          title.includes(search) ||
-          description.includes(search)
-        );
-
-      });
-
-
-    renderNotices(filtered);
-
-  }
-);
-
+const unreadOnly = document.getElementById("noticeUnreadOnly");
+function applyNoticeFilters() {
+  if (!noticesLoaded) return;
+  const search = noticeSearch.value.trim().toLowerCase();
+  const filtered = allNotices.filter(notice => {
+    if (unreadOnly && unreadOnly.checked && readIds.has(notice.id)) return false;
+    return !search || [notice.title, notice.description || notice.text].some(
+      value => String(value || "").toLowerCase().includes(search)
+    );
+  });
+  renderNotices(filtered);
+}
+noticeSearch.addEventListener("input", applyNoticeFilters);
+if (unreadOnly) unreadOnly.addEventListener("change", applyNoticeFilters);
 
 
 /* ================================================
@@ -424,6 +413,10 @@ function formatDate(value) {
 
   }
 
+
+  if (Number.isNaN(date.getTime())) {
+    return { day: "—", month: "", full: "তারিখ পাওয়া যায়নি" };
+  }
 
   const months = [
 
@@ -505,10 +498,13 @@ function escapeHTML(value) {
    EMPTY
 ================================================ */
 
-function showEmpty() {
+function showEmpty(message = "বর্তমানে প্রদর্শনের জন্য কোনো নোটিশ নেই।") {
 
   noticeList.innerHTML = "";
-
+  const heading = noticeEmpty.querySelector("h3");
+  if (heading) heading.textContent = message.includes("যায়নি") || message.includes("যাচ্ছে না") ? "নোটিশ প্রদর্শন" : "কোনো নোটিশ পাওয়া যায়নি";
+  const description = noticeEmpty.querySelector("p");
+  if (description) description.textContent = message;
   noticeEmpty.hidden = false;
 
 }
@@ -526,5 +522,8 @@ function showEmpty() {
   await loadFooter();
 
   await loadNotices();
+
+  // Apply a search already entered while notices were loading.
+  if (noticeSearch.value.trim()) noticeSearch.dispatchEvent(new Event("input"));
 
 })();
