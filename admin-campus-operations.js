@@ -7,30 +7,31 @@ const $=id=>document.getElementById(id), clean=id=>$(id).value.trim();
 const bnStatus={present:"উপস্থিত",absent:"অনুপস্থিত",late:"বিলম্বে উপস্থিত",leave:"ছুটি"};
 function message(id,text,error=false){$(id).textContent=text;$(id).className="message"+(error?" error":"");}
 function safeText(tag,text){const el=document.createElement(tag);el.textContent=text||"—";return el;}
-async function loadDailyAttendance(){
- const host=$("dailyAttendanceList");
- if(!host)return;
- host.textContent="লোড হচ্ছে…";
+let dailyRecords=[];
+function renderDailyAttendance(){
+ const host=$("dailyAttendanceList"),date=$("dailyDate").value,cls=$("dailyClass").value,state=$("dailyStatus").value;
  const labels={present:"উপস্থিত",absent:"অনুপস্থিত",late:"বিলম্বে উপস্থিত",leave:"ছুটি"};
- try{
-  const snapshot=await getDocs(query(collection(db,"attendance"),orderBy("date","desc"),limit(100)));
-  host.replaceChildren();
-  if(snapshot.empty){host.textContent="এখনো দৈনিক উপস্থিতির রেকর্ড নেই।";return;}
-  snapshot.forEach(item=>{
-   const record=item.data(),row=document.createElement("article");row.className="record";
-   const details=document.createElement("div");
-   details.append(
-    safeText("strong",(record.studentName||"শিক্ষার্থী")+" · "+(record.className||"")),
-    safeText("small",(record.date||"")+" · "+(labels[record.status]||record.status||""))
-   );
-   if(record.note)details.append(safeText("p","শিক্ষকের মন্তব্য: "+record.note));
-   row.append(details);host.append(row);
-  });
- }catch(error){
-  console.error("Daily attendance overview failed:",error);
-  host.textContent="দৈনিক উপস্থিতি লোড করা যায়নি। Firestore Rules ও Index যাচাই করুন।";
+ const rows=dailyRecords.filter(x=>(!date||x.date===date)&&(!cls||x.className===cls)&&(!state||x.status===state));
+ host.replaceChildren();$("dailyCount").textContent=rows.length+"টি রেকর্ড দেখানো হচ্ছে (সর্বশেষ ১০০টির মধ্যে)।";
+ if(!rows.length){host.textContent="নির্বাচিত ফিল্টারে কোনো রেকর্ড নেই।";return;}
+ for(const record of rows){
+  const row=document.createElement("article");row.className="record";const details=document.createElement("div");
+  details.append(safeText("strong",(record.studentName||"শিক্ষার্থী")+" · "+(record.className||"")),safeText("small",(record.date||"")+" · "+(labels[record.status]||record.status||"")));
+  if(record.note)details.append(safeText("p","শিক্ষকের মন্তব্য: "+record.note));row.append(details);host.append(row);
  }
 }
+async function loadDailyAttendance(){
+ const host=$("dailyAttendanceList");host.textContent="লোড হচ্ছে…";
+ try{
+  const snapshot=await getDocs(query(collection(db,"attendance"),orderBy("date","desc"),limit(100)));
+  dailyRecords=snapshot.docs.map(d=>d.data());
+  const select=$("dailyClass");select.replaceChildren(new Option("সব শ্রেণি",""));
+  for(const cls of [...new Set(dailyRecords.map(x=>x.className).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"bn",{numeric:true})))select.add(new Option(cls,cls));
+  renderDailyAttendance();
+ }catch(error){console.error(error);host.textContent="দৈনিক উপস্থিতি লোড করা যায়নি। পরে আবার চেষ্টা করুন।";$("dailyCount").textContent="";}
+}
+for(const id of ["dailyDate","dailyClass","dailyStatus"])$(id).addEventListener("change",renderDailyAttendance);
+$("dailyReset").addEventListener("click",()=>{for(const id of ["dailyDate","dailyClass","dailyStatus"])$(id).value="";renderDailyAttendance();});
 
 async function loadGuardians(){
  const host=$("guardianList");host.textContent="লোড হচ্ছে…";
