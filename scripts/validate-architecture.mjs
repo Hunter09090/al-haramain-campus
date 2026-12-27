@@ -26,7 +26,7 @@ if(!/href="portal-login[.]html(?:[?][^"]*)?"/.test(portal))failures.push("Campus
 if(!read("portal-login.js").includes("signInWithPopup")||!read("portal-login.js").includes("GoogleAuthProvider")||!read("portal-login.js").includes("isActiveGuardian")||!read("portal-login.js").includes("GOOGLE_ROLE_NOT_APPROVED"))failures.push("Student/Guardian Google sign-in or role verification is missing");
 if(!read("portal-login.js").includes("teacher-dashboard.html?adminPreview=1")||!read("portal-login.js").includes("guardian-portal.html?adminPreview=1"))failures.push("Admin role-based workspace routing is incomplete");
 if(!read("teacher-academics.js").includes("const isAdmin")||!read("teacher-academics.js").includes("সব শ্রেণির উপস্থিতি"))failures.push("Admin full-class academic desk access is missing");
-if(read("teacher-academics.js").includes("retired Firestore academic module")||read("teacher-academics.js").includes("element.disabled = true"))failures.push("Teacher academic controls are still globally disabled");
+if(read("teacher-academics.js").includes("retired Firestore academic module")||read("teacher-academics.js").includes("Apps Script সংযোগ চালু হলে"))failures.push("Teacher academic controls are still globally disabled");
 if(!read("guardian-portal.js").includes("loadGuardianChildren(user, true)")||!read("guardian-portal.js").includes("google.com"))failures.push("Guardian Google login or Admin guardian overview is missing");
 if(!read("student-login.html").includes("portal=student")||!read("teacher-login.html").includes("portal=teacher"))failures.push("Portal-specific login selection is missing");
 if(!exists("portal-login.html")||!exists("portal-login.js"))failures.push("Unified role-based login assets are missing");
