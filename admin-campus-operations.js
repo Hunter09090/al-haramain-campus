@@ -39,8 +39,9 @@ async function loadGuardians(){
  if(snap.empty){host.textContent="এখনো কোনো সংযোগ নেই।";return;}
  snap.forEach(d=>{const x=d.data(),row=document.createElement("article");row.className="record";
  const info=document.createElement("div");info.append(safeText("strong",x.studentName+" — "+x.className),safeText("small","Guardian UID: "+x.guardianUid),safeText("small","Student UID: "+x.studentUid));
+ const edit=document.createElement("button");edit.type="button";edit.textContent="তথ্য সম্পাদনা";edit.addEventListener("click",()=>{$("guardianUid").value=x.guardianUid||"";$("studentUidForLink").value=x.studentUid||"";$("linkedStudentName").value=x.studentName||"";$("linkedClassName").value=x.className||"";$("guardianForm").scrollIntoView({behavior:"smooth",block:"center"});});
  const del=document.createElement("button");del.type="button";del.className="danger";del.textContent="সংযোগ বাতিল";del.addEventListener("click",async()=>{if(!confirm("এই অভিভাবক সংযোগ বাতিল করবেন?"))return;try{await deleteDoc(doc(db,"guardianLinks",d.id));await loadGuardians();}catch(e){console.error(e);message("guardianMessage","সংযোগ বাতিল করা যায়নি। Rules Deploy হয়েছে কি না দেখুন।",true);}});
- row.append(info,del);host.append(row);});
+ row.append(info,edit,del);host.append(row);});
  }catch(e){console.error(e);host.textContent="তালিকা লোড হয়নি। Firestore Rules Deploy ও Admin access পরীক্ষা করুন।";}
 }
 
