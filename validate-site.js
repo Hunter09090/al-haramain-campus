@@ -1,14 +1,12 @@
 #!/usr/bin/env node
-"use strict";
-
 /*
  * Lightweight repository checks for the Al-Haramain static website.
  * Runs in GitHub Actions with Node.js; no third-party packages required.
  */
 
-const fs = require("node:fs");
-const path = require("node:path");
-const { spawnSync } = require("node:child_process");
+import fs from "node:fs";
+import path from "node:path";
+import { spawnSync } from "node:child_process";
 
 const root = process.cwd();
 const files = fs.readdirSync(root);

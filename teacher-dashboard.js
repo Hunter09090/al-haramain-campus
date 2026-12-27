@@ -14,6 +14,7 @@ onAuthStateChanged(auth,async user=>{
    document.getElementById("teacherName").textContent="Admin Preview";
    document.getElementById("teacherMeta").textContent="Admin Workspace · Teacher Academic Desk-এ সব শ্রেণির উপস্থিতি ও ফলাফল পরিচালনা করতে পারবেন।";
    document.getElementById("adminPortalSwitcher").hidden=false;
+   document.getElementById("adminControlPanel").hidden=false;
    return;
   }
   const validProvider=user.providerData.some(item=>item.providerId==="password");

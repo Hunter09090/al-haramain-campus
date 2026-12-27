@@ -27,6 +27,30 @@ function message(target, value, isError = false) {
   target.className = "message" + (isError ? " error" : " success");
 }
 
+function makeEditButton(label, onEdit) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "secondary";
+  button.textContent = label;
+  button.addEventListener("click", onEdit);
+  return button;
+}
+
+function makeRemoveButton(label, onRemove, disabled = false) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "secondary";
+  button.textContent = label;
+  button.disabled = disabled;
+  button.addEventListener("click", async () => {
+    if (button.disabled || !confirm("এই অনুমতি/রেকর্ড মুছে ফেলবেন? সংযুক্ত ব্যক্তিগত ও একাডেমিক ডেটা আলাদাভাবে সংরক্ষিত থাকবে।")) return;
+    button.disabled = true;
+    try { await onRemove(); }
+    catch (error) { console.error("Role removal failed:", error); message(listMessage, "রেকর্ড মুছে ফেলা যায়নি। Admin অনুমতি ও Firestore Rules পরীক্ষা করুন।", true); button.disabled = false; }
+  });
+  return button;
+}
+
 function temporaryPassword() {
   const bytes = new Uint8Array(32);
   crypto.getRandomValues(bytes);
@@ -109,7 +133,23 @@ function makeTeacherRow(teacher) {
       toggle.disabled = false;
     }
   });
-  row.append(avatar, details, toggle);
+  const edit = makeEditButton("তথ্য সম্পাদনা", () => {
+    document.getElementById("teacherUid").value = teacher.uid;
+    document.getElementById("teacherName").value = teacher.name || "";
+    document.getElementById("teacherEmail").value = teacher.email || "";
+    document.getElementById("teacherDesignation").value = teacher.designation || "";
+    document.getElementById("teacherDepartment").value = teacher.department || "";
+    document.getElementById("teacherClasses").value = (teacher.allowedClasses || []).join(", ");
+    document.getElementById("teacherSubjects").value = (teacher.subjects || []).join(", ");
+    form.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+  const remove = makeRemoveButton("শিক্ষক অনুমতি মুছুন", async () => {
+    await deleteDoc(doc(db, "teacherAccounts", teacher.uid));
+    await deleteDoc(doc(db, "publicTeachers", teacher.uid));
+    message(listMessage, "শিক্ষক পোর্টাল অনুমতি ও পাবলিক প্রোফাইল মুছে ফেলা হয়েছে।");
+    await loadTeachers();
+  });
+  row.append(avatar, details, toggle, edit, remove);
   return row;
 }
 
@@ -159,6 +199,12 @@ async function loadAdmins() {
       const status=document.createElement("span");const active=record.status==="active";
       status.className="status "+(active?"active":"inactive");status.textContent=active?"সক্রিয়":"নিষ্ক্রিয়";
       details.append(name,meta,status);row.append(details);
+      const edit=makeEditButton("নাম সম্পাদনা",()=>{
+        document.getElementById("adminUidInput").value=record.uid;
+        document.getElementById("adminNameInput").value=record.name||"";
+        document.getElementById("adminEmailInput").value=record.email||"";
+        document.getElementById("adminAccountForm").scrollIntoView({behavior:"smooth",block:"center"});
+      });
       const toggle=document.createElement("button");toggle.type="button";toggle.className="secondary";
       toggle.textContent=active?"অনুমতি বন্ধ":"আবার চালু";
       toggle.disabled=record.uid===auth.currentUser?.uid;
@@ -168,7 +214,12 @@ async function loadAdmins() {
         try{await updateDoc(doc(db,"admins",record.uid),{status:active?"inactive":"active"});message(document.getElementById("roleListMessage"),"Admin অনুমতি হালনাগাদ হয়েছে।");await loadAdmins();}
         catch(error){console.error(error);message(document.getElementById("roleListMessage"),"Admin অনুমতি পরিবর্তন করা যায়নি।",true);toggle.disabled=false;}
       });
-      row.append(toggle);host.append(row);
+      const remove = makeRemoveButton("Admin অনুমতি মুছুন", async () => {
+        await deleteDoc(doc(db, "admins", record.uid));
+        message(document.getElementById("roleListMessage"), "Admin অনুমতি মুছে ফেলা হয়েছে।");
+        await loadAdmins();
+      }, record.uid === auth.currentUser?.uid);
+      row.append(toggle, edit, remove);host.append(row);
     });
   } catch(error){console.error("Admin list failed:",error);total.textContent="—";host.textContent="Admin তালিকা লোড করা যায়নি। Firestore Rules পরীক্ষা করুন।";}
 }
@@ -195,7 +246,22 @@ async function loadStudents() {
         try{await updateDoc(doc(db,"students",record.uid),{status:active?"inactive":"active",updatedAt:serverTimestamp()});message(document.getElementById("roleListMessage"),"শিক্ষার্থী অ্যাকাউন্টের অবস্থা হালনাগাদ হয়েছে।");await loadStudents();}
         catch(error){console.error(error);message(document.getElementById("roleListMessage"),"শিক্ষার্থী অ্যাকাউন্ট পরিবর্তন করা যায়নি।",true);toggle.disabled=false;}
       });
-      row.append(toggle);host.append(row);
+      const edit = makeEditButton("তথ্য সম্পাদনা", () => {
+        document.getElementById("studentUidInput").value = record.uid;
+        document.getElementById("studentNameInput").value = record.name || "";
+        document.getElementById("studentRollInput").value = record.roll || "";
+        document.getElementById("studentClassInput").value = record.className || "";
+        document.getElementById("studentYearInput").value = record.academicYear || "";
+        document.getElementById("studentAccessForm").scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+      const remove = makeRemoveButton("শিক্ষার্থী অনুমতি মুছুন", async () => {
+        const links = await getDocs(query(collection(db, "guardianLinks"), where("studentUid", "==", record.uid)));
+        for (const link of links.docs) await deleteDoc(doc(db, "guardianLinks", link.id));
+        await deleteDoc(doc(db, "students", record.uid));
+        message(document.getElementById("roleListMessage"), "শিক্ষার্থী পোর্টাল অনুমতি ও সংশ্লিষ্ট Guardian links মুছে ফেলা হয়েছে; একাডেমিক ইতিহাস অক্ষত আছে।");
+        await loadStudents();
+      });
+      row.append(edit, toggle, remove);host.append(row);
     });
   } catch(error){console.error("Student list failed:",error);total.textContent="—";host.textContent="শিক্ষার্থী তালিকা লোড করা যায়নি। Firestore Rules পরীক্ষা করুন।";}
 }
@@ -215,15 +281,20 @@ document.getElementById("adminAccountForm").addEventListener("submit", async (ev
     const uid = requestedUid || (createdUser = await createAuthAccount(email, name)).uid;
     const ref = doc(db, "admins", uid);
     const existing = await getDoc(ref);
-    if (existing.exists()) throw new Error("ROLE_EXISTS");
-    await setDoc(ref, { uid, name, email, role: "admin", status: "active", createdAt: serverTimestamp() });
+    if (existing.exists()) {
+      if (existing.data().email !== email) throw new Error("ADMIN_EMAIL_IMMUTABLE");
+      await updateDoc(ref, { name });
+      message(target, "Admin-এর নাম হালনাগাদ হয়েছে; বিদ্যমান UID ও Email অপরিবর্তিত আছে।");
+    } else {
+      await setDoc(ref, { uid, name, email, role: "admin", status: "active", createdAt: serverTimestamp() });
+    }
     if (createdUser) {
       const sent = await sendSetupEmail(email);
       await signOut(provisioningAuth);
       message(target, sent
         ? "নতুন Admin account ও অনুমতি তৈরি হয়েছে। পাসওয়ার্ড সেট করার ইমেইল পাঠানো হয়েছে; ইমেইল যাচাই করে লগইন করুন।"
         : "Admin account ও অনুমতি তৈরি হয়েছে, তবে পাসওয়ার্ড সেটের ইমেইল পাঠানো যায়নি। Login পেজ থেকে পাসওয়ার্ড রিসেট চেষ্টা করুন।", !sent);
-    } else {
+    } else if (!existing.exists()) {
       message(target, "বিদ্যমান Auth UID-তে Admin অনুমতি সংরক্ষণ হয়েছে।");
     }
     event.target.reset();
@@ -232,6 +303,7 @@ document.getElementById("adminAccountForm").addEventListener("submit", async (ev
     console.error("Admin role provisioning failed:", error);
     if (createdUser) await cleanupProvisionedUser(createdUser);
     const text = error.message === "ROLE_EXISTS" ? "এই UID-তে আগে থেকেই Admin অনুমতি আছে।"
+      : error.message === "ADMIN_EMAIL_IMMUTABLE" ? "নিরাপত্তার জন্য বিদ্যমান Admin Email পরিবর্তন করা যাবে না; শুধু নাম সম্পাদনা করুন।"
       : error.message === "INVALID_UID" ? "সঠিক Firebase Auth UID দিন।"
       : error.code === "auth/email-already-in-use" ? "এই ইমেইলে Auth account আগে থেকেই আছে। বিদ্যমান UID ব্যবহার করুন।"
       : error.message === "ADMIN_SESSION_REQUIRED" ? "সক্রিয় Admin হিসেবে আবার লগইন করুন।"

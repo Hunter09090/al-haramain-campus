@@ -58,6 +58,20 @@ If an email already has an Auth account, enter that account's UID rather than cr
 - Public pages remain readable without authentication.
 
 
+## Google UID linking for an existing Email/Password account
+
+- If Google sign-in returns `auth/account-exists-with-different-credential`, enter the existing account email and password in the portal login form, then click Google again. After Firebase verifies the password, the pending Google credential is linked to that existing Firebase Auth UID with `linkWithCredential`.
+- The Student/Guardian role document must still use that same UID: `students/{uid}` for a student or an active `guardianLinks` record whose `guardianUid` is the UID for a guardian. Provider linking does not grant a role by itself.
+- If Firebase reports `auth/credential-already-in-use`, the Google credential belongs to a different Auth UID. The app will not merge accounts or move private data automatically. Admin must verify which UID is authoritative and update the role document using **অ্যাকাউন্ট ও ভূমিকা**.
+- If the project allows multiple Firebase accounts with the same email, Google may sign in as a separate UID without a credential-collision error. In that case, use the Google sign-in once, copy the displayed Auth UID, and have Admin attach that UID to the approved Student/Guardian role after identity verification. Do not grant access based on email matching alone.
+
+## Admin control coverage
+
+- The Admin shortcuts shown inside Teacher, Student and Guardian workspaces open the dedicated management screens for account roles, Guardian links, attendance, fees, exams, results and site settings.
+- **অ্যাকাউন্ট ও ভূমিকা** supports create/update/activate/deactivate/remove for Admin, Teacher and Student role records. Removing a Student role also removes its Guardian links but preserves academic history.
+- **শিক্ষার্থী ও অভিভাবক ব্যবস্থাপনা** manages Guardian links and daily attendance. **ক্যাম্পাস ব্যবস্থাপনা** manages fee and exam records. The Teacher Academic Desk gives active Admins all-class attendance/result management.
+- These Admin controls are enforced again by Firestore Rules; hiding or showing a browser control is not a security boundary.
+
 ## Student Google Sign-In and one Auth account for multiple portals
 
 - Enable **Authentication → Sign-in method → Google** in Firebase Console and set the project support email.

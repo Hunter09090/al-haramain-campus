@@ -38,6 +38,14 @@ if(!read("result.js").includes("data.resultValue||data.result"))failures.push("S
 if(!read("student-attendance.js").includes('location.replace("portal-login.html")'))failures.push("Student attendance route does not use unified login");
 if(!read("guardian-portal.js").includes('location.replace("portal-login.html")'))failures.push("Guardian portal route does not use unified login");
 if(!read("guardian-portal.js").includes("adminPreview")||!read("guardian-portal.html").includes("adminPortalSwitcher"))failures.push("Admin-only Parent portal preview switcher is missing");
+if(!read("dashboard.html").includes('id="adminControlPanel"')||!read("dashboard.js").includes('getElementById("adminControlPanel").hidden=false'))failures.push("Student workspace is missing Admin control shortcuts");
+if(!read("guardian-portal.html").includes('id="adminControlPanel"')||!read("guardian-portal.js").includes('$("adminControlPanel").hidden = false'))failures.push("Guardian workspace is missing Admin control shortcuts");
+if(!read("teacher-dashboard.html").includes('id="adminControlPanel"')||!read("teacher-dashboard.js").includes('getElementById("adminControlPanel").hidden=false'))failures.push("Teacher workspace is missing Admin control shortcuts");
+if(!read("portal-login.js").includes("linkWithCredential")||!read("portal-login.js").includes("GoogleAuthProvider.credentialFromError"))failures.push("Google credential linking for existing Email/Password UID is missing");
+if(!read("admin-users.js").includes("শিক্ষার্থী অনুমতি মুছুন")||!read("admin-users.js").includes("শিক্ষক অনুমতি মুছুন")||!read("admin-users.js").includes("Admin অনুমতি মুছুন"))failures.push("Admin role removal controls are incomplete");
+if(!exists("tests/firestore.rules.test.mjs")||!exists("package.json")||!exists(".github/workflows/firestore-security.yml"))failures.push("Firestore emulator security test harness is missing");
+if(!read("tests/firestore.rules.test.mjs").includes("Unapproved Google UID cannot read private student records")||!read("tests/firestore.rules.test.mjs").includes("Guardian can read linked child records"))failures.push("Firestore cross-user authorization regression tests are incomplete");
+
 if(!read("teacher-academics.html").includes("saveAttendance")||!read("teacher-academics.js").includes("attendance"))failures.push("Teacher daily attendance workflow is missing");
 if(!read("student-attendance.js").includes("record.note")||!read("guardian-portal.js").includes("record.note"))failures.push("Teacher comments are not visible to students and guardians");
 if(!read("admin-campus-operations.html").includes("dailyAttendanceList")||!read("admin-campus-operations.js").includes("loadDailyAttendance"))failures.push("Admin daily attendance and comment overview is missing");
