@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, sendPasswordResetEmail, sendEmailVerification, signOut } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+import { getAuth, signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, linkWithCredential, sendPasswordResetEmail, sendEmailVerification, signOut } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 import { getFirestore, doc, getDoc, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -196,8 +196,32 @@ if (googleButton) {
       if (!["student", "parent", "guardian"].includes(portalIntent)) {
         throw new Error("GOOGLE_ROLE_NOT_ALLOWED");
       }
-      const credential = await signInWithPopup(auth, googleProvider);
-      const user = credential.user;
+      let user;
+      try {
+        user = (await signInWithPopup(auth, googleProvider)).user;
+      } catch (popupError) {
+        // Firebase may reject Google sign-in when the same email already owns
+        // an Email/Password account. Link the pending Google credential to
+        // that existing UID only after the user proves the password.
+        if (popupError.code !== "auth/account-exists-with-different-credential") throw popupError;
+        const pendingGoogleCredential = GoogleAuthProvider.credentialFromError(popupError);
+        const collisionEmail = popupError.customData?.email || emailInput.value.trim();
+        const existingPassword = passwordInput.value;
+        if (!pendingGoogleCredential || !collisionEmail || !existingPassword) {
+          emailInput.value = collisionEmail;
+          throw new Error("GOOGLE_LINK_PASSWORD_REQUIRED");
+        }
+        const existingAccount = await signInWithEmailAndPassword(auth, collisionEmail, existingPassword);
+        try {
+          user = (await linkWithCredential(existingAccount.user, pendingGoogleCredential)).user;
+        } catch (linkError) {
+          await signOut(auth);
+          if (linkError.code === "auth/credential-already-in-use") {
+            throw new Error("GOOGLE_UID_ALREADY_LINKED");
+          }
+          throw linkError;
+        }
+      }
       if (!user.emailVerified) {
         await signOut(auth);
         throw new Error("GOOGLE_EMAIL_UNVERIFIED");
