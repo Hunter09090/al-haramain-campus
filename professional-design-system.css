@@ -585,3 +585,33 @@ footer h2, footer h3, footer strong, footer a, footer p,
   text-shadow: none !important;
 }
 .director-section #directorMessage p { margin: 0 0 14px !important; }
+
+
+/* Director's message: restore the intended dark Emerald panel with clear white copy. */
+.director-section .director-card {
+  background: #0b3b2e !important;
+  border-color: rgba(255, 255, 255, .18) !important;
+}
+.director-section .director-content,
+.director-section .director-content * {
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+.director-section .director-content .section-kicker,
+.director-section .director-content h2,
+.director-section .director-info strong,
+.director-section .director-info span,
+.director-section #directorMessage,
+.director-section #directorMessage p {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  text-shadow: none !important;
+}
+.director-section #directorMessage,
+.director-section #directorMessage p {
+  display: block !important;
+  font-weight: 400 !important;
+  line-height: 1.95 !important;
+}
+.director-section .quote-icon { color: #e7c77e !important; opacity: 1 !important; }
+.director-section .director-info { border-left-color: #e7c77e !important; }
