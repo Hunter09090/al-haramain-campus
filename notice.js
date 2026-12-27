@@ -21,6 +21,19 @@ const noticeSearch =
 
 let allNotices = [];
 let noticesLoaded = false;
+// Read markers are local to this browser, not synchronized to an account.
+const noticeReadKey = "campus-notices-read-v1";
+function readNoticeIds() {
+  try {
+    const value = JSON.parse(localStorage.getItem(noticeReadKey) || "[]");
+    return new Set(Array.isArray(value) ? value.filter(id => typeof id === "string") : []);
+  } catch { return new Set(); }
+}
+const readIds = readNoticeIds();
+function markNoticeRead(id) {
+  readIds.add(id);
+  try { localStorage.setItem(noticeReadKey, JSON.stringify([...readIds].slice(-1000))); } catch { /* storage unavailable */ }
+}
 
 
 
@@ -331,6 +344,16 @@ function renderNotices(notices) {
     `;
 
 
+    const readButton = document.createElement("button");
+    readButton.type = "button";
+    readButton.textContent = readIds.has(notice.id) ? "পঠিত" : "পঠিত হিসেবে চিহ্নিত করুন";
+    readButton.disabled = readIds.has(notice.id);
+    readButton.addEventListener("click", () => {
+      markNoticeRead(notice.id);
+      readButton.textContent = "পঠিত";
+      readButton.disabled = true;
+    });
+    card.querySelector(".notice-page-content").appendChild(readButton);
     noticeList.appendChild(card);
 
   });
