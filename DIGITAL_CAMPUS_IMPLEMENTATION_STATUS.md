@@ -58,3 +58,11 @@ This document tracks the full requested scope. All work in this branch is a draf
 - Existing fee records without a paymentHistory array remain readable; old aggregate paid balances are not converted into invented historical transactions.
 - Receipt layouts use browser print/PDF only; no paid PDF service is required.
 - Changes are committed to `campus-roster-search`; production `main` has not been changed. Student/guardian receipt rendering and real Firebase reads/writes still require account-based browser testing.
+
+## Google Drive image-link compatibility
+- Added a shared Drive image URL resolver for `/file/d/FILE_ID/view`, `open?id=FILE_ID`, `uc?id=FILE_ID`, thumbnail links and bare file IDs.
+- Admin gallery, student photo, teacher photo, student profile, dashboard, public gallery and public roster image rendering now try Drive thumbnail, view and Googleusercontent delivery endpoints in sequence when an image fails to load.
+- Admin image-link fields now explain that Google Drive sharing must be set to Anyone with the link / Viewer. The original share URL is retained in the record; the display URL is normalized at render time.
+- Homepage image handling also retries alternate Drive endpoints. Service-worker cache is bumped to v29 and includes the shared resolver.
+- Drive files still must be image files and individually shared as Viewer. A public sharing setting cannot make a deleted, restricted, non-image, or quota-blocked file display; such files need a direct image host or re-upload.
+- Browser tests against representative real Drive files and mobile devices remain required before treating the change as fully verified.
