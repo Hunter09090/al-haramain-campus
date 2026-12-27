@@ -556,3 +556,32 @@ footer h2, footer h3, footer strong, footer a, footer p,
   color: #52645a !important;
   opacity: 1 !important;
 }
+
+
+/* Final director-message contrast override: white card, normal dark text, always visible. */
+.director-section .director-card {
+  background: #ffffff !important;
+  border-color: #e4e9e3 !important;
+}
+.director-section .director-content,
+.director-section .director-content h2,
+.director-section .director-info strong,
+.director-section .director-info span,
+.director-section #directorMessage,
+.director-section #directorMessage * {
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+.director-section .director-content h2,
+.director-section .director-info strong { color: #103f33 !important; }
+.director-section .director-info span { color: #52645a !important; }
+.director-section #directorMessage,
+.director-section #directorMessage p {
+  display: block !important;
+  color: #34483e !important;
+  -webkit-text-fill-color: #34483e !important;
+  font-weight: 400 !important;
+  line-height: 1.95 !important;
+  text-shadow: none !important;
+}
+.director-section #directorMessage p { margin: 0 0 14px !important; }
